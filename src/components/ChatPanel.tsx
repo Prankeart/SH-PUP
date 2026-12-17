@@ -114,19 +114,19 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   return (
     <div
       style={style}
-      className={`pointer-events-auto rounded-2xl bg-[#0A1720]/94 border border-white/10 shadow-[0_18px_48px_rgba(0,0,0,0.65)] text-slate-100 flex flex-col overflow-hidden ${className}`}
+      className={`pointer-events-auto rounded-2xl tex-card border border-[#D4A449]/28 shadow-[0_18px_48px_rgba(0,0,0,0.65)] text-[#F6EFE0] flex flex-col overflow-hidden ${className}`}
     >
       <div
-        className={`flex items-center justify-between shrink-0 border-b border-white/[0.08] ${
+        className={`flex items-center justify-between shrink-0 tex-wood-bar border-b border-[#D4A449]/20 ${
           showCompactHeader ? 'px-3 py-1.5' : 'px-3.5 py-2'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0">
-          <h2 className="font-display font-semibold text-xs text-slate-100 tracking-tight truncate">
+          <h2 className="font-display font-semibold text-xs text-[#F6EFE0] tracking-tight truncate">
             {isEn ? 'Fleet Chat' : 'Filo Sohbeti'}
           </h2>
           {playerCount > 0 && (
-            <span className="text-[11px] text-slate-400 font-mono-num whitespace-nowrap">
+            <span className="text-[11px] text-[#B8AE98] font-mono-num whitespace-nowrap">
               · {isEn ? `${playerCount} online` : `${playerCount} kaptan`}
             </span>
           )}
@@ -136,7 +136,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           type="button"
           onClick={onClose}
           aria-label={isEn ? 'Close chat' : 'Sohbeti kapat'}
-          className={`flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.07] transition cursor-pointer shrink-0 ${
+          className={`flex items-center justify-center rounded-lg text-[#C5BAA5] hover:text-[#F6EFE0] hover:bg-white/[0.07] transition cursor-pointer shrink-0 ${
             isTouchOrMobile ? 'w-8 h-8 -mr-1' : 'w-7 h-7 -mr-0.5'
           }`}
         >
@@ -274,7 +274,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             type="button"
             onClick={() => scrollToBottom('smooth')}
             aria-label={isEn ? 'Scroll to latest messages' : 'En yeni mesajlara git'}
-            className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-[#061017]/95 border border-sky-400/40 text-sky-200 text-[11px] font-medium flex items-center gap-1 shadow-md hover:bg-[#0F212C] cursor-pointer"
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full tex-wood-bar border border-[#D4A449]/45 text-[#F5D480] text-[11px] font-medium flex items-center gap-1 shadow-md hover:brightness-110 cursor-pointer"
           >
             <ArrowDown className="w-3 h-3" />
             <span>{isEn ? 'New messages' : 'Yeni mesajlar'}</span>
@@ -283,7 +283,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       </div>
 
       {emotesOpen && !showCompactHeader && (
-        <div className="mx-2.5 mt-1 p-1 rounded-lg bg-[#061017] border border-white/[0.08] flex items-center justify-between gap-1 shrink-0">
+        <div className="mx-2.5 mt-1 p-1 rounded-lg tex-wood border border-[#D4A449]/22 flex items-center justify-between gap-1 shrink-0">
           {QUICK_EMOTES.map((em) => (
             <button
               key={em}
@@ -303,7 +303,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
       <form
         onSubmit={handleSubmit}
-        className="px-2.5 py-2 border-t border-white/[0.08] bg-[#08131B] flex items-center gap-1.5 shrink-0"
+        className="px-2.5 py-2 border-t border-[#D4A449]/20 tex-wood-bar flex items-center gap-1.5 shrink-0"
       >
         {!showCompactHeader && (
           <button
@@ -315,8 +315,8 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
               isTouchOrMobile ? 'w-9 h-9' : 'w-8 h-8'
             } ${
               emotesOpen
-                ? 'bg-sky-400/15 text-sky-300'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.07]'
+                ? 'bg-[#D4A449]/18 text-[#F5D480]'
+                : 'text-[#C5BAA5] hover:text-[#F6EFE0] hover:bg-white/[0.07]'
             }`}
           >
             <Smile className="w-4 h-4" />
@@ -339,13 +339,13 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             }
           }}
           placeholder={isEn ? 'Message fleet...' : 'Filoya mesaj yaz...'}
-          className={`flex-1 min-w-0 bg-[#061017] border border-white/10 rounded-lg px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-400/60 select-text touch-manipulation ${
+          className={`flex-1 min-w-0 bg-[#120D09] border border-[#D4A449]/24 rounded-lg px-2.5 py-1.5 text-[#F6EFE0] placeholder:text-[#8C8270] focus:outline-none focus:border-[#D4A449]/65 select-text touch-manipulation ${
             isTouchOrMobile ? 'text-[16px] leading-5' : 'text-[13px] leading-5'
           }`}
         />
 
         {chatInput.length >= 100 && (
-          <span className="text-[10px] font-mono-num text-amber-300 px-1 shrink-0">
+          <span className="text-[10px] font-mono-num text-[#F5D480] px-1 shrink-0">
             {140 - chatInput.length}
           </span>
         )}
@@ -358,8 +358,8 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             isTouchOrMobile ? 'w-9 h-9' : 'w-8 h-8'
           } ${
             canSend
-              ? 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer'
-              : 'bg-white/[0.06] text-slate-500 cursor-default'
+              ? 'btn-brass cursor-pointer'
+              : 'bg-white/[0.06] text-[#8C8270] cursor-default'
           }`}
         >
           <Send className="w-4 h-4" />

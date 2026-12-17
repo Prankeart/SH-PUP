@@ -580,17 +580,17 @@ export const MiniMap: React.FC<MiniMapProps> = ({
         }}
         aria-label={isEn ? 'Open Fullscreen Map (M)' : 'Tam Ekran Haritayı Aç (M)'}
         title={isEn ? 'Open Fullscreen Map (M)' : 'Tam Ekran Haritayı Aç (M)'}
-        className={`group relative w-full h-full rounded-xl overflow-hidden bg-[#051A25]/95 shadow-[0_12px_28px_rgba(0,0,0,0.5)] transition-transform duration-100 touch-none focus-visible:outline-2 focus-visible:outline-amber-400 ${
+        className={`group relative w-full h-full rounded-xl overflow-hidden bg-[#051A25]/95 shadow-[0_12px_28px_rgba(0,0,0,0.5)] transition-transform duration-100 touch-none focus-visible:outline-2 focus-visible:outline-[#EAB94A] ${
           isEditingLayout
             ? `cursor-move border-2 border-dashed ${
-                isSelected ? 'border-amber-400' : 'border-sky-300/75 hover:border-amber-300'
+                isSelected ? 'border-[#EAB94A]' : 'border-sky-300/75 hover:border-[#F5D480]'
               }`
-            : 'border border-white/14 hover:border-amber-400/60 active:scale-95 cursor-pointer'
+            : 'border-2 border-[#D4A449]/35 hover:border-[#D4A449]/70 active:scale-95 cursor-pointer'
         }`}
       >
         <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
 
-        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold tracking-wider text-slate-300/80 hud-text-shadow leading-none">
+        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold tracking-wider text-[#F5D480]/85 hud-text-shadow leading-none">
           {isEn ? 'N' : 'K'}
         </span>
 
@@ -601,13 +601,13 @@ export const MiniMap: React.FC<MiniMapProps> = ({
           </span>
         )}
 
-        <span className="pointer-events-none absolute bottom-1 right-1 w-4 h-4 rounded bg-[#061017]/75 text-slate-300 group-hover:text-amber-300 flex items-center justify-center transition-colors">
-          {isEditingLayout ? <Move className="w-2.5 h-2.5 text-amber-300" /> : <Maximize2 className="w-2.5 h-2.5" />}
+        <span className="pointer-events-none absolute bottom-1 right-1 w-4 h-4 rounded tex-wood-bar border border-[#D4A449]/30 text-[#EAE0CC] group-hover:text-[#F5D480] flex items-center justify-center transition-colors">
+          {isEditingLayout ? <Move className="w-2.5 h-2.5 text-[#F5D480]" /> : <Maximize2 className="w-2.5 h-2.5" />}
         </span>
       </button>
 
       {isEditingLayout && (
-        <span className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#061017]/95 border border-white/15 text-[9px] font-bold text-amber-300 whitespace-nowrap">
+        <span className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded tex-wood-bar border border-[#D4A449]/35 text-[9px] font-bold text-[#F5D480] whitespace-nowrap">
           {isEn ? 'Mini Map' : 'Mini Harita'} · %{Math.round(scale * 100)}
         </span>
       )}

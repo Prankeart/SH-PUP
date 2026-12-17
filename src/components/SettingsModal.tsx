@@ -102,6 +102,34 @@ export function formatKeyCode(code: string): string {
   return code;
 }
 
+// Capsule Switch with Brushed Brass Knob matching menu_design_map_settings_1797497302050.jpg
+const BrassKnobToggle: React.FC<{
+  checked: boolean;
+  onToggle: () => void;
+  ariaLabel: string;
+}> = ({ checked, onToggle, ariaLabel }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={ariaLabel}
+    onClick={onToggle}
+    className={`relative w-12 h-6 rounded-full border transition-colors cursor-pointer shrink-0 p-0.5 flex items-center ${
+      checked
+        ? 'bg-[#E5DAC2] border-[#B49A6A]'
+        : 'bg-[#1D1B18] border-[#524B3F]'
+    }`}
+  >
+    <span
+      className={`w-4.5 h-4.5 rounded-full border transition-transform shadow-[0_2px_4px_rgba(0,0,0,0.65)] ${
+        checked
+          ? 'translate-x-6 bg-gradient-to-b from-[#EED292] to-[#A67B2E] border-[#FFF2CA]'
+          : 'translate-x-0 bg-gradient-to-b from-[#696256] to-[#423D35] border-[#82796A]'
+      }`}
+    />
+  </button>
+);
+
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
   worldSeed,
@@ -277,31 +305,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     {
       id: 'GENERAL',
       label: isEn ? 'General' : 'Genel',
-      icon: <Sliders className="w-4 h-4 shrink-0" />,
+      icon: <Sliders className="w-3.5 h-3.5 shrink-0" />,
     },
     {
       id: 'AUDIO',
       label: isEn ? 'Audio' : 'Ses',
-      icon: <Volume2 className="w-4 h-4 shrink-0" />,
+      icon: <Volume2 className="w-3.5 h-3.5 shrink-0" />,
     },
     {
       id: 'CONTROLS',
       label: isEn ? 'Controls' : 'Kontroller',
-      icon: <Gamepad2 className="w-4 h-4 shrink-0" />,
+      icon: <Gamepad2 className="w-3.5 h-3.5 shrink-0" />,
     },
     ...(!onlineMode
       ? [
           {
             id: 'SAVE',
             label: isEn ? 'Saves' : 'Kayıt',
-            icon: <HardDrive className="w-4 h-4 shrink-0" />,
+            icon: <HardDrive className="w-3.5 h-3.5 shrink-0" />,
           },
         ]
       : []),
   ];
 
   const headerToast = statusMsg ? (
-    <span className="text-xs font-semibold text-emerald-300 bg-emerald-500/12 border border-emerald-400/30 px-2.5 py-1 rounded-lg">
+    <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/75 border border-emerald-500/40 px-2.5 py-1 rounded-sm">
       {statusMsg}
     </span>
   ) : undefined;
@@ -311,7 +339,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       <button
         type="button"
         onClick={onLeaveToMenu}
-        className="min-w-0 min-h-[42px] sm:min-h-[38px] px-3.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-slate-200 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+        className="min-w-0 min-h-[38px] px-3.5 py-1.5 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] border border-[#5B5243] text-[#EAE0CC] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
       >
         <LogOut className="w-3.5 h-3.5 shrink-0" />
         <span className="truncate">
@@ -328,15 +356,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       <button
         type="button"
         onClick={onClose}
-        className="min-h-[42px] sm:min-h-[38px] px-5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+        className="min-h-[38px] px-5 py-1.5 rounded-sm btn-brass font-serif-body text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
       >
         {isEn ? 'Done' : 'Tamam'}
       </button>
     </div>
   ) : undefined;
 
+  const cardBlockClass =
+    'rounded-sm bg-[#211F1C] border border-[#443E35] divide-y divide-[#3A352D]';
+
+  const sliderBackground = (pct: number) => ({
+    background: `linear-gradient(to right, #C2A670 0%, #C2A670 ${pct}%, #171512 ${pct}%, #171512 100%)`,
+  });
+
   return (
     <ResponsiveModalShell
+      variant="settings"
       onClose={onClose}
       title={isEn ? 'Settings' : 'Ayarlar'}
       subtitle={isEn ? 'Display, Audio & Controls' : 'Görüntü, Ses ve Kontroller'}
@@ -353,28 +389,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     >
       {/* TAB 1: GENERAL & DISPLAY */}
       {activeTab === 'GENERAL' && (
-        <div className="rounded-xl border border-white/[0.08] bg-[#0F212C]/65 divide-y divide-white/[0.06]">
+        <div className={cardBlockClass}>
           {/* Language Toggle */}
-          <div className="p-3.5 flex items-center justify-between gap-3">
+          <div className="p-3.5 sm:px-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <Languages className="w-4 h-4 text-amber-300 shrink-0" />
+              <Languages className="w-4 h-4 text-[#D8B464] shrink-0" />
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-100">
+                <div className="text-sm font-medium text-[#EFE6D2]">
                   {isEn ? 'Language / Dil' : 'Oyun Dili / Language'}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#A59C8C]">
                   {isEn ? 'Interface text language' : 'Arayüz dilini seçin'}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1 p-0.5 bg-[#061017] rounded-lg border border-white/[0.08] shrink-0">
+            <div className="flex items-center gap-1 p-0.5 bg-[#181614] rounded-sm border border-[#4F473B] shrink-0">
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ ...settings, language: 'tr' })}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                className={`px-3 py-1 rounded-xs text-xs font-semibold cursor-pointer ${
                   settings.language === 'tr'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'btn-brass'
+                    : 'text-[#B5AB99] hover:text-[#F5EFE0]'
                 }`}
               >
                 Türkçe
@@ -382,10 +418,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ ...settings, language: 'en' })}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                className={`px-3 py-1 rounded-xs text-xs font-semibold cursor-pointer ${
                   settings.language === 'en'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'btn-brass'
+                    : 'text-[#B5AB99] hover:text-[#F5EFE0]'
                 }`}
               >
                 English
@@ -395,38 +431,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Auto Fullscreen Toggle */}
           {isFullscreenSupported() && (
-            <div className="p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {settings.autoFullscreen ? (
-                  <Maximize2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                  <Maximize2 className="w-4 h-4 text-[#D8B464] shrink-0" />
                 ) : (
-                  <Minimize2 className="w-4 h-4 text-slate-400 shrink-0" />
+                  <Minimize2 className="w-4 h-4 text-[#8E8677] shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-100">
+                  <div className="text-sm font-medium text-[#EFE6D2]">
                     {isEn ? 'Auto Fullscreen' : 'Tam Ekran Modu'}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#A59C8C]">
                     {isEn
-                      ? 'Automatically launch in fullscreen (turn off to stay windowed)'
+                      ? 'Automatically launch in fullscreen'
                       : 'Site açıldığında otomatik tam ekrana geçer'}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 ml-auto">
+              <div className="flex items-center gap-2.5 shrink-0 ml-auto">
                 {settings.autoFullscreen && !isFullscreen && (
                   <button
                     type="button"
                     onClick={() => void requestAppFullscreen()}
-                    className="px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-slate-100 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                    className="px-2.5 py-1 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] border border-[#5B5243] text-[#F5EFE0] text-xs font-semibold cursor-pointer whitespace-nowrap"
                   >
                     {isEn ? 'Enter Now' : 'Tam Ekrana Geç'}
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
+                <BrassKnobToggle
+                  checked={settings.autoFullscreen}
+                  ariaLabel={isEn ? 'Auto Fullscreen' : 'Tam Ekran Modu'}
+                  onToggle={() => {
                     const next = !settings.autoFullscreen;
                     onUpdateSettings({ ...settings, autoFullscreen: next });
                     if (next) {
@@ -435,121 +472,96 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       void exitAppFullscreen();
                     }
                   }}
-                  className={`min-w-[72px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                    settings.autoFullscreen
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'bg-white/[0.06] text-slate-300 hover:bg-white/10'
-                  }`}
-                >
-                  {settings.autoFullscreen ? (isEn ? 'On' : 'Açık') : isEn ? 'Off' : 'Kapalı'}
-                </button>
+                />
               </div>
             </div>
           )}
 
           {/* Ocean Waves Visual Toggle */}
-          <div className="p-3.5 flex items-center justify-between gap-3">
+          <div className="p-3.5 sm:px-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <Waves className="w-4 h-4 text-sky-300 shrink-0" />
+              <Waves className="w-4 h-4 text-[#D8B464] shrink-0" />
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-100">
+                <div className="text-sm font-medium text-[#EFE6D2]">
                   {isEn ? 'Waves & Shore Foam' : 'Dalga ve Kıyı Köpüğü'}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#A59C8C]">
                   {isEn ? 'Ocean surface animation detail' : 'Okyanus animasyon detayı'}
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onUpdateSettings({ ...settings, showWaves: !settings.showWaves })}
-              className={`min-w-[72px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                settings.showWaves
-                  ? 'bg-sky-400 text-slate-950'
-                  : 'bg-white/[0.06] text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              {settings.showWaves ? (isEn ? 'On' : 'Açık') : isEn ? 'Off' : 'Kapalı'}
-            </button>
+            <BrassKnobToggle
+              checked={settings.showWaves}
+              ariaLabel={isEn ? 'Waves & Shore Foam' : 'Dalga ve Kıyı Köpüğü'}
+              onToggle={() => onUpdateSettings({ ...settings, showWaves: !settings.showWaves })}
+            />
           </div>
 
           {/* Colorblind Mode */}
-          <div className="p-3.5 flex items-center justify-between gap-3">
+          <div className="p-3.5 sm:px-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <Eye className="w-4 h-4 text-pink-300 shrink-0" />
+              <Eye className="w-4 h-4 text-[#D8B464] shrink-0" />
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-100">
+                <div className="text-sm font-medium text-[#EFE6D2]">
                   {isEn ? 'Colorblind Friendly Radar' : 'Renk Körü Dostu Radar'}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#A59C8C]">
                   {isEn
                     ? 'High-contrast colors & distinct ring patterns'
                     : 'Yüksek kontrastlı palet ve belirgin halka desenleri'}
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() =>
+            <BrassKnobToggle
+              checked={settings.colorblindMode}
+              ariaLabel={isEn ? 'Colorblind Friendly Radar' : 'Renk Körü Dostu Radar'}
+              onToggle={() =>
                 onUpdateSettings({
                   ...settings,
                   colorblindMode: !settings.colorblindMode,
                 })
               }
-              className={`min-w-[72px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                settings.colorblindMode
-                  ? 'bg-pink-400 text-slate-950'
-                  : 'bg-white/[0.06] text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              {settings.colorblindMode ? (isEn ? 'On' : 'Açık') : isEn ? 'Off' : 'Kapalı'}
-            </button>
+            />
           </div>
 
           {/* Tutorial Hints */}
-          <div className="p-3.5 flex items-center justify-between gap-3">
+          <div className="p-3.5 sm:px-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <HelpCircle className="w-4 h-4 text-amber-300 shrink-0" />
+              <HelpCircle className="w-4 h-4 text-[#D8B464] shrink-0" />
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-100">
+                <div className="text-sm font-medium text-[#EFE6D2]">
                   {isEn ? 'Onboarding Tutorial Hints' : 'Eğitim İpuçları'}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#A59C8C]">
                   {isEn ? 'Show step-by-step guidance banner' : 'Adım adım başlangıç rehberi'}
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() =>
+            <BrassKnobToggle
+              checked={settings.showTutorialHints}
+              ariaLabel={isEn ? 'Onboarding Tutorial Hints' : 'Eğitim İpuçları'}
+              onToggle={() =>
                 onUpdateSettings({
                   ...settings,
                   showTutorialHints: !settings.showTutorialHints,
                 })
               }
-              className={`min-w-[72px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                settings.showTutorialHints
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'bg-white/[0.06] text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              {settings.showTutorialHints ? (isEn ? 'On' : 'Açık') : isEn ? 'Off' : 'Kapalı'}
-            </button>
+            />
           </div>
 
           {/* Screen Shake Intensity */}
-          <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
-              <div className="text-sm font-semibold text-slate-100">
+              <div className="text-sm font-medium text-[#EFE6D2]">
                 {isEn ? 'Screen Shake Intensity' : 'Ekran Sarsıntı Şiddeti'}
               </div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-[#A59C8C]">
                 {isEn
                   ? 'Reduce or disable camera shake on cannon hits'
                   : 'Top ve kazı sarsıntılarını ayarlayın'}
               </div>
             </div>
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <input
                 type="range"
                 min={0}
@@ -562,9 +574,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     screenShakeIntensity: Number(e.target.value),
                   })
                 }
-                className="w-32 accent-amber-400 cursor-pointer"
+                style={sliderBackground(settings.screenShakeIntensity)}
+                className="w-36 brass-slider cursor-pointer"
               />
-              <span className="font-mono-num text-xs font-semibold text-slate-200 w-10 text-right">
+              <span className="font-mono-num text-xs font-semibold text-[#EFE6D2] w-10 text-right">
                 %{settings.screenShakeIntensity}
               </span>
             </div>
@@ -574,30 +587,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
       {/* TAB 2: AUDIO SETTINGS */}
       {activeTab === 'AUDIO' && (
-        <div className="rounded-xl border border-white/[0.08] bg-[#0F212C]/65 divide-y divide-white/[0.06]">
-          {/* Master Volume & Quick Mute */}
+        <div className={cardBlockClass}>
+          {/* Master Volume */}
           <div className="p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {settings.soundEnabled && settings.masterVolume > 0 ? (
-                  <Volume2 className="w-4 h-4 text-amber-300 shrink-0" />
+                  <Volume2 className="w-4 h-4 text-[#D8B464] shrink-0" />
                 ) : (
-                  <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
+                  <VolumeX className="w-4 h-4 text-[#8E8677] shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-100">
-                    {isEn ? 'Master Audio' : 'Ana Ses (Genel)'}
+                  <div className="text-sm font-medium text-[#EFE6D2]">
+                    {isEn ? 'Master Volume' : 'Ana Ses (Genel)'}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#A59C8C]">
                     {isEn
                       ? 'Global volume level for all game audio'
                       : 'Tüm oyun seslerinin ana ses seviyesi'}
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
+              <BrassKnobToggle
+                checked={settings.soundEnabled && settings.masterVolume > 0}
+                ariaLabel={isEn ? 'Master Volume' : 'Ana Ses'}
+                onToggle={() => {
                   const nextEnabled = !(settings.soundEnabled && settings.masterVolume > 0);
                   onUpdateSettings({
                     ...settings,
@@ -605,24 +619,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     masterVolume:
                       nextEnabled && settings.masterVolume === 0 ? 100 : settings.masterVolume,
                   });
-                  if (nextEnabled) {
-                    soundEngine.ensureAmbientOcean();
-                  }
+                  if (nextEnabled) soundEngine.ensureAmbientOcean();
                 }}
-                className={`min-w-[80px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
-                  settings.soundEnabled && settings.masterVolume > 0
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-white/[0.06] text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                {settings.soundEnabled && settings.masterVolume > 0
-                  ? isEn
-                    ? 'On'
-                    : 'Açık'
-                  : isEn
-                  ? 'Muted'
-                  : 'Kapalı'}
-              </button>
+              />
             </div>
 
             <div className="flex items-center gap-3 pt-1">
@@ -642,9 +641,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   });
                   if (val > 0) soundEngine.ensureAmbientOcean();
                 }}
-                className="flex-1 accent-amber-400 cursor-pointer"
+                style={sliderBackground(settings.soundEnabled ? settings.masterVolume : 0)}
+                className="flex-1 brass-slider cursor-pointer"
               />
-              <span className="font-mono-num text-xs font-bold text-amber-300 w-11 text-right">
+              <span className="font-mono-num text-xs font-bold text-[#E5C989] w-11 text-right">
                 %{settings.soundEnabled ? settings.masterVolume : 0}
               </span>
             </div>
@@ -654,12 +654,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <Volume2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                <Volume2 className="w-4 h-4 text-[#D8B464] shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-100">
-                    {isEn ? 'Sound Effects (SFX)' : 'Ses Efektleri'}
+                  <div className="text-sm font-medium text-[#EFE6D2]">
+                    {isEn ? 'Effects (SFX)' : 'Ses Efektleri'}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#A59C8C]">
                     {isEn
                       ? 'Digging, radar pings, cannon & combat audio'
                       : 'Kazı, radar sinyali, top ve savaş sesleri'}
@@ -672,7 +672,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   !settings.soundEnabled || settings.masterVolume === 0 || settings.sfxVolume === 0
                 }
                 onClick={() => soundEngine.playRadarPing('HOT')}
-                className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 border border-emerald-400/30 text-emerald-200 text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
+                className="px-3 py-1 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] disabled:opacity-40 border border-[#5B5243] text-[#EAE0CC] text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
               >
                 {isEn ? 'Test' : 'Test Et'}
               </button>
@@ -693,33 +693,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     sfxVolume: Number(e.target.value),
                   })
                 }
-                className="flex-1 accent-emerald-400 cursor-pointer disabled:opacity-40"
+                style={sliderBackground(settings.sfxVolume)}
+                className="flex-1 brass-slider cursor-pointer disabled:opacity-40"
               />
-              <span className="font-mono-num text-xs font-bold text-emerald-300 w-11 text-right">
+              <span className="font-mono-num text-xs font-bold text-[#E5C989] w-11 text-right">
                 %{settings.sfxVolume}
               </span>
             </div>
           </div>
 
-          {/* Ocean Surf Ambience Volume & Toggle */}
+          {/* Ocean Surf Ambience Volume */}
           <div className="p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <Waves className="w-4 h-4 text-cyan-300 shrink-0" />
+                <Waves className="w-4 h-4 text-[#D8B464] shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-100">
-                    {isEn ? 'Ocean Surf Ambience' : 'Okyanus Dalga Sesi (Ambiyans)'}
+                  <div className="text-sm font-medium text-[#EFE6D2]">
+                    {isEn ? 'Ocean Ambience' : 'Okyanus Dalga Sesi'}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#A59C8C]">
                     {isEn
                       ? 'Gentle synthesized ocean waves background sound'
                       : 'Arka planda sakin dalga ve rüzgar sesi'}
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
+              <BrassKnobToggle
+                checked={settings.ambientEnabled && settings.ambientVolume > 0}
+                ariaLabel={isEn ? 'Ocean Ambience' : 'Okyanus Dalga Sesi'}
+                onToggle={() => {
                   const nextAmbient = !(settings.ambientEnabled && settings.ambientVolume > 0);
                   onUpdateSettings({
                     ...settings,
@@ -727,24 +729,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     ambientVolume:
                       nextAmbient && settings.ambientVolume === 0 ? 80 : settings.ambientVolume,
                   });
-                  if (nextAmbient && settings.soundEnabled) {
-                    soundEngine.ensureAmbientOcean();
-                  }
+                  if (nextAmbient && settings.soundEnabled) soundEngine.ensureAmbientOcean();
                 }}
-                className={`min-w-[80px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
-                  settings.ambientEnabled && settings.ambientVolume > 0
-                    ? 'bg-cyan-400 text-slate-950'
-                    : 'bg-white/[0.06] text-slate-300 hover:bg-white/10'
-                }`}
-              >
-                {settings.ambientEnabled && settings.ambientVolume > 0
-                  ? isEn
-                    ? 'On'
-                    : 'Açık'
-                  : isEn
-                  ? 'Off'
-                  : 'Kapalı'}
-              </button>
+              />
             </div>
 
             <div className="flex items-center gap-3 pt-1">
@@ -767,9 +754,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     soundEngine.ensureAmbientOcean();
                   }
                 }}
-                className="flex-1 accent-cyan-400 cursor-pointer disabled:opacity-40"
+                style={sliderBackground(settings.ambientEnabled ? settings.ambientVolume : 0)}
+                className="flex-1 brass-slider cursor-pointer disabled:opacity-40"
               />
-              <span className="font-mono-num text-xs font-bold text-cyan-300 w-11 text-right">
+              <span className="font-mono-num text-xs font-bold text-[#E5C989] w-11 text-right">
                 %{settings.ambientEnabled ? settings.ambientVolume : 0}
               </span>
             </div>
@@ -780,15 +768,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {/* TAB 3: CONTROLS */}
       {activeTab === 'CONTROLS' && (
         <div className="flex flex-col gap-4">
-          {/* Active Control Profile Header */}
-          <div className="px-3.5 py-2.5 rounded-xl bg-[#0F212C]/65 border border-white/[0.08] flex items-center gap-3">
+          <div className="px-4 py-2.5 rounded-sm bg-[#211F1C] border border-[#443E35] flex items-center gap-3">
             {isTouchInterfaceActive ? (
-              <Smartphone className="w-4 h-4 text-amber-300 shrink-0" />
+              <Smartphone className="w-4 h-4 text-[#D8B464] shrink-0" />
             ) : (
-              <Monitor className="w-4 h-4 text-sky-300 shrink-0" />
+              <Monitor className="w-4 h-4 text-[#D8B464] shrink-0" />
             )}
             <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-100 truncate">
+              <div className="text-xs font-bold text-[#EFE6D2] truncate">
                 {isTouchInterfaceActive
                   ? isEn
                     ? 'Mobile / Touch Controls Active'
@@ -797,7 +784,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   ? 'PC / Keyboard Controls Active'
                   : 'Bilgisayar / Klavye Kontrol Profili'}
               </div>
-              <div className="text-[11px] text-slate-400 truncate">
+              <div className="text-[11px] text-[#A59C8C] truncate">
                 {isTouchInterfaceActive
                   ? isEn
                     ? 'Hide touch buttons to configure keyboard keybindings'
@@ -809,20 +796,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0F212C]/65 divide-y divide-white/[0.06]">
+          <div className={cardBlockClass}>
             {/* Touch Controls Visibility */}
             <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-100">
+                <div className="text-sm font-medium text-[#EFE6D2]">
                   {isEn ? 'On-Screen Touch Controls' : 'Ekrandaki Mobil Tuşlar'}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#A59C8C]">
                   {isEn
                     ? 'Show or hide joystick and touch buttons'
                     : 'Joystick ve dokunmatik tuş görünürlüğü'}
                 </div>
               </div>
-              <div className="flex items-center gap-1 p-0.5 bg-[#061017] rounded-lg border border-white/[0.08] self-start sm:self-auto shrink-0">
+              <div className="flex items-center gap-1 p-0.5 bg-[#181614] rounded-sm border border-[#4F473B] self-start sm:self-auto shrink-0">
                 {(
                   [
                     { id: 'AUTO', label: isEn ? 'Auto' : 'Otomatik' },
@@ -834,10 +821,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => onUpdateSettings({ ...settings, touchControls: opt.id })}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-3 py-1 rounded-xs text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       settings.touchControls === opt.id
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'btn-brass'
+                        : 'text-[#B5AB99] hover:text-[#F5EFE0]'
                     }`}
                   >
                     {opt.label}
@@ -851,16 +838,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               const mmLayout = settings.touchLayout?.minimap;
               const mmScale = mmLayout?.scale ?? 1;
               const mmPct = Math.round(mmScale * 100);
+              const fillPct = Math.round(((mmPct - 65) / (160 - 65)) * 100);
               return (
                 <div className="p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <MapIcon className="w-4 h-4 text-sky-300 shrink-0" />
+                      <MapIcon className="w-4 h-4 text-[#D8B464] shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-slate-100">
+                        <div className="text-sm font-medium text-[#EFE6D2]">
                           {isEn ? 'Mini Map Size' : 'Mini Harita Boyutu'}
                         </div>
-                        <div className="text-xs text-slate-400">
+                        <div className="text-xs text-[#A59C8C]">
                           {isEn
                             ? 'Scale the top-left minimap radar'
                             : 'Sol üstteki mini haritanın boyutunu ayarlayın'}
@@ -868,7 +856,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="font-mono-num text-xs font-bold text-amber-300 w-11 text-right">
+                      <span className="font-mono-num text-xs font-bold text-[#E5C989] w-11 text-right">
                         %{mmPct}
                       </span>
                       {mmScale !== 1 && (
@@ -889,10 +877,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             onUpdateSettings({ ...settings, touchLayout: nextLayout });
                           }}
                           title={isEn ? 'Reset Size' : 'Boyutu Sıfırla'}
-                          aria-label={
-                            isEn ? 'Reset Mini Map Size' : 'Mini Harita Boyutunu Sıfırla'
-                          }
-                          className="w-7 h-7 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-sky-300 flex items-center justify-center cursor-pointer"
+                          className="w-7 h-7 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] text-[#E5C989] flex items-center justify-center cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                         </button>
@@ -927,7 +912,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       }
                       onUpdateSettings({ ...settings, touchLayout: nextLayout });
                     }}
-                    className="w-full accent-amber-400 cursor-pointer"
+                    style={sliderBackground(fillPct)}
+                    className="w-full brass-slider cursor-pointer"
                   />
                 </div>
               );
@@ -937,23 +923,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {isTouchInterfaceActive && (
               <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-100">
+                  <div className="text-sm font-medium text-[#EFE6D2]">
                     {isEn ? 'Joystick Mode' : 'Joystick Modu'}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#A59C8C]">
                     {isEn
                       ? 'Touch thumbstick center behavior'
                       : 'Dokunmatik kontrol merkezi davranışı'}
                   </div>
                 </div>
-                <div className="flex items-center gap-1 p-0.5 bg-[#061017] rounded-lg border border-white/[0.08] self-start sm:self-auto shrink-0">
+                <div className="flex items-center gap-1 p-0.5 bg-[#181614] rounded-sm border border-[#4F473B] self-start sm:self-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => onUpdateSettings({ ...settings, joystickMode: 'FIXED' })}
-                    className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-3.5 py-1 rounded-xs text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       settings.joystickMode === 'FIXED'
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'btn-brass'
+                        : 'text-[#B5AB99] hover:text-[#F5EFE0]'
                     }`}
                   >
                     {isEn ? 'Fixed' : 'Sabit'}
@@ -961,10 +947,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onUpdateSettings({ ...settings, joystickMode: 'DYNAMIC' })}
-                    className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-3.5 py-1 rounded-xs text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       settings.joystickMode === 'DYNAMIC'
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'btn-brass'
+                        : 'text-[#B5AB99] hover:text-[#F5EFE0]'
                     }`}
                   >
                     {isEn ? 'Dynamic' : 'Dinamik'}
@@ -977,13 +963,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {onOpenLayoutEditor && (
               <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-100">
+                  <div className="text-sm font-medium text-[#EFE6D2]">
                     {isEn ? 'Controls, Weapon & Map Layout' : 'Tuş, Silah ve Harita Düzeni'}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#A59C8C]">
                     {isEn
-                      ? 'Adjust position, size, and opacity of controls, weapon panel, and mini map'
-                      : 'Tuşlar, silah paneli ve mini haritanın konumunu, boyutunu ve opaklığını ayarlayın'}
+                      ? 'Adjust position, size, and opacity of HUD controls'
+                      : 'Tuşlar, silah paneli ve mini haritanın konumunu ayarlayın'}
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
@@ -996,7 +982,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           isEn ? 'Controls layout reset.' : 'Kontrol düzeni sıfırlandı.'
                         );
                       }}
-                      className="px-2.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      className="px-2.5 py-1.5 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] border border-[#5B5243] text-[#EAE0CC] text-xs font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>{isEn ? 'Reset' : 'Sıfırla'}</span>
@@ -1005,7 +991,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={onOpenLayoutEditor}
-                    className="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-1.5 rounded-sm btn-brass text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <Move className="w-3.5 h-3.5" />
                     <span>{isEn ? 'Edit Layout' : 'Düzenle'}</span>
@@ -1019,137 +1005,101 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {!isTouchInterfaceActive && (
             <>
               {!isTouchDevice && (
-                <div className="rounded-xl bg-[#0F212C]/65 border border-white/[0.08] overflow-hidden">
-                  <div className="px-3.5 py-2.5 border-b border-white/[0.06] flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
-                      <Monitor className="w-4 h-4 text-sky-300 shrink-0" />
+                <div className="rounded-sm bg-[#211F1C] border border-[#443E35] overflow-hidden">
+                  <div className="px-4 py-2.5 bg-[#1B1916] border-b border-[#3A352D] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#EFE6D2]">
+                      <Monitor className="w-4 h-4 text-[#D8B464] shrink-0" />
                       <span>
                         {isEn ? 'Desktop HUD Visibility' : 'Bilgisayar Arayüzü Görünümü'}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-[#A59C8C]">
                       {isEn ? 'ESC opens Settings' : 'Ayarlar: ESC'}
                     </span>
                   </div>
 
-                  <div className="divide-y divide-white/[0.06]">
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                  <div className="divide-y divide-[#3A352D]">
+                    <div className="flex items-center justify-between gap-3 px-4 py-2.5">
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-100">
+                        <div className="text-xs font-semibold text-[#EFE6D2]">
                           {isEn ? 'Bottom-Right Controls Bar' : 'Sağ Alt Kontrol Menüsü'}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate">
+                        <div className="text-[11px] text-[#A59C8C] truncate">
                           {isEn
                             ? 'Show or hide bottom-right action dock on PC'
                             : 'Sağ alttaki aksiyon çubuğunu göster / gizle'}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
+                      <BrassKnobToggle
+                        checked={settings.desktopShowActionBar}
+                        ariaLabel={isEn ? 'Bottom-Right Controls Bar' : 'Sağ Alt Kontrol Menüsü'}
+                        onToggle={() =>
                           onUpdateSettings({
                             ...settings,
                             desktopShowActionBar: !settings.desktopShowActionBar,
                           })
                         }
-                        className={`min-w-[68px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                          settings.desktopShowActionBar
-                            ? 'bg-emerald-500 text-slate-950'
-                            : 'bg-white/[0.06] text-slate-300'
-                        }`}
-                      >
-                        {settings.desktopShowActionBar
-                          ? isEn
-                            ? 'Shown'
-                            : 'Açık'
-                          : isEn
-                          ? 'Hidden'
-                          : 'Gizli'}
-                      </button>
+                      />
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between gap-3 px-4 py-2.5">
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-100">
+                        <div className="text-xs font-semibold text-[#EFE6D2]">
                           {isEn ? 'Top-Right Settings Button' : 'Ayarlar Butonu'}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate">
+                        <div className="text-[11px] text-[#A59C8C] truncate">
                           {isEn
                             ? 'Hide settings gear (ESC always opens settings)'
                             : 'Gizlendiğinde ESC tuşuyla ayarları açabilirsiniz'}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
+                      <BrassKnobToggle
+                        checked={settings.desktopShowSettingsButton}
+                        ariaLabel={isEn ? 'Top-Right Settings Button' : 'Ayarlar Butonu'}
+                        onToggle={() =>
                           onUpdateSettings({
                             ...settings,
                             desktopShowSettingsButton: !settings.desktopShowSettingsButton,
                           })
                         }
-                        className={`min-w-[68px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                          settings.desktopShowSettingsButton
-                            ? 'bg-emerald-500 text-slate-950'
-                            : 'bg-white/[0.06] text-slate-300'
-                        }`}
-                      >
-                        {settings.desktopShowSettingsButton
-                          ? isEn
-                            ? 'Shown'
-                            : 'Açık'
-                          : isEn
-                          ? 'Hidden'
-                          : 'Gizli'}
-                      </button>
+                      />
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between gap-3 px-4 py-2.5">
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-100">
+                        <div className="text-xs font-semibold text-[#EFE6D2]">
                           {isEn ? 'Top-Right Menu Buttons' : 'Diğer Menü Butonları'}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate">
+                        <div className="text-[11px] text-[#A59C8C] truncate">
                           {isEn
                             ? 'Journal, Nation, Gold/Bag & Trader buttons (J, K, T)'
                             : 'Defter, Devlet, Altın/Çanta ve Tüccar butonları (J, K, T)'}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
+                      <BrassKnobToggle
+                        checked={settings.desktopShowHudButtons}
+                        ariaLabel={isEn ? 'Top-Right Menu Buttons' : 'Diğer Menü Butonları'}
+                        onToggle={() =>
                           onUpdateSettings({
                             ...settings,
                             desktopShowHudButtons: !settings.desktopShowHudButtons,
                           })
                         }
-                        className={`min-w-[68px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                          settings.desktopShowHudButtons
-                            ? 'bg-emerald-500 text-slate-950'
-                            : 'bg-white/[0.06] text-slate-300'
-                        }`}
-                      >
-                        {settings.desktopShowHudButtons
-                          ? isEn
-                            ? 'Shown'
-                            : 'Açık'
-                          : isEn
-                          ? 'Hidden'
-                          : 'Gizli'}
-                      </button>
+                      />
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Remappable Keybindings */}
-              <div className="rounded-xl bg-[#0F212C]/65 border border-white/[0.08] overflow-hidden">
-                <div className="px-3.5 py-2.5 border-b border-white/[0.06] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
-                    <Keyboard className="w-4 h-4 text-sky-300 shrink-0" />
+              {/* Remappable Keybindings matching Controls section in Settings mockup */}
+              <div className="rounded-sm bg-[#211F1C] border border-[#443E35] overflow-hidden">
+                <div className="px-4 py-2.5 bg-[#1B1916] border-b border-[#3A352D] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#EFE6D2]">
+                    <Keyboard className="w-4 h-4 text-[#D8B464] shrink-0" />
                     <span>
                       {isEn
-                        ? 'Keybindings (WASD / Arrows · F5 Save · ESC Settings)'
-                        : 'Klavye Tuşları (WASD/Yön · F5 Kayıt · ESC Ayarlar)'}
+                        ? 'Controls · Keybindings'
+                        : 'Kontroller · Klavye Tuşları'}
                     </span>
                   </div>
                   <button
@@ -1160,34 +1110,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         keybindings: { ...DEFAULT_KEYBINDINGS },
                       })
                     }
-                    className="text-[11px] font-semibold text-sky-300 hover:text-sky-200 cursor-pointer shrink-0"
+                    className="text-[11px] font-semibold text-[#E5C989] hover:text-[#FFF2CE] cursor-pointer shrink-0"
                   >
                     {isEn ? 'Reset Keys' : 'Varsayılanlar'}
                   </button>
                 </div>
 
-                <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {keyLabels.map((item) => {
                     const active = listeningKey === item.key;
                     return (
                       <div
                         key={item.key}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#08131B] border border-white/[0.06] text-xs"
+                        className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-sm bg-[#1A1815] border border-[#3E3931] text-xs"
                       >
-                        <span className="text-slate-300 truncate">{item.label}</span>
+                        <span className="text-[#DFD6C3] truncate">{item.label}</span>
                         <button
                           type="button"
                           onClick={() => setListeningKey(active ? null : item.key)}
-                          className={`shrink-0 px-2.5 py-1 rounded font-mono-num text-[11px] font-bold cursor-pointer transition-colors ${
+                          className={`shrink-0 min-w-[44px] px-2.5 py-1 rounded-sm font-mono-num text-[11px] font-bold cursor-pointer transition-colors ${
                             active
-                              ? 'bg-amber-400 text-slate-950'
-                              : 'bg-white/[0.08] hover:bg-white/[0.14] text-amber-200 border border-white/10'
+                              ? 'btn-brass'
+                              : 'bg-[#25221E] hover:bg-[#312D27] text-[#F2E6CD] border border-[#5B5243]'
                           }`}
                         >
                           {active
                             ? isEn
-                              ? 'Press key...'
-                              : 'Tuşa bas...'
+                              ? 'Key...'
+                              : 'Tuş...'
                             : formatKeyCode(settings.keybindings[item.key])}
                         </button>
                       </div>
@@ -1203,9 +1153,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {/* TAB 4: SAVES & WORLD */}
       {activeTab === 'SAVE' && !onlineMode && (
         <div className="flex flex-col gap-4">
-          <div className="rounded-xl bg-[#0F212C]/65 border border-white/[0.08] divide-y divide-white/[0.06]">
-            <div className="p-3.5 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-100">
+          <div className={cardBlockClass}>
+            <div className="p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#EFE6D2]">
                 {isEn ? 'Quick Save & File Backup' : 'Hızlı Kayıt & Dosya Yedeği'}
               </span>
               <div className="flex items-center gap-1.5">
@@ -1215,7 +1165,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onQuickSave();
                     showToast(isEn ? 'Quick saved!' : 'Hızlı kayıt alındı!');
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-sm btn-emerald text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{isEn ? 'QuickSave (F5)' : 'Hızlı Kayıt (F5)'}</span>
@@ -1223,7 +1173,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadJson}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] border border-[#5B5243] text-[#EAE0CC] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>JSON</span>
@@ -1231,7 +1181,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] border border-[#5B5243] text-[#EAE0CC] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>{isEn ? 'Import' : 'Yükle'}</span>
@@ -1247,13 +1197,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             {/* World Seed row */}
-            <div className="p-3.5 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-slate-400">Seed:</span>
-              <span className="font-mono-num font-bold text-amber-300">{worldSeed}</span>
+            <div className="p-3.5 sm:px-4 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-[#A59C8C]">Seed:</span>
+              <span className="font-mono-num font-bold text-[#E5C989]">{worldSeed}</span>
               <button
                 type="button"
                 onClick={handleCopySeed}
-                className="p-1.5 rounded-md bg-white/[0.07] hover:bg-white/[0.14] text-slate-200 cursor-pointer"
+                className="p-1.5 rounded-sm bg-[#2D2A25] hover:bg-[#3A352E] border border-[#5B5243] text-[#EAE0CC] cursor-pointer"
                 title={isEn ? 'Copy Seed' : 'Tohumu Kopyala'}
               >
                 {copiedSeed ? (
@@ -1267,7 +1217,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   type="number"
                   value={seedInput}
                   onChange={(e) => setSeedInput(e.target.value)}
-                  className="w-28 min-h-[38px] sm:min-h-[34px] px-2.5 py-1.5 rounded-lg bg-[#061017] border border-white/12 text-slate-100 font-mono-num text-[16px] sm:text-xs"
+                  className="w-28 min-h-[34px] px-2.5 py-1 rounded-sm bg-[#161411] border border-[#5B5243] text-[#EFE6D2] font-mono-num text-[15px] sm:text-xs"
                   placeholder="123456"
                 />
                 <button
@@ -1279,36 +1229,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       showToast(isEn ? `New world #${n}` : `Yeni dünya #${n} oluşturuldu!`);
                     }
                   }}
-                  className="min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-lg bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/35 text-sky-200 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="min-h-[34px] px-3 py-1 rounded-sm btn-brass text-xs font-semibold cursor-pointer whitespace-nowrap"
                 >
                   {isEn ? 'Launch Seed' : 'Tohumla Başla'}
                 </button>
               </div>
             </div>
 
-            {/* 3 Save Slots */}
-            <div className="p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* 3 Save Slots matching Save slot rows */}
+            <div className="p-3.5 sm:px-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[1, 2, 3].map((slotNum) => {
                 const summary = slots[slotNum - 1];
                 return (
                   <div
                     key={slotNum}
-                    className="p-3 rounded-lg bg-[#08131B] border border-white/[0.07] flex flex-col justify-between gap-2.5 text-xs"
+                    className="p-3 rounded-sm bg-[#1A1815] border border-[#443E35] flex flex-col justify-between gap-2.5 text-xs"
                   >
-                    <div>
-                      <div className="font-semibold text-slate-100">
-                        {isEn ? `Slot ${slotNum}` : `Yuva ${slotNum}`}
+                    <div className="flex items-start gap-2">
+                      <Save className="w-4 h-4 text-[#D8B464] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#EFE6D2]">
+                          {isEn ? `Save slot ${slotNum}` : `Kayıt Yuvası ${slotNum}`}
+                        </div>
+                        {summary ? (
+                          <div className="text-[11px] text-[#B8AF9E] font-mono-num mt-0.5">
+                            {summary.gold}G · {summary.discoveredCount}{' '}
+                            {isEn ? 'Isl' : 'Ada'} · Sv.{summary.boatLevel}
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-[#837B6D] mt-0.5">
+                            {isEn ? 'Empty' : 'Boş'}
+                          </div>
+                        )}
                       </div>
-                      {summary ? (
-                        <div className="text-[11px] text-slate-400 font-mono-num mt-0.5">
-                          {summary.gold}G · {summary.discoveredCount}{' '}
-                          {isEn ? 'Isl' : 'Ada'} · Sv.{summary.boatLevel}
-                        </div>
-                      ) : (
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          {isEn ? 'Empty' : 'Boş'}
-                        </div>
-                      )}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -1320,7 +1273,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             isEn ? `Saved to Slot ${slotNum}` : `Yuva ${slotNum}'e kaydedildi!`
                           );
                         }}
-                        className="flex-1 py-1.5 rounded-md bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 text-[11px] font-semibold cursor-pointer"
+                        className="flex-1 py-1.5 rounded-sm btn-brass text-[11px] font-bold cursor-pointer"
                       >
                         {isEn ? 'Save' : 'Kaydet'}
                       </button>
@@ -1333,10 +1286,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             isEn ? `Loaded Slot ${slotNum}` : `Yuva ${slotNum} yüklendi!`
                           );
                         }}
-                        className={`flex-1 py-1.5 rounded-md text-[11px] font-semibold border ${
+                        className={`flex-1 py-1.5 rounded-sm text-[11px] font-bold border ${
                           summary
-                            ? 'bg-sky-400/15 hover:bg-sky-400/25 border-sky-400/35 text-sky-200 cursor-pointer'
-                            : 'bg-white/[0.03] border-white/[0.05] text-slate-600 cursor-not-allowed'
+                            ? 'btn-emerald cursor-pointer'
+                            : 'bg-[#24211D] border-[#38332B] text-[#6E6556] cursor-not-allowed'
                         }`}
                       >
                         {isEn ? 'Load' : 'Yükle'}
@@ -1349,14 +1302,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Reset Progress */}
-          <div className="p-3.5 rounded-xl bg-rose-500/[0.06] border border-rose-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3.5 rounded-sm bg-rose-950/35 border border-rose-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {!confirmReset ? (
               <>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-rose-200">
                     {isEn ? 'Reset Progress' : 'İlerlemeyi Sıfırla'}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#C4B8A5]">
                     {isEn
                       ? 'Start fresh on a new random ocean map'
                       : 'Yeni rastgele ada haritasıyla sıfırdan başla'}
@@ -1365,7 +1318,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  className="px-3.5 py-2 rounded-sm bg-rose-900/50 hover:bg-rose-800/70 border border-rose-400/40 text-rose-100 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{isEn ? 'Reset' : 'Sıfırla'}</span>
@@ -1382,7 +1335,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="px-3 py-1.5 rounded-lg bg-white/10 text-xs text-slate-200 cursor-pointer"
+                    className="px-3 py-1.5 rounded-sm bg-[#2D2A25] text-xs text-[#EFE6D2] cursor-pointer"
                   >
                     {isEn ? 'Cancel' : 'Vazgeç'}
                   </button>
@@ -1392,7 +1345,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       setConfirmReset(false);
                       onResetSave();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-xs font-bold text-slate-950 cursor-pointer"
+                    className="px-3 py-1.5 rounded-sm bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer"
                   >
                     {isEn ? 'Yes, Reset' : 'Evet, Sıfırla'}
                   </button>

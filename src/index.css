@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --ui-canvas: #061017;
-  --ui-shell: #0a1720;
-  --ui-surface: #0f212c;
-  --ui-surface-hover: #152b38;
-  --ui-scrim: rgba(6, 16, 23, 0.86);
-  --ui-hairline: rgba(255, 255, 255, 0.08);
-  --ui-hairline-strong: rgba(255, 255, 255, 0.14);
-  --ui-accent: #eab308;
-  --ui-accent-soft: rgba(234, 179, 8, 0.14);
+  --ui-canvas: #071118;
+  --ui-shell: #172733;
+  --ui-rail: #2d1f15;
+  --ui-surface: #20313d;
+  --ui-surface-hover: #273b49;
+  --ui-parchment: #f0e4c8;
+  --ui-parchment-deep: #dfd0a8;
+  --ui-brass: #d4a449;
+  --ui-brass-line: rgba(196, 155, 82, 0.32);
+  --ui-brass-line-strong: rgba(212, 164, 73, 0.56);
+  --ui-hairline: rgba(232, 220, 192, 0.12);
 }
 
 @layer base {
@@ -35,8 +37,8 @@
     -webkit-user-select: none;
     user-select: none;
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    background-color: #061017;
-    color: #f8fafc;
+    background-color: #071118;
+    color: #f5f1e6;
   }
 
   canvas {
@@ -57,7 +59,11 @@
   h2,
   h3,
   .font-display {
-    font-family: "Outfit", system-ui, -apple-system, sans-serif;
+    font-family: "Cinzel", "Lora", Georgia, serif;
+  }
+
+  .font-serif-body {
+    font-family: "Lora", Georgia, serif;
   }
 
   .font-mono-num {
@@ -76,23 +82,300 @@
   }
 
   .ui-scrim {
-    background-color: rgba(6, 16, 23, 0.84);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background-color: rgba(5, 11, 16, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Tactile Weathered Walnut Wood (Vertical Rail & Planks) */
+  .tex-wood {
+    background-color: #2b1e15;
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 224, 178, 0.025) 0px,
+        rgba(255, 224, 178, 0.025) 2px,
+        transparent 2px,
+        transparent 8px,
+        rgba(0, 0, 0, 0.18) 8px,
+        rgba(0, 0, 0, 0.18) 11px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 215, 160, 0.015) 0px,
+        transparent 4px,
+        rgba(0, 0, 0, 0.11) 7px
+      ),
+      linear-gradient(180deg, #3a291d 0%, #2a1d14 55%, #1e140e 100%);
+  }
+
+  /* Tactile Horizontal Wood Plank Header & Frame */
+  .tex-wood-bar {
+    background-color: #261b14;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 222, 173, 0.028) 0px,
+        rgba(255, 222, 173, 0.028) 1px,
+        transparent 1px,
+        transparent 7px,
+        rgba(0, 0, 0, 0.22) 7px,
+        rgba(0, 0, 0, 0.22) 9px
+      ),
+      linear-gradient(180deg, #35261c 0%, #221811 100%);
+  }
+
+  /* Warm Aged Dark Ash Wood (Kingdom Left Sidebar & Footer) */
+  .tex-ash-wood {
+    background-color: #27221d;
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 240, 215, 0.02) 0px,
+        rgba(255, 240, 215, 0.02) 2px,
+        transparent 2px,
+        transparent 9px,
+        rgba(0, 0, 0, 0.2) 9px,
+        rgba(0, 0, 0, 0.2) 12px
+      ),
+      linear-gradient(180deg, #312b25 0%, #231e19 100%);
+  }
+
+  /* Deep Nautical Navy Linen Board (Title Screen & Shop Right Canvas) */
+  .tex-linen {
+    background-color: #162632;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        rgba(244, 234, 208, 0.016) 0px,
+        rgba(244, 234, 208, 0.016) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      radial-gradient(ellipse at 35% 20%, rgba(44, 72, 92, 0.42), transparent 70%),
+      linear-gradient(180deg, #1b2f3d 0%, #12202b 100%);
+  }
+
+  /* Tactile Card Surface (Charcoal-Slate Canvas from Title & Shop Mockups) */
+  .tex-card {
+    background-color: #20303c;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 248, 231, 0.014) 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.08) 4px
+      ),
+      linear-gradient(180deg, rgba(38, 55, 68, 0.94) 0%, rgba(27, 41, 51, 0.98) 100%);
+    border-color: rgba(178, 146, 86, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 243, 214, 0.08),
+      0 8px 22px rgba(0, 0, 0, 0.34);
+  }
+
+  /* Cream Ivory Card Surface (Kingdom Mockup Unit Cards & Banner) */
+  .tex-cream-card {
+    background-color: #f4efe2;
+    background-image:
+      radial-gradient(ellipse at 50% 30%, rgba(255, 253, 248, 0.85) 0%, rgba(235, 226, 204, 0.45) 100%);
+    color: #1f1914;
+    border: 1px solid #cfc4ab;
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 252, 244, 0.65),
+      inset 0 0 0 3px rgba(178, 164, 134, 0.45),
+      0 10px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  /* Kingdom Split Canvas (Warm Woven Canvas + Deep Slate) */
+  .tex-kingdom-canvas {
+    background-color: #1f2d36;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.04) 0px,
+        rgba(0, 0, 0, 0.04) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      linear-gradient(112deg, #c9c0b2 0%, #bfb5a5 44%, #1e2d36 44.3%, #19262f 100%);
+  }
+
+  /* Warm Aged Parchment / Vellum (Journal Book Pages & Parchment Banners) */
+  .tex-parchment {
+    background-color: #efe2c1;
+    background-image:
+      radial-gradient(ellipse at 45% 40%, rgba(252, 247, 234, 0.72) 0%, rgba(230, 211, 168, 0.45) 75%, rgba(196, 170, 120, 0.55) 100%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(110, 82, 42, 0.022) 0px,
+        transparent 3px,
+        rgba(110, 82, 42, 0.018) 6px
+      );
+    color: #261d14;
+    border-color: rgba(140, 106, 54, 0.45);
+    box-shadow: inset 0 0 28px rgba(122, 88, 42, 0.16);
+  }
+
+  /* Stone-Slate Embossed Relic Plaque (Journal Right Page) */
+  .tex-stone-plaque {
+    background-color: #6b6254;
+    background-image:
+      linear-gradient(180deg, #776d5e 0%, #5b5246 100%);
+    border: 1px solid #3c342b;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 245, 224, 0.18),
+      inset 0 0 0 3px #574f43,
+      inset 0 0 0 4px rgba(34, 28, 22, 0.55),
+      0 3px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Riveted Slate Metal Plaque (Online Lobby Room Code) */
+  .tex-rivet-plaque {
+    background-color: #53616b;
+    background-image:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.12), transparent 65%),
+      linear-gradient(180deg, #63727d 0%, #46535d 100%);
+    border: 2px solid #8c6d36;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.42),
+      0 10px 22px rgba(0, 0, 0, 0.48);
+  }
+
+  /* Matte Dark Charcoal Panel (Settings & Online Lobby Dark Leather) */
+  .tex-dark-leather {
+    background-color: #24211d;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 236, 200, 0.03), transparent 60%),
+      linear-gradient(180deg, #292521 0%, #1e1b18 100%);
+    border-color: rgba(133, 110, 68, 0.45);
+  }
+
+  /* Textured Hammered Burnished Gold Button (Title CTA, Shop Buttons, Lobby Start) */
+  .btn-brass {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 245, 205, 0.06) 0px,
+        transparent 3px,
+        rgba(90, 58, 12, 0.08) 6px
+      ),
+      linear-gradient(180deg, #d8ab4c 0%, #b48229 54%, #95671b 100%);
+    color: #fff8e7;
+    text-shadow: 0 1px 2px rgba(45, 28, 6, 0.72);
+    border: 1px solid rgba(236, 198, 118, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 206, 0.48),
+      inset 0 -2px 0 rgba(88, 56, 10, 0.45),
+      0 4px 12px rgba(0, 0, 0, 0.42);
+  }
+  .btn-brass:hover:not(:disabled) {
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 245, 205, 0.07) 0px,
+        transparent 3px,
+        rgba(90, 58, 12, 0.06) 6px
+      ),
+      linear-gradient(180deg, #e5b85a 0%, #c18d31 54%, #a17121 100%);
+  }
+
+  /* Sea Emerald Action Button (Kingdom Recruit & Heal Buttons) */
+  .btn-emerald {
+    background-image: linear-gradient(180deg, #276949 0%, #1b4f36 100%);
+    color: #f4f7f4;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(114, 186, 146, 0.4);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 3px 8px rgba(0, 0, 0, 0.28);
+  }
+  .btn-emerald:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #2e7b56 0%, #215e40 100%);
+  }
+
+  /* Dark Leather Button (Journal Claim Buttons) */
+  .btn-leather {
+    background-image: linear-gradient(180deg, #62462d 0%, #442f1d 100%);
+    color: #f5ebd4;
+    border: 1px solid #352315;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 232, 192, 0.22),
+      0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+  .btn-leather:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #705136 0%, #4e3622 100%);
+  }
+
+  /* Metallic Brass Range Slider (Settings Mockup) */
+  .brass-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: #171512;
+    border: 1px solid rgba(182, 148, 86, 0.3);
+    outline: none;
+  }
+  .brass-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #f5df9e 0%, #c8973a 60%, #7d5719 100%);
+    border: 1.5px solid #f7e7ba;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+  }
+  .brass-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #f5df9e 0%, #c8973a 60%, #7d5719 100%);
+    border: 1.5px solid #f7e7ba;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+  }
+
+  .gold-title-gradient {
+    background: linear-gradient(180deg, #fff5dc 0%, #ebd29b 52%, #c9973c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
   }
 
   .ui-shell {
-    background-color: #0a1720;
-    border-color: rgba(255, 255, 255, 0.09);
+    background-color: #162632;
+    border-color: rgba(212, 164, 73, 0.28);
   }
 
   .ui-surface {
-    background-color: #0f212c;
-    border-color: rgba(255, 255, 255, 0.08);
+    background-color: #20303c;
+    border-color: rgba(212, 164, 73, 0.22);
   }
 
   .ui-hairline {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(212, 164, 73, 0.2);
+  }
+
+  .brass-rule {
+    border-color: rgba(212, 164, 73, 0.28);
   }
 
   .ui-keycap {
@@ -100,11 +383,11 @@
     font-variant-numeric: tabular-nums;
     font-size: 10px;
     line-height: 1;
-    padding: 3px 5px;
-    border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #cbd5e1;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background-color: #22201c;
+    border: 1px solid rgba(196, 164, 102, 0.36);
+    color: #ede2c8;
   }
 
   .hud-text-shadow {
@@ -114,7 +397,7 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.22) transparent;
+  scrollbar-color: rgba(212, 164, 73, 0.35) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -127,12 +410,12 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.24);
+  background-color: rgba(212, 164, 73, 0.34);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(148, 163, 184, 0.42);
+  background-color: rgba(212, 164, 73, 0.56);
 }
 
 @media (prefers-reduced-motion: reduce) {

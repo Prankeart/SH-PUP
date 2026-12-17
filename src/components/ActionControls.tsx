@@ -265,7 +265,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
 
   const radarToastContent = showRadarStatus && lastRadar && (
     <div
-      className={`px-3 py-1.5 rounded-xl bg-[#061017]/90 border text-xs font-medium flex items-center gap-2 shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-opacity duration-150 max-w-[calc(100vw-1.5rem)] ${
+      className={`px-3 py-1.5 rounded-xl tex-wood-bar border text-xs font-medium flex items-center gap-2 shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-opacity duration-150 max-w-[calc(100vw-1.5rem)] ${
         heatStyles[lastRadar.heat] || heatStyles.NONE
       }`}
     >
@@ -303,7 +303,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
         {radarToastContent && (
           <div className="absolute bottom-full right-0 mb-2 z-30">{radarToastContent}</div>
         )}
-        <div className="pointer-events-auto flex flex-wrap items-center justify-end rounded-xl bg-[#061017]/84 border border-white/10 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-white/[0.07] shadow-[0_12px_30px_rgba(0,0,0,0.5)] overflow-hidden">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end rounded-xl tex-wood-bar border border-[#D4A449]/28 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-[#D4A449]/18 shadow-[0_12px_30px_rgba(0,0,0,0.5)] overflow-hidden">
           {onCycleStance && hasSoldiers && !isSailing && (
             <button
               type="button"
@@ -715,8 +715,8 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             }}
             className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
               repairKits > 0
-                ? 'bg-[#061017]/86 border-emerald-400/50 text-emerald-300 hover:bg-[#0D212C]'
-                : 'bg-[#061017]/78 border-white/12 text-slate-500'
+                ? 'bg-[#19130E]/90 border-emerald-400/50 text-emerald-300 hover:bg-[#241B14]'
+                : 'bg-[#19130E]/78 border-[#D4A449]/18 text-[#8C8270]'
             } ${editRingClass('repair')}`}
           >
             <Wrench className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
@@ -751,7 +751,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               transform: `translate(${stanceGeom.t.dx}px, ${stanceGeom.t.dy}px) scale(${stanceGeom.t.scale})`,
               opacity: btnDisplayOpacity(stanceGeom.t.opacity),
             }}
-            className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer bg-[#061017]/86 hover:bg-[#0D212C] ${
+            className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer bg-[#19130E]/90 hover:bg-[#241B14] ${
               armyStance === 'FOLLOW'
                 ? 'border-sky-400/55 text-sky-300'
                 : armyStance === 'DEFEND'
@@ -802,10 +802,10 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             }}
             className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
               fishingBite
-                ? 'bg-amber-400 border-amber-200 text-slate-950'
+                ? 'btn-brass'
                 : isFishing
                 ? 'bg-sky-400/25 border-sky-300 text-sky-100'
-                : 'bg-[#061017]/86 border-sky-400/45 text-sky-300 hover:bg-[#0D212C]'
+                : 'bg-[#19130E]/90 border-sky-400/45 text-sky-300 hover:bg-[#241B14]'
             } ${editRingClass('fish')}`}
           >
             <Fish className="w-4 h-4" />
@@ -842,8 +842,8 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
           }}
           className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
             !isEditingLayout && abilityCooldownPct > 0
-              ? 'bg-[#061017]/75 border-white/10 text-slate-500'
-              : 'bg-[#061017]/86 border-indigo-400/50 text-indigo-300 hover:bg-[#0D212C]'
+              ? 'bg-[#19130E]/75 border-[#D4A449]/16 text-[#8C8270]'
+              : 'bg-[#19130E]/90 border-indigo-400/50 text-indigo-300 hover:bg-[#241B14]'
           } ${editRingClass('ability')}`}
         >
           {!isEditingLayout && <CooldownRing pct={abilityCooldownPct} color="#818CF8" />}
@@ -885,8 +885,8 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             }}
             className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-red-400 cursor-pointer ${
               !isEditingLayout && attackCooldownPct > 0
-                ? 'bg-[#061017]/78 border-red-400/20 text-slate-500'
-                : 'bg-[#1D0B10]/90 border-red-400/60 text-red-200 hover:bg-[#2B1018]'
+                ? 'bg-[#19130E]/78 border-red-400/20 text-[#8C8270]'
+                : 'bg-[#241013]/92 border-red-400/60 text-red-200 hover:bg-[#331519]'
             } ${editRingClass('attack')}`}
           >
             {!isEditingLayout && <CooldownRing pct={attackCooldownPct} color="#F87171" />}
@@ -930,10 +930,10 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             transform: `translate(${radarGeom.t.dx}px, ${radarGeom.t.dy}px) scale(${radarGeom.t.scale})`,
             opacity: btnDisplayOpacity(radarGeom.t.opacity),
           }}
-          className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer ${
+          className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-[#EAB94A] cursor-pointer ${
             !isEditingLayout && radarCooldownPct > 0
-              ? 'bg-[#061017]/78 border-white/10 text-slate-500'
-              : 'bg-[#061017]/86 border-sky-400/45 text-sky-300 hover:bg-[#0D212C]'
+              ? 'bg-[#19130E]/78 border-[#D4A449]/16 text-[#8C8270]'
+              : 'bg-[#19130E]/90 border-sky-400/45 text-sky-300 hover:bg-[#241B14]'
           } ${editRingClass('radar')}`}
         >
           {!isEditingLayout && <CooldownRing pct={radarCooldownPct} color="#38BDF8" />}
@@ -1003,8 +1003,8 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             }}
             className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-emerald-400 ${
               isEditingLayout || boatActionEnabled
-                ? 'bg-[#061017]/86 border-emerald-400/55 text-emerald-300 hover:bg-[#0D212C] cursor-pointer'
-                : 'bg-[#061017]/74 border-white/10 text-slate-500 cursor-not-allowed'
+                ? 'bg-[#19130E]/90 border-emerald-400/55 text-emerald-300 hover:bg-[#241B14] cursor-pointer'
+                : 'bg-[#19130E]/74 border-[#D4A449]/16 text-[#8C8270] cursor-not-allowed'
             } ${editRingClass('boatOrInteract')}`}
           >
             {isSailing ? (
@@ -1059,18 +1059,18 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             transform: `translate(${digGeom.t.dx}px, ${digGeom.t.dy}px) scale(${digGeom.t.scale})`,
             opacity: btnDisplayOpacity(digGeom.t.opacity),
           }}
-          className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center shadow-[0_14px_32px_rgba(0,0,0,0.58)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-amber-300 ${
+          className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center shadow-[0_14px_32px_rgba(0,0,0,0.58)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-[#FEF3C7] ${
             compact ? 'gap-0.5' : 'gap-1'
           } ${
             isEditingLayout
-              ? 'bg-amber-400 border-amber-200 text-slate-950'
+              ? 'btn-brass'
               : isSailing
               ? primaryCooldown === 0
                 ? 'bg-red-500 border-red-300 text-white hover:bg-red-400 cursor-pointer'
-                : 'bg-[#061017]/86 border-red-400/25 text-slate-400 cursor-not-allowed'
+                : 'bg-[#19130E]/86 border-red-400/25 text-[#9E937F] cursor-not-allowed'
               : canDig && digCooldownPct === 0
-              ? 'bg-amber-400 border-amber-200 text-slate-950 hover:bg-amber-300 cursor-pointer'
-              : 'bg-[#061017]/84 border-white/12 text-slate-500 cursor-not-allowed'
+              ? 'btn-brass cursor-pointer'
+              : 'bg-[#19130E]/84 border-[#D4A449]/18 text-[#8C8270] cursor-not-allowed'
           } ${editRingClass('digOrFire')}`}
         >
           {!isEditingLayout && (

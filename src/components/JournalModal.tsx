@@ -3,6 +3,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Check,
   CheckCircle2,
   Coins,
   Compass,
@@ -12,6 +13,7 @@ import {
   ScrollText,
   Ship,
   Swords,
+  X,
 } from 'lucide-react';
 import { SaveData } from '../types/game';
 import {
@@ -25,9 +27,9 @@ import {
   RELIC_SETS,
 } from '../engine/progression';
 import { getShipClass, SHIP_CLASSES } from '../engine/upgrades';
-import { ModalTabItem, ResponsiveModalShell } from './ResponsiveModalShell';
+import { usePlatformProfile } from '../utils/platform';
 
-type JournalTab = 'STATS' | 'CAMPAIGN' | 'LOGS' | 'RELICS' | 'ACHIEVEMENTS';
+type JournalTab = 'CAMPAIGN' | 'LOGS' | 'RELICS' | 'ACHIEVEMENTS' | 'STATS';
 
 interface JournalModalProps {
   save: SaveData;
@@ -47,6 +49,76 @@ function formatDuration(sec: number, lang: 'tr' | 'en'): string {
   return lang === 'en' ? `${m}m ${s}s` : `${m}dk ${s}sn`;
 }
 
+// Engraved Golden Relic Silhouettes inside Stone Plaques matching menu_design_journal_1797497301980.jpg
+const EngravedRelicIcon: React.FC<{ index: number; found: boolean }> = ({ index, found }) => {
+  const color = found ? '#D9AF52' : '#B59B62';
+  const opacity = found ? 1 : 0.45;
+  const variant = index % 6;
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="w-10 h-10"
+      style={{ color, opacity }}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {variant === 0 && (
+        // Golden Sextant
+        <>
+          <path d="M12 32a18 18 0 0 0 24 0" />
+          <path d="M24 10L14 32M24 10l10 22M24 10v24" />
+          <circle cx="24" cy="10" r="2.5" fill="currentColor" />
+        </>
+      )}
+      {variant === 1 && (
+        // Ancient Coin
+        <>
+          <circle cx="24" cy="24" r="14" />
+          <circle cx="24" cy="24" r="10" />
+          <rect x="20" y="20" width="8" height="8" />
+        </>
+      )}
+      {variant === 2 && (
+        // Brass Spyglass
+        <>
+          <path d="M10 34l8-8 14-14 6 6-14 14-8 8z" fill="currentColor" fillOpacity="0.25" />
+          <path d="M14 30l4 4M22 22l4 4M29 15l4 4" />
+        </>
+      )}
+      {variant === 3 && (
+        // Mermaid Pendant / Medallion
+        <>
+          <path d="M16 12c0 6 8 10 8 10s8-4 8-10" />
+          <ellipse cx="24" cy="30" rx="6" ry="9" fill="currentColor" fillOpacity="0.28" />
+          <circle cx="24" cy="21" r="2" />
+        </>
+      )}
+      {variant === 4 && (
+        // Compass Rose
+        <>
+          <circle cx="24" cy="24" r="14" />
+          <circle cx="24" cy="24" r="10" />
+          <path d="M24 11l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="currentColor" fillOpacity="0.3" />
+        </>
+      )}
+      {variant === 5 && (
+        // Ancient Crown / Chalice
+        <>
+          <path d="M12 32l3-15 9 7 9-7 3 15z" fill="currentColor" fillOpacity="0.25" />
+          <path d="M12 36h24" />
+          <circle cx="15" cy="14" r="1.8" fill="currentColor" />
+          <circle cx="24" cy="12" r="1.8" fill="currentColor" />
+          <circle cx="33" cy="14" r="1.8" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  );
+};
+
 export const JournalModal: React.FC<JournalModalProps> = ({
   save,
   language,
@@ -55,6 +127,8 @@ export const JournalModal: React.FC<JournalModalProps> = ({
 }) => {
   const [tab, setTab] = useState<JournalTab>('CAMPAIGN');
   const isEn = language === 'en';
+  const { profile } = usePlatformProfile();
+  const isCompact = profile === 'mobile-portrait';
 
   const collectedRelicIds = save.collectedRelicIds ?? [];
   const claimedMilestoneIds = save.claimedMilestoneIds ?? [];
@@ -86,516 +160,552 @@ export const JournalModal: React.FC<JournalModalProps> = ({
     (m) => m.isComplete(statsInput) && !claimedMilestoneIds.includes(m.id)
   ).length;
 
-  const tabs: ModalTabItem[] = [
+  const tabs: Array<{ id: JournalTab; label: string; icon: React.ReactNode; badge?: string | number }> = [
     {
       id: 'CAMPAIGN',
       label: isEn ? 'Campaign' : 'Hikaye',
-      icon: <ScrollText className="w-4 h-4" />,
+      icon: <ScrollText className="w-3.5 h-3.5" />,
       badge: claimableCount > 0 ? claimableCount : undefined,
-      alert: claimableCount > 0,
     },
     {
       id: 'LOGS',
       label: isEn ? 'Chronicles' : 'Günlükler',
-      icon: <BookOpen className="w-4 h-4" />,
-      badge: `${discoveredLogIds.length}/${CAPTAIN_LOGS.length}`,
+      icon: <BookOpen className="w-3.5 h-3.5" />,
     },
     {
       id: 'RELICS',
       label: isEn ? 'Relics' : 'Kalıntılar',
-      icon: <Gem className="w-4 h-4" />,
-      badge: `${collectedRelicIds.length}/${RELIC_DEFS.length}`,
+      icon: <Gem className="w-3.5 h-3.5" />,
     },
     {
       id: 'ACHIEVEMENTS',
       label: isEn ? 'Awards' : 'Başarımlar',
-      icon: <Award className="w-4 h-4" />,
-      badge: `${unlockedAchievementIds.length}/${ACHIEVEMENTS.length}`,
+      icon: <Award className="w-3.5 h-3.5" />,
     },
     {
       id: 'STATS',
-      label: isEn ? 'Statistics' : 'İstatistikler',
-      icon: <BarChart3 className="w-4 h-4" />,
+      label: isEn ? 'Stats' : 'İstatistikler',
+      icon: <BarChart3 className="w-3.5 h-3.5" />,
     },
   ];
 
-  const railSummary = (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between font-mono-num">
-        <span>{isEn ? 'Ship' : 'Gemi'}</span>
-        <span className="text-sky-300 font-semibold">Sv. {save.upgrades.boatLevel}/8</span>
+  // Right-page Relics Stone Plaques Grid (used on CAMPAIGN right page AND RELICS right page)
+  const renderRelicsLedgerGrid = () => (
+    <div className="flex flex-col h-full">
+      <div className="text-center pb-3 mb-3 border-b border-[#8C6D3D]/35">
+        <h3 className="font-display text-base sm:text-lg font-bold tracking-wider text-[#261D14] uppercase">
+          {isEn ? 'RELICS LEDGER - RELICS' : 'KALINTILAR DEFTERİ - KALINTILAR'}
+        </h3>
+        <div className="text-[11px] font-mono-num text-[#68502D] mt-0.5">
+          {collectedRelicIds.length}/{RELIC_DEFS.length}{' '}
+          {isEn ? 'Recovered' : 'Kalıntı Toplandı'}
+        </div>
       </div>
-      <div className="flex items-center justify-between font-mono-num">
-        <span>{isEn ? 'Playtime' : 'Süre'}</span>
-        <span className="text-slate-200">{formatDuration(save.playTimeSec ?? 0, language)}</span>
+
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 overflow-y-auto pr-1 flex-1 min-h-0 content-start">
+        {RELIC_DEFS.map((r, idx) => {
+          const found = collectedRelicIds.includes(r.id);
+          return (
+            <div key={r.id} className="flex flex-col items-center text-center gap-1.5">
+              <div
+                className={`w-full aspect-square rounded-sm tex-stone-plaque flex items-center justify-center p-2 transition-transform ${
+                  found ? 'ring-1 ring-[#E3B85A]/60' : 'opacity-80'
+                }`}
+                title={isEn ? r.descriptionEn : r.description}
+              >
+                <EngravedRelicIcon index={idx} found={found} />
+              </div>
+              <span className="font-serif-body text-[11px] font-semibold text-[#3B2C1B] leading-tight line-clamp-2">
+                {found ? (isEn ? r.nameEn : r.name) : isEn ? 'Uncharted Relic' : 'Kayıp Kalıntı'}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  // Milestones List (Left Page of CAMPAIGN)
+  const renderMilestonesPage = () => (
+    <div className="flex flex-col h-full">
+      <div className="text-center pb-3 mb-3 border-b border-[#8C6D3D]/35">
+        <h3 className="font-display text-base sm:text-lg font-bold tracking-wider text-[#261D14] uppercase">
+          {isEn ? "CAPTAIN'S JOURNAL - CAMPAIGN" : 'SEYİR DEFTERİ - HİKAYE'}
+        </h3>
+        <div className="text-xs font-serif-body text-[#4F3E28] mt-0.5 flex items-center justify-between">
+          <span>{isEn ? 'Journey Milestones' : 'Yolculuk Dönüm Noktaları'}</span>
+          <span className="font-mono-num font-bold">
+            {claimedMilestoneIds.length}/{CAMPAIGN_MILESTONES.length}
+          </span>
+        </div>
+      </div>
+
+      <div className="divide-y divide-[#9A7A49]/28 overflow-y-auto pr-1 flex-1 min-h-0">
+        {CAMPAIGN_MILESTONES.map((ms) => {
+          const done = ms.isComplete(statsInput);
+          const claimed = claimedMilestoneIds.includes(ms.id);
+          return (
+            <div
+              key={ms.id}
+              className="py-3 flex items-center justify-between gap-2.5"
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div className="mt-0.5 shrink-0">
+                  {claimed || done ? (
+                    <Check className="w-5 h-5 text-[#A17624] stroke-[2.8]" />
+                  ) : (
+                    <span className="w-5 h-5 rounded-full border border-[#8A6B3E]/45 text-[10px] font-mono-num font-bold text-[#6E5636] flex items-center justify-center">
+                      {ms.chapter}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-serif-body text-sm font-bold text-[#241A10] truncate">
+                    {isEn ? ms.titleEn : ms.title}
+                  </div>
+                  <div className="text-[11px] text-[#58442C] line-clamp-1">
+                    {ms.progressText(statsInput)} · +{ms.rewardGold} G
+                  </div>
+                </div>
+              </div>
+
+              <div className="shrink-0">
+                {claimed ? (
+                  <span className="px-2.5 py-1 rounded-xs bg-[#1E4D3B]/15 border border-[#1E4D3B]/35 text-[#1E4D3B] text-[10px] font-bold uppercase whitespace-nowrap">
+                    {isEn ? 'Claimed' : 'Alındı'}
+                  </span>
+                ) : done ? (
+                  <button
+                    type="button"
+                    onClick={() => onClaimMilestone(ms.id)}
+                    className="min-h-[32px] px-3 py-1 rounded-xs btn-leather text-[11px] font-serif-body font-bold tracking-wide uppercase cursor-pointer whitespace-nowrap"
+                  >
+                    {isEn ? 'CLAIM' : 'HEDİYEYİ AL'}
+                  </button>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-xs bg-[#DFCFA9] border border-[#8A6632]/30 text-[#5C4930] text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap">
+                    <Lock className="w-3 h-3" />
+                    <span>{isEn ? 'Locked' : 'Sürüyor'}</span>
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  // Split Logs across Left & Right book pages
+  const midLogs = Math.ceil(CAPTAIN_LOGS.length / 2);
+  const renderLogList = (logs: typeof CAPTAIN_LOGS, heading: string) => (
+    <div className="flex flex-col h-full">
+      <div className="text-center pb-2.5 mb-3 border-b border-[#8C6D3D]/35">
+        <h3 className="font-display text-sm sm:text-base font-bold tracking-wider text-[#261D14] uppercase">
+          {heading}
+        </h3>
+        <div className="text-[11px] font-mono-num text-[#1E4D3B] font-bold mt-0.5">
+          +{Math.round((logBonuses.treasureValueMult - 1) * 100)}% {isEn ? 'Value' : 'Hazine'} · +
+          {(logBonuses.rareLuckBonus * 100).toFixed(1)}% {isEn ? 'Luck' : 'Şans'}
+        </div>
+      </div>
+
+      <div className="space-y-2.5 overflow-y-auto pr-1 flex-1 min-h-0">
+        {logs.map((log) => {
+          const unlocked = discoveredLogIds.includes(log.id);
+          return (
+            <div
+              key={log.id}
+              className={`p-3 rounded-sm border ${
+                unlocked
+                  ? 'bg-[#F8EED4]/75 border-[#9A7A49]/40'
+                  : 'bg-[#E3D3AD]/55 border-[#9A7A49]/25 opacity-80'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-serif-body text-xs sm:text-sm font-bold text-[#241A10] truncate">
+                  #{log.chapter} · {unlocked ? (isEn ? log.titleEn : log.title) : '???'}
+                </span>
+                {unlocked ? (
+                  <CheckCircle2 className="w-4 h-4 text-[#1E4D3B] shrink-0" />
+                ) : (
+                  <Lock className="w-3.5 h-3.5 text-[#7A6444] shrink-0" />
+                )}
+              </div>
+              {unlocked ? (
+                <>
+                  <p className="font-serif-body text-xs text-[#3D2E1D] italic mt-1 leading-relaxed">
+                    “{isEn ? log.excerptEn : log.excerpt}”
+                  </p>
+                  <div className="text-[10px] text-[#1E4D3B] font-semibold mt-1">
+                    {isEn ? 'Clue: ' : 'İpucu: '}
+                    {isEn ? log.secretClueEn : log.secretClue}
+                  </div>
+                </>
+              ) : (
+                <p className="text-[11px] text-[#665339] mt-1">
+                  {isEn
+                    ? 'Find lost chronicle pages in chests, rafts, or forts.'
+                    : 'Kayıp günlük sayfasını sandıklardan veya kalelerden bul.'}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const midAch = Math.ceil(ACHIEVEMENTS.length / 2);
+  const renderAchList = (items: typeof ACHIEVEMENTS, heading: string) => (
+    <div className="flex flex-col h-full">
+      <div className="text-center pb-2.5 mb-3 border-b border-[#8C6D3D]/35">
+        <h3 className="font-display text-sm sm:text-base font-bold tracking-wider text-[#261D14] uppercase">
+          {heading}
+        </h3>
+        <div className="text-[11px] font-mono-num text-[#68502D] mt-0.5">
+          {unlockedAchievementIds.length}/{ACHIEVEMENTS.length}{' '}
+          {isEn ? 'Unlocked' : 'Açıldı'}
+        </div>
+      </div>
+
+      <div className="divide-y divide-[#9A7A49]/25 overflow-y-auto pr-1 flex-1 min-h-0">
+        {items.map((ach) => {
+          const unlocked = unlockedAchievementIds.includes(ach.id);
+          return (
+            <div key={ach.id} className="py-2.5 flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-serif-body text-xs sm:text-sm font-bold text-[#241A10] flex items-center gap-1.5">
+                  <Award
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      unlocked ? 'text-[#A6781E]' : 'text-[#8C7A5B]'
+                    }`}
+                  />
+                  <span className="truncate">{isEn ? ach.titleEn : ach.title}</span>
+                </div>
+                <p className="text-[11px] text-[#58442C] mt-0.5">
+                  {isEn ? ach.descriptionEn : ach.description}
+                </p>
+                <div className="text-[10px] font-mono-num font-bold text-[#1E4D3B] mt-0.5">
+                  {ach.tier} · +{ach.rewardGold} G
+                </div>
+              </div>
+              {unlocked ? (
+                <CheckCircle2 className="w-4 h-4 text-[#1E4D3B] shrink-0 mt-0.5" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-[#8C7A5B] shrink-0 mt-0.5" />
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 
   return (
-    <ResponsiveModalShell
-      onClose={onClose}
-      title={isEn ? "Captain's Journal" : 'Seyir Defteri'}
-      subtitle={isEn ? 'Chronicles, Relics & Ledger' : 'Hikaye, Kalıntılar ve İstatistikler'}
-      icon={<BookOpen className="w-5 h-5" />}
-      tabs={tabs}
-      activeTab={tab}
-      onTabChange={(id) => setTab(id as JournalTab)}
-      railFooter={railSummary}
-      maxWidthClass="max-w-5xl"
+    <div
+      className="fixed inset-0 z-50 bg-[#0B1722]/92 backdrop-blur-md flex flex-col items-center justify-center p-2.5 sm:p-5 lg:p-8 select-none overflow-hidden"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={isEn ? "Captain's Log & Relics Ledger" : 'Seyir Defteri & Kalıntılar'}
     >
-      {tab === 'CAMPAIGN' && (
-        <div className="flex flex-col gap-4">
-          <div className="px-3.5 py-2.5 rounded-lg bg-amber-400/[0.08] border border-amber-400/25 text-xs text-amber-100 leading-relaxed">
-            {isEn
-              ? 'Complete story milestones to unlock captain chronicles and claim bonus gold rewards. Final goal: Sultan of the Isles.'
-              : 'Kaptan günlüklerini açmak ve bonus altın ödülleri toplamak için hikaye dönüm noktalarını tamamla. Son hedef: Ada Sultanı.'}
-          </div>
+      {/* Top Title + Close X matching menu_design_journal_1797497301980.jpg */}
+      <div
+        className="w-full max-w-6xl flex items-center justify-between gap-4 pb-3 sm:pb-4 shrink-0"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="w-9 shrink-0" />
+        <h2 className="font-display text-lg sm:text-2xl lg:text-3xl font-bold tracking-[0.1em] text-[#F5ECD5] text-center uppercase truncate">
+          {isEn ? "CAPTAIN'S LOG & RELICS LEDGER" : 'SEYİR DEFTERİ & KALINTILAR'}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={isEn ? 'Close Journal' : 'Defteri Kapat'}
+          className="w-9 h-9 rounded-md hover:bg-white/[0.08] text-[#D8C6A0] hover:text-[#FFF8E7] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+        >
+          <X className="w-6 h-6" />
+        </button>
+      </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0F212C]/65 divide-y divide-white/[0.06]">
-            {CAMPAIGN_MILESTONES.map((ms) => {
-              const done = ms.isComplete(statsInput);
-              const claimed = claimedMilestoneIds.includes(ms.id);
-              return (
-                <div
-                  key={ms.id}
-                  className={`p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    done && !claimed ? 'bg-amber-400/[0.06]' : ''
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                      <span className="text-[11px] font-mono-num font-bold text-amber-300 uppercase tracking-wider shrink-0">
-                        {isEn ? `Ch.${ms.chapter}` : `Bölüm ${ms.chapter}`}
-                      </span>
-                      <span className="text-slate-600" aria-hidden="true">·</span>
-                      <span className="truncate">{isEn ? ms.titleEn : ms.title}</span>
-                    </div>
-                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                      {isEn ? ms.storyEn : ms.story}
-                    </p>
-                    <div className="text-[11px] text-sky-300 font-mono-num mt-1.5">
-                      {isEn ? 'Progress: ' : 'İlerleme: '}
-                      {ms.progressText(statsInput)} · +{ms.rewardGold} {isEn ? 'Gold' : 'Altın'}
-                    </div>
-                  </div>
+      {/* Open Leather-Bound Two-Page Book */}
+      <div
+        className="w-full max-w-6xl flex-1 min-h-0 flex flex-col lg:flex-row items-stretch"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Left Wooden Bookmark Tabs (Top strip on mobile, protruding left tabs on desktop) */}
+        <nav
+          className={`${
+            isCompact
+              ? 'flex items-center gap-1 overflow-x-auto no-scrollbar pb-1 shrink-0'
+              : 'flex lg:flex-col gap-1.5 lg:pt-6 lg:-mr-1 z-20 shrink-0 overflow-x-auto lg:overflow-visible no-scrollbar pb-1.5 lg:pb-0'
+          }`}
+        >
+          {tabs.map((t) => {
+            const active = t.id === tab;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`font-serif-body text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  isCompact
+                    ? active
+                      ? 'px-3.5 py-2 rounded-t-md bg-[#EFE2C1] text-[#261D14] shadow'
+                      : 'px-3 py-2 rounded-t-md bg-[#4A3422] text-[#E8DAC0] border border-[#6E5135]'
+                    : active
+                    ? 'lg:w-36 px-4 py-3 rounded-t-md lg:rounded-t-none lg:rounded-l-md bg-[#EFE2C1] text-[#261D14] shadow-[-6px_4px_14px_rgba(0,0,0,0.4)] lg:translate-x-0.5'
+                    : 'lg:w-32 px-3.5 py-2.5 rounded-t-md lg:rounded-t-none lg:rounded-l-md bg-gradient-to-b from-[#5B402A] to-[#412D1C] text-[#EADBC0] border border-[#725337]/60 hover:brightness-110 lg:ml-3'
+                }`}
+              >
+                <span>{t.label}</span>
+                {t.badge !== undefined && (
+                  <span
+                    className={`font-mono-num text-[10px] px-1.5 py-0.5 rounded-xs ${
+                      active ? 'bg-[#1E4D3B] text-white' : 'bg-[#D4A449] text-[#1A1206]'
+                    }`}
+                  >
+                    {t.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-                  <div className="shrink-0">
-                    {claimed ? (
-                      <span className="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'Claimed' : 'Alındı'}</span>
-                      </span>
-                    ) : done ? (
-                      <button
-                        type="button"
-                        onClick={() => onClaimMilestone(ms.id)}
-                        className="min-h-[40px] w-full sm:w-auto px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                      >
-                        <Coins className="w-3.5 h-3.5" />
-                        <span>
-                          {isEn ? 'Claim' : 'Ödülü Al'} (+{ms.rewardGold})
-                        </span>
-                      </button>
-                    ) : (
-                      <span className="px-3 py-1.5 rounded-lg bg-[#08131B] border border-white/[0.06] text-slate-400 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <Lock className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'In Progress' : 'Devam Ediyor'}</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+        {/* Leather Binding & Two Parchment Pages */}
+        <div className="flex-1 min-h-0 rounded-lg bg-[#3A2719] p-1.5 sm:p-2 border border-[#6E4F33] shadow-[0_28px_80px_rgba(0,0,0,0.85)] flex overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-sm tex-parchment grid grid-cols-1 lg:grid-cols-2 overflow-hidden relative">
+            {/* Center Book Spine Shadow (Desktop) */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-transparent via-[#705024]/25 to-transparent z-10"
+            />
 
-      {tab === 'LOGS' && (
-        <div className="flex flex-col gap-4">
-          <div className="p-3.5 rounded-xl bg-[#0F212C]/65 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div>
-              <div className="font-bold text-amber-200">
-                {isEn ? "Captain Karloff's Lost Chronicles" : 'Kaptan Karloff’un Kayıp Günlükleri'}
-              </div>
-              <div className="text-slate-400 mt-0.5">
-                {isEn
-                  ? 'Found in treasure chests, castaway map rafts, rare catches, and conquered forts.'
-                  : 'Hazine sandıklarından, kazazede haritalarından, nadir balıklardan ve fethedilen kalelerden sayfa topla.'}
-              </div>
-            </div>
-            <div className="shrink-0 font-mono-num text-xs text-emerald-300 font-semibold whitespace-nowrap">
-              +{Math.round((logBonuses.treasureValueMult - 1) * 100)}% {isEn ? 'Value' : 'Hazine'} · +
-              {(logBonuses.rareLuckBonus * 100).toFixed(1)}% {isEn ? 'Luck' : 'Şans'}
-            </div>
-          </div>
+            {/* LEFT PAGE */}
+            <div className="p-4 sm:p-6 lg:pr-8 border-b lg:border-b-0 lg:border-r border-[#A68959]/40 min-h-0 overflow-y-auto flex flex-col">
+              {tab === 'CAMPAIGN' && renderMilestonesPage()}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {CAPTAIN_LOGS.map((log) => {
-              const unlocked = discoveredLogIds.includes(log.id);
-              return (
-                <div
-                  key={log.id}
-                  className={`p-3.5 rounded-xl border flex flex-col gap-2 ${
-                    unlocked
-                      ? 'bg-emerald-500/[0.06] border-emerald-400/35'
-                      : 'bg-[#0F212C]/45 border-white/[0.07] opacity-75'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[11px] font-mono-num font-bold text-amber-300 shrink-0">
-                        #{log.chapter}
-                      </span>
-                      <span className="text-sm font-semibold text-slate-100 truncate">
-                        {unlocked ? (isEn ? log.titleEn : log.title) : '???'}
-                      </span>
-                    </div>
-                    {unlocked ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    ) : (
-                      <Lock className="w-4 h-4 text-slate-500 shrink-0" />
-                    )}
-                  </div>
+              {tab === 'LOGS' &&
+                renderLogList(
+                  CAPTAIN_LOGS.slice(0, midLogs),
+                  isEn ? 'CHRONICLES — PART I' : 'GÜNLÜKLER — BÖLÜM I'
+                )}
 
-                  {unlocked ? (
-                    <>
-                      <div className="text-[11px] text-amber-200/80 font-medium">
-                        {isEn ? 'Author:' : 'Yazar:'} {log.author} · +{log.rewardGold}{' '}
-                        {isEn ? 'Gold' : 'Altın'}
-                      </div>
-                      <p className="text-xs text-slate-300 leading-relaxed italic">
-                        “{isEn ? log.excerptEn : log.excerpt}”
-                      </p>
-                      <div className="mt-auto pt-2 border-t border-white/[0.07] text-[11px] text-sky-300 font-medium">
-                        {isEn ? 'Tactical Clue: ' : 'Gizli İpucu: '}
-                        {isEn ? log.secretClueEn : log.secretClue}
-                      </div>
-                    </>
-                  ) : (
-                    <p className="text-xs text-slate-400">
+              {tab === 'RELICS' && (
+                <div className="flex flex-col h-full">
+                  <div className="text-center pb-3 mb-3 border-b border-[#8C6D3D]/35">
+                    <h3 className="font-display text-base sm:text-lg font-bold tracking-wider text-[#261D14] uppercase">
+                      {isEn ? 'RELIC SETS & BLESSINGS' : 'KALINTI SETLERİ & LÜTUFLAR'}
+                    </h3>
+                    <p className="text-xs text-[#58442C] mt-0.5">
                       {isEn
-                        ? 'Lost journal page. Dig chests, rescue castaways, or conquer forts to recover it.'
-                        : 'Kayıp seyir sayfası. Sandık kazarak, kazazede haritası bularak veya kale fethederek aç.'}
+                        ? 'Complete 3-piece sets for permanent passive buffs.'
+                        : '3 parçalı setleri tamamlayarak kalıcı güçlendirmeler kazan.'}
                     </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {tab === 'RELICS' && (
-        <div className="flex flex-col gap-4">
-          <div className="px-3.5 py-2.5 rounded-lg bg-sky-500/[0.08] border border-sky-400/25 text-xs text-sky-100 leading-relaxed">
-            {isEn
-              ? 'Rare relics can be discovered while digging treasures or sinking event ships. Complete a 3-piece set for permanent passive buffs.'
-              : 'Hazine kazarken veya özel olay gemilerini batırırken nadir kalıntılar keşfedebilirsin. 3 parçalı seti tamamlayarak kalıcı güçlendirmeler kazan.'}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {RELIC_SETS.map((set) => {
-              const setComplete = relicBonuses.completedSets.includes(set.id);
-              const setRelics = RELIC_DEFS.filter((r) => set.relicIds.includes(r.id));
-              const ownedCount = setRelics.filter((r) =>
-                collectedRelicIds.includes(r.id)
-              ).length;
-              return (
-                <div
-                  key={set.id}
-                  className={`rounded-xl border overflow-hidden flex flex-col ${
-                    setComplete
-                      ? 'bg-emerald-500/[0.06] border-emerald-400/40'
-                      : 'bg-[#0F212C]/65 border-white/[0.08]'
-                  }`}
-                >
-                  <div className="p-3.5 border-b border-white/[0.06] flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                        <Gem
-                          className={`w-4 h-4 shrink-0 ${
-                            setComplete ? 'text-emerald-300' : 'text-amber-300'
-                          }`}
-                        />
-                        <span>{isEn ? set.nameEn : set.name}</span>
-                      </div>
-                      <div
-                        className={`text-xs mt-1 font-medium ${
-                          setComplete ? 'text-emerald-300' : 'text-amber-200/80'
-                        }`}
-                      >
-                        {isEn ? 'Set Bonus: ' : 'Set Bonusu: '}
-                        {isEn ? set.bonusLabelEn : set.bonusLabel}
-                      </div>
-                    </div>
-                    <span className="font-mono-num text-xs font-bold text-slate-300 shrink-0">
-                      {ownedCount}/3
-                    </span>
                   </div>
-
-                  <div className="divide-y divide-white/[0.06]">
-                    {setRelics.map((r) => {
-                      const found = collectedRelicIds.includes(r.id);
+                  <div className="space-y-3 overflow-y-auto pr-1 flex-1 min-h-0">
+                    {RELIC_SETS.map((set) => {
+                      const complete = relicBonuses.completedSets.includes(set.id);
+                      const count = set.relicIds.filter((id) => collectedRelicIds.includes(id)).length;
                       return (
                         <div
-                          key={r.id}
-                          className={`px-3.5 py-2.5 flex items-center gap-2.5 ${
-                            found ? '' : 'opacity-55'
+                          key={set.id}
+                          className={`p-3 rounded-sm border ${
+                            complete
+                              ? 'bg-[#DFECDD]/80 border-[#1E4D3B]/45'
+                              : 'bg-[#F8EED4]/65 border-[#9A7A49]/35'
                           }`}
                         >
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: found ? r.color : '#475569' }}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs font-semibold text-slate-100 truncate">
-                              {found ? (isEn ? r.nameEn : r.name) : '???'}
-                            </div>
-                            <div className="text-[11px] text-slate-400 truncate">
-                              {found
-                                ? isEn
-                                  ? r.descriptionEn
-                                  : r.description
-                                : isEn
-                                ? 'Undiscovered relic'
-                                : 'Henüz keşfedilmedi'}
-                            </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-serif-body text-sm font-bold text-[#241A10]">
+                              {isEn ? set.nameEn : set.name}
+                            </span>
+                            <span className="font-mono-num text-xs font-bold text-[#1E4D3B]">
+                              {count}/3
+                            </span>
+                          </div>
+                          <div className="text-xs font-semibold text-[#5C441D] mt-1">
+                            {isEn ? set.bonusLabelEn : set.bonusLabel}
                           </div>
                         </div>
                       );
                     })}
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+              )}
 
-      {tab === 'ACHIEVEMENTS' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {ACHIEVEMENTS.map((ach) => {
-            const unlocked = unlockedAchievementIds.includes(ach.id);
-            const tierColor =
-              ach.tier === 'GOLD'
-                ? 'text-amber-300'
-                : ach.tier === 'SILVER'
-                ? 'text-sky-200'
-                : 'text-orange-300';
-            return (
-              <div
-                key={ach.id}
-                className={`p-3.5 rounded-xl border flex items-start justify-between gap-3 ${
-                  unlocked
-                    ? 'bg-emerald-500/[0.07] border-emerald-400/35'
-                    : 'bg-[#0F212C]/55 border-white/[0.08] opacity-75'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Award
-                      className={`w-4 h-4 shrink-0 ${
-                        unlocked ? 'text-amber-300' : 'text-slate-500'
-                      }`}
-                    />
-                    <span className="text-sm font-semibold text-slate-100 truncate">
-                      {isEn ? ach.titleEn : ach.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {isEn ? ach.descriptionEn : ach.description}
-                  </p>
-                  <div className="mt-2 flex items-center gap-2 text-[11px] font-mono-num font-semibold">
-                    <span className={tierColor}>{ach.tier}</span>
-                    <span className="text-slate-600" aria-hidden="true">·</span>
-                    <span className="text-amber-300">+{ach.rewardGold} Altın</span>
-                  </div>
-                </div>
-                {unlocked ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                ) : (
-                  <Lock className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+              {tab === 'ACHIEVEMENTS' &&
+                renderAchList(
+                  ACHIEVEMENTS.slice(0, midAch),
+                  isEn ? 'HONORS & AWARDS — I' : 'BAŞARIMLAR — I'
                 )}
-              </div>
-            );
-          })}
-        </div>
-      )}
 
-      {tab === 'STATS' && (
-        <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {[
-              {
-                icon: <Coins className="w-3.5 h-3.5 text-amber-300" />,
-                label: isEn ? 'Total Gold Earned' : 'Toplam Altın',
-                value: save.totalGoldEarned.toLocaleString('tr-TR'),
-              },
-              {
-                icon: <Gem className="w-3.5 h-3.5 text-emerald-300" />,
-                label: isEn ? 'Treasures Dug' : 'Bulunan Hazine',
-                value: String(save.treasuresFoundCount),
-              },
-              {
-                icon: <Ship className="w-3.5 h-3.5 text-sky-300" />,
-                label: isEn ? 'Ships Sunk' : 'Batırılan Gemi',
-                value: String(save.enemiesSunkCount),
-              },
-              {
-                icon: <Swords className="w-3.5 h-3.5 text-rose-400" />,
-                label: isEn ? 'Land Enemies' : 'Kara Düşmanı',
-                value: String(save.landEnemiesDefeated),
-              },
-              {
-                icon: <Compass className="w-3.5 h-3.5 text-cyan-300" />,
-                label: isEn ? 'Islands Found' : 'Keşfedilen Ada',
-                value: String(save.discoveredIslandIds.length),
-              },
-              {
-                icon: <Crown className="w-3.5 h-3.5 text-amber-400" />,
-                label: isEn ? 'Conquered' : 'Fethedilen Ada',
-                value: String(save.kingdom.conqueredIslandIds.length),
-              },
-              {
-                icon: <Gem className="w-3.5 h-3.5 text-purple-300" />,
-                label: isEn ? 'Relics Found' : 'Toplanan Kalıntı',
-                value: `${collectedRelicIds.length}/${RELIC_DEFS.length}`,
-              },
-              {
-                icon: <Swords className="w-3.5 h-3.5 text-orange-300" />,
-                label: isEn ? 'Arena Wins' : 'Arena Zaferi',
-                value: String(save.arenaWinsCount ?? 0),
-              },
-              {
-                icon: <Compass className="w-3.5 h-3.5 text-purple-300" />,
-                label: isEn ? 'Caves Explored' : 'Mağara Keşfi',
-                value: String(save.cavesExploredCount ?? 0),
-              },
-              {
-                icon: <BookOpen className="w-3.5 h-3.5 text-slate-300" />,
-                label: isEn ? 'Playtime' : 'Oynama Süresi',
-                value: formatDuration(save.playTimeSec ?? 0, language),
-              },
-            ].map((stat, idx) => (
-              <div
-                key={idx}
-                className="p-3 rounded-xl bg-[#0F212C]/65 border border-white/[0.08] flex flex-col gap-1"
-              >
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  {stat.icon}
-                  <span className="truncate">{stat.label}</span>
-                </div>
-                <div className="font-mono-num text-base font-bold text-slate-100">
-                  {stat.value}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Ship Class Progress */}
-          <div className="p-4 rounded-xl bg-[#0F212C]/65 border border-white/[0.08]">
-            <div className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-100">
-              <span className="flex items-center gap-2">
-                <Ship className="w-4 h-4 text-sky-300" />
-                {isEn ? 'Ship Class Progression' : 'Gemi Sınıfı İlerlemesi'}
-              </span>
-              <span className="font-mono-num text-xs text-amber-300">
-                Sv. {save.upgrades.boatLevel}/8 · {currentShip.name}
-              </span>
-            </div>
-            <div className="mt-2.5 w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className="h-full bg-sky-400 transition-all duration-300"
-                style={{ width: `${(save.upgrades.boatLevel / 8) * 100}%` }}
-              />
-            </div>
-            <div className="mt-2 text-xs text-slate-400">
-              {nextShip
-                ? `${isEn ? 'Next Class:' : 'Sonraki Sınıf:'} ${nextShip.name} (${nextShip.masts} ${
-                    isEn ? 'Masts' : 'Direk'
-                  }, ${Math.round(nextShip.maxSpeed)} ${isEn ? 'Speed' : 'Hız'})`
-                : isEn
-                ? 'Maximum ship class reached: Admiral Flagship.'
-                : 'En üst gemi sınıfına ulaştınız: Amiral Armadası.'}
-            </div>
-          </div>
-
-          {/* Casualties & Conquest History */}
-          <div className="p-4 rounded-xl bg-[#0F212C]/65 border border-white/[0.08] flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-100 flex items-center gap-2">
-                <Swords className="w-4 h-4 text-rose-400" />
-                {isEn ? 'Fleet Casualties & Conquests' : 'Donanma Kayıpları & Fetih Geçmişi'}
-              </span>
-              <div className="flex items-center gap-3 text-xs font-mono-num">
-                <span className="text-rose-300">
-                  {isEn ? 'Soldiers Lost:' : 'Düşen Asker:'}{' '}
-                  <strong>{save.soldiersLostCount ?? 0}</strong>
-                </span>
-                <span className="text-amber-300">
-                  {isEn ? 'Ships Lost:' : 'Batan Gemi:'}{' '}
-                  <strong>{save.shipsLostCount ?? 0}</strong>
-                </span>
-              </div>
-            </div>
-
-            {conquestHistory.length > 0 ? (
-              <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
-                {conquestHistory.slice(-10).reverse().map((entry, idx) => (
-                  <div
-                    key={`${entry.islandName}_${idx}`}
-                    className="py-2 text-xs text-slate-200 flex items-center justify-between gap-2"
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Crown className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                      <span className="font-semibold text-emerald-200 truncate">
-                        {entry.islandName}
-                      </span>
-                      <span className="text-slate-400 truncate">({entry.factionName})</span>
-                    </span>
-                    <span className="font-mono-num text-[11px] text-amber-200 shrink-0">
-                      {isEn ? `Day ${entry.dayNumber}` : `Gün ${entry.dayNumber}`}
-                    </span>
+              {tab === 'STATS' && (
+                <div className="flex flex-col h-full">
+                  <div className="text-center pb-3 mb-3 border-b border-[#8C6D3D]/35">
+                    <h3 className="font-display text-base sm:text-lg font-bold tracking-wider text-[#261D14] uppercase">
+                      {isEn ? 'EXPEDITION LEDGER' : 'SEFER İSTATİSTİKLERİ'}
+                    </h3>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-xs text-slate-400">
-                {isEn
-                  ? 'No fort conquests recorded yet. Capture an enemy island fort to etch history.'
-                  : 'Henüz kale fethi kaydedilmedi. Bir düşman adası fethederek tarih yaz.'}
-              </div>
-            )}
-          </div>
 
-          <div className="p-3.5 rounded-xl bg-[#0F212C]/65 border border-white/[0.08] text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
-            <span>
-              {isEn ? 'World Seed:' : 'Dünya Tohumu:'}{' '}
-              <strong className="font-mono-num text-amber-300">{save.worldSeed}</strong>
-            </span>
-            <span>
-              {isEn ? 'Fish Caught:' : 'Tutulan Balık:'}{' '}
-              <strong className="font-mono-num text-cyan-300">
-                {save.caughtFishCount ?? 0}
-              </strong>
-            </span>
-            <span>
-              {isEn ? 'Resources:' : 'Kaynaklar:'}{' '}
-              <strong className="font-mono-num text-emerald-300">
-                {save.wood ?? 0} {isEn ? 'Wood' : 'Odun'} · {save.iron ?? 0}{' '}
-                {isEn ? 'Iron' : 'Demir'}
-              </strong>
-            </span>
-            <span>
-              {isEn ? 'Storms Survived:' : 'Fırtına:'}{' '}
-              <strong className="font-mono-num text-sky-300">
-                {save.stormsSurvivedCount ?? 0}
-              </strong>
-            </span>
+                  <div className="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1">
+                    {[
+                      {
+                        icon: <Coins className="w-3.5 h-3.5 text-[#A17624]" />,
+                        label: isEn ? 'Total Gold' : 'Toplam Altın',
+                        value: save.totalGoldEarned.toLocaleString(isEn ? 'en-US' : 'tr-TR'),
+                      },
+                      {
+                        icon: <Gem className="w-3.5 h-3.5 text-[#1E4D3B]" />,
+                        label: isEn ? 'Treasures' : 'Bulunan Hazine',
+                        value: String(save.treasuresFoundCount),
+                      },
+                      {
+                        icon: <Ship className="w-3.5 h-3.5 text-[#1E4D3B]" />,
+                        label: isEn ? 'Ships Sunk' : 'Batırılan Gemi',
+                        value: String(save.enemiesSunkCount),
+                      },
+                      {
+                        icon: <Swords className="w-3.5 h-3.5 text-rose-800" />,
+                        label: isEn ? 'Land Enemies' : 'Kara Düşmanı',
+                        value: String(save.landEnemiesDefeated),
+                      },
+                      {
+                        icon: <Compass className="w-3.5 h-3.5 text-[#1E4D3B]" />,
+                        label: isEn ? 'Islands Found' : 'Keşfedilen Ada',
+                        value: String(save.discoveredIslandIds.length),
+                      },
+                      {
+                        icon: <Crown className="w-3.5 h-3.5 text-[#A17624]" />,
+                        label: isEn ? 'Conquered' : 'Fethedilen Ada',
+                        value: String(save.kingdom.conqueredIslandIds.length),
+                      },
+                      {
+                        icon: <Swords className="w-3.5 h-3.5 text-[#8A5A1A]" />,
+                        label: isEn ? 'Arena Wins' : 'Arena Zaferi',
+                        value: String(save.arenaWinsCount ?? 0),
+                      },
+                      {
+                        icon: <BookOpen className="w-3.5 h-3.5 text-[#58442C]" />,
+                        label: isEn ? 'Playtime' : 'Oynama Süresi',
+                        value: formatDuration(save.playTimeSec ?? 0, language),
+                      },
+                    ].map((st, idx) => (
+                      <div
+                        key={idx}
+                        className="p-2.5 rounded-sm bg-[#F8EED4]/75 border border-[#9A7A49]/35"
+                      >
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#58442C]">
+                          {st.icon}
+                          <span className="truncate">{st.label}</span>
+                        </div>
+                        <div className="font-mono-num text-sm sm:text-base font-extrabold text-[#241A10] mt-0.5">
+                          {st.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* RIGHT PAGE */}
+            <div className="p-4 sm:p-6 lg:pl-8 min-h-0 overflow-y-auto flex flex-col">
+              {(tab === 'CAMPAIGN' || tab === 'RELICS') && renderRelicsLedgerGrid()}
+
+              {tab === 'LOGS' &&
+                renderLogList(
+                  CAPTAIN_LOGS.slice(midLogs),
+                  isEn ? 'CHRONICLES — PART II' : 'GÜNLÜKLER — BÖLÜM II'
+                )}
+
+              {tab === 'ACHIEVEMENTS' &&
+                renderAchList(
+                  ACHIEVEMENTS.slice(midAch),
+                  isEn ? 'HONORS & AWARDS — II' : 'BAŞARIMLAR — II'
+                )}
+
+              {tab === 'STATS' && (
+                <div className="flex flex-col gap-4 h-full overflow-y-auto pr-1">
+                  <div className="text-center pb-2.5 border-b border-[#8C6D3D]/35">
+                    <h3 className="font-display text-base sm:text-lg font-bold tracking-wider text-[#261D14] uppercase">
+                      {isEn ? 'FLEET & CONQUEST RECORD' : 'DONANMA & FETİH KAYDI'}
+                    </h3>
+                  </div>
+
+                  <div className="p-3.5 rounded-sm bg-[#F8EED4]/75 border border-[#9A7A49]/35 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#241A10]">
+                      <span>{currentShip.name}</span>
+                      <span className="font-mono-num text-[#1E4D3B]">
+                        Sv. {save.upgrades.boatLevel}/8
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-[#D9C79E] overflow-hidden border border-[#9A7A49]/40">
+                      <div
+                        className="h-full bg-[#1E4D3B]"
+                        style={{ width: `${(save.upgrades.boatLevel / 8) * 100}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-[#58442C]">
+                      {nextShip
+                        ? `${isEn ? 'Next Class:' : 'Sonraki Sınıf:'} ${nextShip.name}`
+                        : isEn
+                        ? 'Maximum ship class reached.'
+                        : 'En üst gemi sınıfına ulaşıldı.'}
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-sm bg-[#F8EED4]/75 border border-[#9A7A49]/35 flex-1 min-h-0 flex flex-col gap-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#241A10]">
+                      <span>{isEn ? 'Conquest History' : 'Fetih Geçmişi'}</span>
+                      <span className="font-mono-num text-[#68502D]">
+                        {save.soldiersLostCount ?? 0} {isEn ? 'Lost' : 'Kayıp'}
+                      </span>
+                    </div>
+
+                    {conquestHistory.length > 0 ? (
+                      <div className="divide-y divide-[#9A7A49]/25 overflow-y-auto">
+                        {conquestHistory.slice(-8).reverse().map((entry, idx) => (
+                          <div
+                            key={`${entry.islandName}_${idx}`}
+                            className="py-1.5 text-xs flex items-center justify-between gap-2"
+                          >
+                            <span className="font-semibold text-[#1E4D3B] truncate">
+                              {entry.islandName} ({entry.factionName})
+                            </span>
+                            <span className="font-mono-num text-[11px] text-[#68502D] shrink-0">
+                              {isEn ? `Day ${entry.dayNumber}` : `Gün ${entry.dayNumber}`}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-[#58442C]">
+                        {isEn
+                          ? 'Capture an enemy fort to etch your conquest into history.'
+                          : 'Bir düşman adası fethederek tarih sayfasına adını yaz.'}
+                      </p>
+                    )}
+
+                    <div className="mt-auto pt-2 border-t border-[#9A7A49]/25 text-[11px] font-mono-num text-[#58442C] flex flex-wrap justify-between gap-2">
+                      <span>Seed: {save.worldSeed}</span>
+                      <span>
+                        {isEn ? 'Fish:' : 'Balık:'} {save.caughtFishCount ?? 0}
+                      </span>
+                      <span>
+                        {save.wood ?? 0} {isEn ? 'Wood' : 'Odun'} · {save.iron ?? 0}{' '}
+                        {isEn ? 'Iron' : 'Demir'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      )}
-    </ResponsiveModalShell>
+      </div>
+    </div>
   );
 };

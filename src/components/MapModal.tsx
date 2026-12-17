@@ -231,16 +231,57 @@ export const MapModal: React.FC<MapModalProps> = ({
     const w = rect.width;
     const h = rect.height;
 
-    // Deep chart ocean
-    ctx.fillStyle = '#083A52';
+    // Warm aged nautical parchment sea chart
+    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.1, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+    bgGrad.addColorStop(0, '#EDE1C5');
+    bgGrad.addColorStop(0.7, '#E3D3AE');
+    bgGrad.addColorStop(1, '#D1BC90');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
+
+    // Subtle vintage compass rose in top-right corner of chart (matching map mockup)
+    ctx.save();
+    const roseX = w - 74;
+    const roseY = 74;
+    ctx.translate(roseX, roseY);
+    ctx.strokeStyle = 'rgba(92, 68, 38, 0.34)';
+    ctx.fillStyle = 'rgba(92, 68, 38, 0.28)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 38, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 4);
+      const len = i % 2 === 0 ? 40 : 24;
+      ctx.beginPath();
+      ctx.moveTo(0, -len);
+      ctx.lineTo(5, -6);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, -len);
+      ctx.lineTo(-5, -6);
+      ctx.lineTo(0, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.font = '700 12px "Cinzel", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(72, 52, 28, 0.62)';
+    ctx.fillText(isEn ? 'N' : 'K', 0, -44);
+    ctx.restore();
 
     ctx.save();
     ctx.translate(w / 2, h / 2);
     ctx.scale(zoom, zoom);
     ctx.translate(-offset.x, -offset.y);
 
-    // Subtle nautical grid lines
+    // Subtle sepia cartographer grid lines
     const gridStep = SECTOR_SIZE;
     const halfW = w / (2 * zoom) + gridStep;
     const halfH = h / (2 * zoom) + gridStep;
@@ -249,7 +290,7 @@ export const MapModal: React.FC<MapModalProps> = ({
     const startY = Math.floor((offset.y - halfH) / gridStep) * gridStep;
     const endY = offset.y + halfH;
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.strokeStyle = 'rgba(110, 82, 46, 0.14)';
     ctx.lineWidth = 1 / zoom;
     for (let gx = startX; gx <= endX; gx += gridStep) {
       ctx.beginPath();
@@ -299,6 +340,35 @@ export const MapModal: React.FC<MapModalProps> = ({
         const isl = worldManager.getIslandById(id);
         if (isl) islandsToDraw.push({ island: isl, discovered: true });
       }
+    }
+
+    // Dotted vintage cartographer sea routes between nearby discovered islands
+    const discoveredList = islandsToDraw.filter((item) => item.discovered);
+    if (discoveredList.length > 1) {
+      ctx.save();
+      ctx.setLineDash([5 / zoom, 6 / zoom]);
+      ctx.strokeStyle = 'rgba(84, 60, 34, 0.28)';
+      ctx.lineWidth = 1.2 / zoom;
+      for (let i = 0; i < discoveredList.length; i++) {
+        const a = discoveredList[i].island;
+        let nearest: Island | null = null;
+        let nearestD = Infinity;
+        for (let j = i + 1; j < discoveredList.length; j++) {
+          const b = discoveredList[j].island;
+          const d = Math.hypot(a.centerX - b.centerX, a.centerY - b.centerY);
+          if (d < nearestD && d < gridStep * 2.4) {
+            nearestD = d;
+            nearest = b;
+          }
+        }
+        if (nearest) {
+          ctx.beginPath();
+          ctx.moveTo(a.centerX, a.centerY);
+          ctx.lineTo(nearest.centerX, nearest.centerY);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
     }
 
     for (const { island, discovered } of islandsToDraw) {
@@ -376,8 +446,10 @@ export const MapModal: React.FC<MapModalProps> = ({
           ctx.stroke();
         }
 
-        // Sand
-        ctx.fillStyle = '#F2D399';
+        // Sand with inked cartography outline
+        ctx.fillStyle = '#F5E7C4';
+        ctx.strokeStyle = 'rgba(62, 46, 28, 0.62)';
+        ctx.lineWidth = 1.6 / zoom;
         ctx.beginPath();
         island.coastPoints.forEach((p, idx) => {
           if (idx === 0) ctx.moveTo(p.x, p.y);
@@ -385,14 +457,15 @@ export const MapModal: React.FC<MapModalProps> = ({
         });
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
 
         // Grass
         ctx.fillStyle =
           island.specialZone === 'ARENA'
-            ? '#78716C'
+            ? '#8D8377'
             : island.specialZone === 'SECRET'
-            ? '#4C1D95'
-            : '#5CA44E';
+            ? '#6D3B9E'
+            : '#689A52';
         ctx.beginPath();
         island.grassPoints.forEach((p, idx) => {
           if (idx === 0) ctx.moveTo(p.x, p.y);
@@ -481,42 +554,39 @@ export const MapModal: React.FC<MapModalProps> = ({
           ctx.stroke();
         }
 
-        // Island label
+        // Island label (crisp sepia ink with subtle parchment halo)
+        const labelText = `${island.name}${remainingTreasures === 0 ? (isEn ? ' (Clear)' : ' (Temiz)') : ` (${remainingTreasures})`}${!isOwned ? '' : ` · ${factionInfo.shortName}${isAtWar ? (isEn ? ' [War]' : ' [Savaş]') : ''}`}`;
+        ctx.font = `700 ${Math.round(11 / zoom)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3 / zoom;
+        ctx.strokeStyle = 'rgba(242, 230, 200, 0.9)';
+        ctx.strokeText(labelText, island.centerX, island.centerY - island.maxRadius - 14 / zoom);
         ctx.fillStyle =
           island.specialZone === 'CITY'
-            ? '#7DD3FC'
+            ? '#075985'
             : island.specialZone === 'ARENA'
-            ? '#FDBA74'
+            ? '#9A3412'
             : island.specialZone === 'SECRET'
-            ? '#F5D0FE'
+            ? '#6B21A8'
             : effFaction === 'PLAYER' && !onlineOwner
-            ? '#A7F3D0'
+            ? '#166534'
             : isAtWar
             ? colorblindMode
-              ? '#F472B6'
-              : '#FCA5A5'
-            : '#F8FAFC';
-        ctx.font = `600 ${Math.round(11 / zoom)}px "Plus Jakarta Sans", sans-serif`;
-        ctx.textAlign = 'center';
-        const warTag = isAtWar ? (isEn ? ' [War]' : ' [Savaş]') : '';
-        const cleanTag = isEn ? ' (Clear)' : ' (Temiz)';
-        const ownerSuffix = !isOwned ? '' : ` · ${factionInfo.shortName}${warTag}`;
-        ctx.fillText(
-          `${island.name}${remainingTreasures === 0 ? cleanTag : ` (${remainingTreasures})`}${ownerSuffix}`,
-          island.centerX,
-          island.centerY - island.maxRadius - 14 / zoom
-        );
+              ? '#9D174D'
+              : '#991B1B'
+            : '#1F1914';
+        ctx.fillText(labelText, island.centerX, island.centerY - island.maxRadius - 14 / zoom);
       } else {
-        // Uncharted fogged silhouette
-        ctx.fillStyle = 'rgba(15, 41, 54, 0.55)';
+        // Uncharted sepia silhouette
+        ctx.fillStyle = 'rgba(130, 105, 70, 0.16)';
         ctx.strokeStyle =
           island.specialZone === 'CITY'
-            ? 'rgba(56, 189, 248, 0.5)'
+            ? 'rgba(14, 116, 144, 0.45)'
             : island.specialZone === 'ARENA'
-            ? 'rgba(249, 115, 22, 0.5)'
+            ? 'rgba(194, 65, 12, 0.45)'
             : isOwned
-            ? `${factionInfo.color}66`
-            : 'rgba(148, 163, 184, 0.25)';
+            ? `${factionInfo.color}88`
+            : 'rgba(98, 76, 48, 0.34)';
         ctx.lineWidth = (isOwned || island.specialZone ? 2.2 : 1.5) / zoom;
         ctx.beginPath();
         ctx.arc(island.centerX, island.centerY, island.baseRadius * 0.85, 0, Math.PI * 2);
@@ -540,15 +610,15 @@ export const MapModal: React.FC<MapModalProps> = ({
       ctx.save();
       ctx.setLineDash([7 / zoom, 6 / zoom]);
       ctx.lineWidth = 1.1 / zoom;
-      ctx.font = `600 ${Math.round(10 / zoom)}px "JetBrains Mono", monospace`;
+      ctx.font = `700 ${Math.round(10 / zoom)}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       for (const distMeters of [100, 250, 500]) {
         const r = distMeters * 10;
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.28)';
+        ctx.strokeStyle = 'rgba(30, 74, 92, 0.34)';
         ctx.beginPath();
         ctx.arc(centerPos.x, centerPos.y, r, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(186, 230, 253, 0.65)';
+        ctx.fillStyle = 'rgba(30, 58, 74, 0.8)';
         ctx.fillText(`${distMeters}m`, centerPos.x, centerPos.y - r - 4 / zoom);
       }
       ctx.restore();
@@ -599,8 +669,8 @@ export const MapModal: React.FC<MapModalProps> = ({
     if (mapPin) {
       ctx.save();
       ctx.setLineDash([8 / zoom, 7 / zoom]);
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.72)';
-      ctx.lineWidth = 2 / zoom;
+      ctx.strokeStyle = 'rgba(190, 18, 60, 0.8)';
+      ctx.lineWidth = 2.2 / zoom;
       ctx.beginPath();
       ctx.moveTo(centerPos.x, centerPos.y);
       ctx.lineTo(mapPin.x, mapPin.y);
@@ -608,14 +678,14 @@ export const MapModal: React.FC<MapModalProps> = ({
       ctx.setLineDash([]);
 
       // Target rings
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+      ctx.strokeStyle = 'rgba(190, 18, 60, 0.55)';
       ctx.lineWidth = 2 / zoom;
       ctx.beginPath();
       ctx.arc(mapPin.x, mapPin.y, 16 / zoom, 0, Math.PI * 2);
       ctx.stroke();
 
       // Pin marker
-      ctx.fillStyle = '#F43F5E';
+      ctx.fillStyle = '#E11D48';
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2 / zoom;
       ctx.beginPath();
@@ -626,7 +696,10 @@ export const MapModal: React.FC<MapModalProps> = ({
       const distM = Math.round(Math.hypot(mapPin.x - centerPos.x, mapPin.y - centerPos.y) / 10);
       ctx.font = `700 ${Math.round(12 / zoom)}px "Outfit", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#FFE4E6';
+      ctx.lineWidth = 3 / zoom;
+      ctx.strokeStyle = 'rgba(242, 230, 200, 0.92)';
+      ctx.strokeText(`${mapPin.label} (${distM}m)`, mapPin.x, mapPin.y - 18 / zoom);
+      ctx.fillStyle = '#9F1239';
       ctx.fillText(`${mapPin.label} (${distM}m)`, mapPin.x, mapPin.y - 18 / zoom);
       ctx.restore();
     }
@@ -683,29 +756,29 @@ export const MapModal: React.FC<MapModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#061017] flex flex-col overflow-hidden overscroll-none select-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+      className="fixed inset-0 z-50 tex-wood flex flex-col overflow-hidden overscroll-none select-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
       role="dialog"
       aria-modal="true"
       aria-label={isEn ? 'Open World Map' : 'Açık Dünya Haritası'}
     >
-      <div className="w-full h-full bg-[#061017] flex flex-col overflow-hidden">
-        {/* Header - single row obsidian bar */}
+      <div className="w-full h-full tex-wood flex flex-col overflow-hidden">
+        {/* Header - weathered wood bar */}
         <div
-          className={`relative z-30 border-b border-white/[0.08] flex flex-nowrap items-center justify-between gap-2 shrink-0 bg-[#061017]/96 backdrop-blur-md ${
+          className={`relative z-30 border-b border-[#D4A449]/25 flex flex-nowrap items-center justify-between gap-2 shrink-0 tex-wood-bar ${
             isMobileView ? 'px-3 h-13' : 'px-5 h-14'
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <Compass className="w-5 h-5 text-sky-300 shrink-0" />
+            <Compass className="w-5 h-5 text-[#EAB94A] shrink-0" />
             <h2
-              className={`font-display font-bold text-slate-50 truncate ${
+              className={`font-display font-bold text-[#F6EFE0] truncate ${
                 isMobileView ? 'text-sm' : 'text-lg'
               }`}
             >
               {isEn ? 'World Map' : 'Dünya Haritası'}
             </h2>
             {!isMobileView && (
-              <span className="hidden lg:inline text-xs text-slate-400 font-mono-num whitespace-nowrap border-l border-white/[0.08] pl-3">
+              <span className="hidden lg:inline text-xs text-[#C5BAA5] font-mono-num whitespace-nowrap border-l border-[#D4A449]/22 pl-3">
                 {discoveredCount} {isEn ? 'Islands' : 'Ada'} · {totalOpened}{' '}
                 {isEn ? 'Treasures' : 'Hazine'} · {kingdom.conqueredIslandIds.length}{' '}
                 {isEn ? 'Conquered' : 'Fetih'}
@@ -715,9 +788,8 @@ export const MapModal: React.FC<MapModalProps> = ({
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {!isMobileView ? (
-              /* Desktop & Tablet Inline Filter Tabs & Rings Toggle */
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#0A1720] border border-white/[0.08]">
+                <div className="flex items-center gap-1 p-0.5 rounded-lg tex-wood border border-[#D4A449]/22">
                   {filterOptions.map((f) => (
                     <button
                       key={f.id}
@@ -725,8 +797,8 @@ export const MapModal: React.FC<MapModalProps> = ({
                       onClick={() => setFilter(f.id)}
                       className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         filter === f.id
-                          ? 'bg-amber-400 text-slate-950'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'btn-brass'
+                          : 'text-[#B8AE98] hover:text-[#F6EFE0]'
                       }`}
                     >
                       {f.label}
@@ -738,8 +810,8 @@ export const MapModal: React.FC<MapModalProps> = ({
                   onClick={() => setShowRings((r) => !r)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     showRings
-                      ? 'bg-sky-400/15 border-sky-400/40 text-sky-200'
-                      : 'bg-[#0A1720] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#D4A449]/18 border-[#D4A449]/45 text-[#F5D480]'
+                      : 'tex-wood border-[#D4A449]/20 text-[#B8AE98] hover:text-[#F6EFE0]'
                   }`}
                 >
                   {isEn ? 'Rings' : 'Mesafe'}
@@ -758,8 +830,8 @@ export const MapModal: React.FC<MapModalProps> = ({
                   aria-haspopup="menu"
                   className={`min-h-[40px] px-3 rounded-lg border flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     filter !== 'ALL' || filterMenuOpen
-                      ? 'bg-amber-400/15 border-amber-400/45 text-amber-200'
-                      : 'bg-[#0A1720] border-white/[0.1] text-slate-100 hover:bg-[#0F212C]'
+                      ? 'bg-[#D4A449]/18 border-[#D4A449]/45 text-[#F5D480]'
+                      : 'tex-wood border-[#D4A449]/22 text-[#F6EFE0] hover:brightness-110'
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
@@ -775,9 +847,9 @@ export const MapModal: React.FC<MapModalProps> = ({
                   <div
                     role="menu"
                     onPointerDown={(e) => e.stopPropagation()}
-                    className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-[#0A1720]/96 backdrop-blur-xl border border-white/12 shadow-[0_18px_48px_rgba(0,0,0,0.75)] p-3 z-50"
+                    className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl tex-card border border-[#D4A449]/30 shadow-[0_18px_48px_rgba(0,0,0,0.75)] p-3 z-50"
                   >
-                    <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-white/[0.08] text-[11px] text-slate-300 font-mono-num">
+                    <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#D4A449]/18 text-[11px] text-[#D8CEBA] font-mono-num">
                       <span>
                         {discoveredCount} {isEn ? 'Islands' : 'Ada'}
                       </span>
@@ -789,7 +861,7 @@ export const MapModal: React.FC<MapModalProps> = ({
                       </span>
                     </div>
 
-                    <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5 px-0.5">
+                    <p className="text-[10px] uppercase tracking-wider text-[#B8AE98] font-semibold mb-1.5 px-0.5">
                       {isEn ? 'Map Filter' : 'Harita Filtresi'}
                     </p>
                     <div className="grid grid-cols-2 gap-1.5 mb-2.5">
@@ -805,8 +877,8 @@ export const MapModal: React.FC<MapModalProps> = ({
                             }}
                             className={`h-9 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-between border transition-colors cursor-pointer whitespace-nowrap ${
                               active
-                                ? 'bg-amber-400 border-amber-300 text-slate-950'
-                                : 'bg-[#08131B] border-white/[0.08] text-slate-200 hover:bg-white/[0.06]'
+                                ? 'btn-brass border-[#F5D480]'
+                                : 'tex-wood border-[#D4A449]/18 text-[#EAE0CC] hover:text-[#F6EFE0]'
                             }`}
                           >
                             <span>{f.label}</span>
@@ -821,14 +893,14 @@ export const MapModal: React.FC<MapModalProps> = ({
                       onClick={() => setShowRings((r) => !r)}
                       className={`w-full h-9 px-3 rounded-lg text-xs font-semibold flex items-center justify-between border transition-colors cursor-pointer ${
                         showRings
-                          ? 'bg-sky-400/15 border-sky-400/40 text-sky-200'
-                          : 'bg-[#08131B] border-white/[0.08] text-slate-300 hover:bg-white/[0.06]'
+                          ? 'bg-[#D4A449]/18 border-[#D4A449]/45 text-[#F5D480]'
+                          : 'tex-wood border-[#D4A449]/18 text-[#C5BAA5] hover:text-[#F6EFE0]'
                       }`}
                     >
                       <span>{isEn ? 'Distance Rings' : 'Mesafe Halkaları'}</span>
                       <span
                         className={`text-[10px] font-bold font-mono-num ${
-                          showRings ? 'text-sky-300' : 'text-slate-500'
+                          showRings ? 'text-[#F5D480]' : 'text-[#8C8270]'
                         }`}
                       >
                         {showRings ? (isEn ? 'ON' : 'AÇIK') : isEn ? 'OFF' : 'KAPALI'}
@@ -843,15 +915,15 @@ export const MapModal: React.FC<MapModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={isEn ? 'Close Map' : 'Haritayı Kapat'}
-              className="w-10 h-10 rounded-lg hover:bg-white/[0.08] text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-10 h-10 rounded-lg hover:bg-white/[0.08] text-[#C8BEAA] hover:text-[#F6EFE0] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Interactive Map Canvas */}
-        <div className="relative flex-1 min-h-0 bg-[#083A52]">
+        {/* Interactive Parchment Sea Chart Canvas */}
+        <div className="relative flex-1 min-h-0 bg-[#E3D3AE]">
           <canvas
             ref={canvasRef}
             onPointerDown={(e) => {
@@ -1044,17 +1116,17 @@ export const MapModal: React.FC<MapModalProps> = ({
 
           {/* Active Waypoint Quick Bar / Placement Hint */}
           {mapPin ? (
-            <div className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#061017]/90 backdrop-blur-md border border-rose-400/45 shadow-lg text-xs">
-              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+            <div className="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] flex items-center gap-2 px-3 py-1.5 rounded-lg tex-parchment border border-[#9F1239]/55 shadow-lg text-xs text-[#1F1914]">
+              <span className="w-2 h-2 rounded-full bg-[#B91C1C] shrink-0" />
               <button
                 type="button"
                 onClick={() => applyOffset({ x: mapPin.x, y: mapPin.y })}
-                className="font-semibold text-rose-100 hover:text-white truncate max-w-[170px] cursor-pointer text-left"
+                className="font-bold text-[#1F1914] hover:text-[#7F1D1D] truncate max-w-[170px] cursor-pointer text-left"
                 title={isEn ? 'Center on Waypoint' : 'İşarete Odaklan'}
               >
                 {mapPin.label}
                 {pinDistM !== null && (
-                  <span className="ml-1.5 font-mono-num text-rose-300">
+                  <span className="ml-1.5 font-mono-num text-[#7F1D1D]">
                     ({pinDistM >= 1000 ? `${(pinDistM / 1000).toFixed(1)}km` : `${pinDistM}m`})
                   </span>
                 )}
@@ -1063,7 +1135,7 @@ export const MapModal: React.FC<MapModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onSetMapPin(null)}
-                  className="ml-1 p-1 rounded-md bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 cursor-pointer"
+                  className="ml-1 p-1 rounded-md bg-[#9F1239]/12 hover:bg-[#9F1239]/22 text-[#881337] cursor-pointer"
                   title={isEn ? 'Remove Waypoint' : 'İşareti Kaldır'}
                   aria-label={isEn ? 'Remove Waypoint' : 'İşareti Kaldır'}
                 >
@@ -1072,8 +1144,8 @@ export const MapModal: React.FC<MapModalProps> = ({
               )}
             </div>
           ) : (
-            <div className="pointer-events-none absolute top-3 left-3 max-w-[calc(100%-1.5rem)] flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#061017]/84 backdrop-blur-md border border-white/10 shadow-md text-[11px] text-slate-300">
-              <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+            <div className="pointer-events-none absolute top-3 left-3 max-w-[calc(100%-1.5rem)] flex items-center gap-2 px-3 py-1.5 rounded-lg tex-parchment border border-[#8A6632]/40 shadow-md text-[11px] font-semibold text-[#3B2E1E]">
+              <MapPin className="w-3.5 h-3.5 text-[#9F1239] shrink-0" />
               <span className="truncate">
                 {isEn
                   ? 'Tap to mark · Pinch to zoom'
@@ -1094,13 +1166,13 @@ export const MapModal: React.FC<MapModalProps> = ({
                 }}
                 aria-expanded={legendMenuOpen}
                 aria-haspopup="dialog"
-                className={`min-h-[42px] px-3.5 py-2 rounded-lg border shadow-lg flex items-center gap-2 text-xs font-semibold transition-colors active:scale-95 cursor-pointer whitespace-nowrap backdrop-blur-md ${
+                className={`min-h-[42px] px-3.5 py-2 rounded-lg border shadow-lg flex items-center gap-2 text-xs font-semibold transition-colors active:scale-95 cursor-pointer whitespace-nowrap ${
                   legendMenuOpen
-                    ? 'bg-sky-500/20 border-sky-400/50 text-sky-100'
-                    : 'bg-[#061017]/90 border-white/12 text-slate-100 hover:bg-[#0F212C]'
+                    ? 'bg-[#D4A449]/22 border-[#D4A449]/55 text-[#F5D480] tex-wood-bar'
+                    : 'tex-wood-bar border-[#D4A449]/35 text-[#F6EFE0] hover:brightness-110'
                 }`}
               >
-                <Layers className="w-4 h-4 text-sky-300 shrink-0" />
+                <Layers className="w-4 h-4 text-[#EAB94A] shrink-0" />
                 <span>{isEn ? 'Legend' : 'Belirteçler'}</span>
                 {onlineMode && connectedOnlinePlayers.length > 0 && (
                   <span className="text-emerald-300 text-[11px] font-mono-num font-bold">
@@ -1117,17 +1189,17 @@ export const MapModal: React.FC<MapModalProps> = ({
               {legendMenuOpen && (
                 <div
                   onPointerDown={(e) => e.stopPropagation()}
-                  className="absolute bottom-full left-0 mb-2 w-[min(19.5rem,calc(100vw-1.5rem))] max-h-[52vh] overflow-y-auto overscroll-contain rounded-xl bg-[#0A1720]/96 backdrop-blur-xl border border-white/12 shadow-[0_20px_50px_rgba(0,0,0,0.78)] p-3.5 text-xs text-slate-200 z-50"
+                  className="absolute bottom-full left-0 mb-2 w-[min(19.5rem,calc(100vw-1.5rem))] max-h-[52vh] overflow-y-auto overscroll-contain rounded-xl tex-card border border-[#D4A449]/30 shadow-[0_20px_50px_rgba(0,0,0,0.78)] p-3.5 text-xs text-[#EAE0CC] z-50"
                 >
-                  <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-white/[0.08]">
-                    <span className="font-display font-bold text-slate-50">
+                  <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#D4A449]/18">
+                    <span className="font-display font-bold text-[#F6EFE0]">
                       {isEn ? 'Markers & Players' : 'Belirteçler & Oyuncular'}
                     </span>
                     <button
                       type="button"
                       onClick={() => setLegendMenuOpen(false)}
                       aria-label={isEn ? 'Close Legend' : 'Belirteçleri Kapat'}
-                      className="w-7 h-7 rounded-md hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
+                      className="w-7 h-7 rounded-md hover:bg-white/10 text-[#C5BAA5] hover:text-[#F6EFE0] flex items-center justify-center cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1147,7 +1219,7 @@ export const MapModal: React.FC<MapModalProps> = ({
                       {isEn ? 'Ship' : 'Tekne'}
                     </span>
                     <span className="flex items-center gap-2">
-                      <Store className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <Store className="w-3.5 h-3.5 text-[#EAB94A] shrink-0" />
                       {isEn ? 'Trader' : 'Tüccar'}
                     </span>
                     <span className="flex items-center gap-2">
@@ -1171,8 +1243,8 @@ export const MapModal: React.FC<MapModalProps> = ({
                   </div>
 
                   {!onlineMode && (
-                    <div className="pt-2.5 border-t border-white/[0.08] mb-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">
+                    <div className="pt-2.5 border-t border-[#D4A449]/18 mb-2.5">
+                      <p className="text-[10px] uppercase tracking-wider text-[#B8AE98] font-semibold mb-1.5">
                         {isEn ? 'Nations' : 'Devletler'}
                       </p>
                       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
@@ -1198,8 +1270,8 @@ export const MapModal: React.FC<MapModalProps> = ({
                   )}
 
                   {onlineMode && (
-                    <div className="pt-2.5 border-t border-white/[0.08] mb-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">
+                    <div className="pt-2.5 border-t border-[#D4A449]/18 mb-2.5">
+                      <p className="text-[10px] uppercase tracking-wider text-[#B8AE98] font-semibold mb-1.5">
                         {isEn ? 'Online Players' : 'Çevrimiçi Oyuncular'}
                       </p>
                       {connectedOnlinePlayers.length > 0 ? (
@@ -1215,14 +1287,14 @@ export const MapModal: React.FC<MapModalProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#B8AE98]">
                           {isEn ? 'No other players connected' : 'Bağlı başka oyuncu yok'}
                         </p>
                       )}
                     </div>
                   )}
 
-                  <p className="pt-2 border-t border-white/[0.08] text-[11px] text-slate-400 leading-relaxed">
+                  <p className="pt-2 border-t border-[#D4A449]/18 text-[11px] text-[#B8AE98] leading-relaxed">
                     {isEn
                       ? 'Tap to place/remove waypoint · Drag to pan · Pinch to zoom.'
                       : 'Dokunarak işaret koyabilir, sürükleyerek gezebilir ve iki parmakla yakınlaştırabilirsiniz.'}
@@ -1232,48 +1304,50 @@ export const MapModal: React.FC<MapModalProps> = ({
             </div>
           )}
 
-          {/* Zoom & Center Controls */}
+          {/* Zoom & Center Controls matching crisp parchment +/- card in mockup */}
           <div
-            className={`absolute z-20 flex flex-col gap-1.5 ${
+            className={`absolute z-20 flex flex-col gap-2 ${
               isMobileView ? 'bottom-3 right-3' : 'bottom-4 right-4'
             }`}
           >
-            <button
-              type="button"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => applyZoom(zoomRef.current * 1.25)}
-              aria-label={isEn ? 'Zoom In' : 'Yakınlaştır'}
-              className="w-11 h-11 rounded-lg bg-[#061017]/90 backdrop-blur-md border border-white/12 text-slate-100 hover:bg-[#0F212C] active:scale-95 transition-colors flex items-center justify-center shadow-lg cursor-pointer"
-            >
-              <ZoomIn className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => applyZoom(zoomRef.current * 0.8)}
-              aria-label={isEn ? 'Zoom Out' : 'Uzaklaştır'}
-              className="w-11 h-11 rounded-lg bg-[#061017]/90 backdrop-blur-md border border-white/12 text-slate-100 hover:bg-[#0F212C] active:scale-95 transition-colors flex items-center justify-center shadow-lg cursor-pointer"
-            >
-              <ZoomOut className="w-4 h-4" />
-            </button>
+            <div className="rounded-md bg-[#F4EAD2] border border-[#9E8558] shadow-lg overflow-hidden divide-y divide-[#B59C6F]">
+              <button
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => applyZoom(zoomRef.current * 1.25)}
+                aria-label={isEn ? 'Zoom In' : 'Yakınlaştır'}
+                className="w-10 h-10 text-[#2A1F14] hover:bg-[#E7D8B5] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => applyZoom(zoomRef.current * 0.8)}
+                aria-label={isEn ? 'Zoom Out' : 'Uzaklaştır'}
+                className="w-10 h-10 text-[#2A1F14] hover:bg-[#E7D8B5] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+            </div>
             <button
               type="button"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => applyOffset({ x: playerPos.x, y: playerPos.y })}
               aria-label={isEn ? 'Center on Player' : 'Konumuma Odaklan'}
               title={isEn ? 'Center on Player' : 'Konumuma Odaklan'}
-              className="w-11 h-11 rounded-lg bg-amber-400 text-slate-950 hover:bg-amber-300 active:scale-95 transition-colors flex items-center justify-center shadow-lg cursor-pointer"
+              className="w-10 h-10 rounded-md btn-brass active:scale-95 transition-transform flex items-center justify-center shadow-lg cursor-pointer"
             >
-              <MapPin className="w-4 h-4" />
+              <MapPin className="w-4 h-4 text-[#1E1408]" />
             </button>
           </div>
         </div>
 
         {/* Desktop Legend Footer */}
         {!isMobileView && (
-          <div className="flex px-5 py-2.5 border-t border-white/[0.08] bg-[#061017] items-center justify-between gap-x-4 gap-y-1.5 text-xs text-slate-400 shrink-0">
+          <div className="flex px-5 py-2.5 border-t border-[#D4A449]/22 tex-wood-bar items-center justify-between gap-x-4 gap-y-1.5 text-xs text-[#C5BAA5] shrink-0">
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-              <span className="flex items-center gap-1.5 text-slate-200">
+              <span className="flex items-center gap-1.5 text-[#F6EFE0]">
                 <span
                   className={`w-2.5 h-2.5 rounded-full inline-block ${
                     colorblindMode ? 'bg-cyan-400' : 'bg-emerald-400'
@@ -1281,12 +1355,12 @@ export const MapModal: React.FC<MapModalProps> = ({
                 />
                 {isEn ? 'Player' : 'Oyuncu'}
               </span>
-              <span className="flex items-center gap-1.5 text-slate-200">
+              <span className="flex items-center gap-1.5 text-[#F6EFE0]">
                 <Ship className="w-3.5 h-3.5 text-sky-400" />
                 {isEn ? 'Ship' : 'Tekne'}
               </span>
-              <span className="flex items-center gap-1.5 text-slate-200">
-                <Store className="w-3.5 h-3.5 text-amber-400" />
+              <span className="flex items-center gap-1.5 text-[#F6EFE0]">
+                <Store className="w-3.5 h-3.5 text-[#EAB94A]" />
                 {isEn ? 'Trader' : 'Tüccar'}
               </span>
               <span className="flex items-center gap-1.5">
@@ -1302,7 +1376,7 @@ export const MapModal: React.FC<MapModalProps> = ({
                 {isEn ? 'Cave / Secret' : 'Mağara / Gizli'}
               </span>
               {kingdom.founded && (
-                <span className="flex items-center gap-1.5 text-slate-200">
+                <span className="flex items-center gap-1.5 text-[#F6EFE0]">
                   <Flag className="w-3.5 h-3.5" style={{ color: kingdom.bannerColor }} />
                   {kingdom.name}
                 </span>
@@ -1328,7 +1402,7 @@ export const MapModal: React.FC<MapModalProps> = ({
                   </span>
                 ))}
             </div>
-            <span className="text-slate-500 whitespace-nowrap">
+            <span className="text-[#9E937F] whitespace-nowrap">
               {isEn
                 ? 'Click to place/remove waypoint · Drag to pan'
                 : 'Tıklayarak konum işareti koyabilir · Sürükleyerek gezebilirsiniz'}

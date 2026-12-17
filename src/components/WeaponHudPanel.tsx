@@ -324,10 +324,10 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
         style={wrapperStyle}
         className={`relative pointer-events-auto touch-none select-none max-w-full rounded-xl border transition-colors duration-100 shadow-[0_10px_28px_rgba(0,0,0,0.45)] ${
           isEmpty
-            ? 'bg-[#1D0B10]/90 border-red-400/55'
+            ? 'bg-[#241013]/95 border-red-400/55'
             : isReloading
-            ? 'bg-[#161308]/90 border-amber-400/45'
-            : 'bg-[#061017]/84 border-white/10'
+            ? 'bg-[#221B0D]/95 border-[#D4A449]/60'
+            : 'tex-card border-[#D4A449]/30'
         } ${editFrameClass}`}
       >
         <div className="rounded-xl overflow-hidden">
@@ -364,22 +364,22 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
                 {isRanged && needsReload && (
                   <RotateCw
                     className={`w-3 h-3 shrink-0 ${
-                      isEmpty ? 'text-red-400' : 'text-amber-300'
+                      isEmpty ? 'text-red-400' : 'text-[#F5D480]'
                     }`}
                   />
                 )}
               </div>
-              <span className="text-[11px] font-semibold text-slate-100 truncate leading-tight mt-0.5">
+              <span className="text-[11px] font-semibold text-[#F6EFE0] truncate leading-tight mt-0.5">
                 {isEn ? def.nameEn : def.name}
               </span>
             </div>
 
-            <div className="h-7 w-px bg-white/10 shrink-0" />
+            <div className="h-7 w-px bg-[#D4A449]/20 shrink-0" />
 
             <div className="shrink-0 flex flex-col items-end justify-center min-w-[48px]">
               {isRanged ? (
                 isReloading ? (
-                  <div className="flex items-center gap-1 text-amber-300">
+                  <div className="flex items-center gap-1 text-[#F5D480]">
                     <RotateCw className="w-3 h-3 animate-spin" />
                     <span className="font-mono-num text-[11px] font-bold">
                       {Math.min(99, Math.max(1, Math.round(reloadProgress * 100)))}%
@@ -392,19 +392,19 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
                         isEmpty
                           ? 'text-red-400'
                           : currentAmmo <= Math.ceil(maxAmmo * 0.3)
-                          ? 'text-amber-300'
-                          : 'text-white'
+                          ? 'text-[#F5D480]'
+                          : 'text-[#F6EFE0]'
                       }`}
                     >
                       {currentAmmo}
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-400">
+                    <span className="text-[10px] font-semibold text-[#B8AE98]">
                       /{maxAmmo}
                     </span>
                   </div>
                 )
               ) : (
-                <span className="font-mono-num text-lg font-extrabold text-slate-100 leading-none">
+                <span className="font-mono-num text-lg font-extrabold text-[#F6EFE0] leading-none">
                   ∞
                 </span>
               )}
@@ -414,7 +414,7 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
           <div className="h-[2px] w-full bg-white/[0.06] overflow-hidden">
             {isReloading ? (
               <div
-                className="h-full bg-amber-400 transition-[width] duration-75"
+                className="h-full bg-[#EAB94A] transition-[width] duration-75"
                 style={{ width: `${Math.max(8, Math.min(100, Math.round(reloadProgress * 100)))}%` }}
               />
             ) : (
@@ -437,15 +437,15 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
                 e.stopPropagation();
                 onSelectSlot(otherIdx);
               }}
-              className="w-full h-6 px-2.5 bg-[#040B11]/60 hover:bg-white/[0.06] border-t border-white/[0.08] flex items-center justify-between gap-2 text-[10px] text-slate-300 cursor-pointer transition-colors"
+              className="w-full h-6 px-2.5 tex-wood hover:brightness-110 border-t border-[#D4A449]/18 flex items-center justify-between gap-2 text-[10px] text-[#D8CEBA] cursor-pointer transition-colors"
             >
               <span className="flex items-center gap-1.5 min-w-0">
-                <ArrowLeftRight className="w-3 h-3 text-slate-400 shrink-0" />
-                <span className="truncate font-medium text-slate-200">
+                <ArrowLeftRight className="w-3 h-3 text-[#C5BAA5] shrink-0" />
+                <span className="truncate font-medium text-[#EAE0CC]">
                   {isEn ? otherDef.nameEn : otherDef.name}
                 </span>
               </span>
-              <span className="font-mono-num text-[10px] text-slate-400 shrink-0">
+              <span className="font-mono-num text-[10px] text-[#B8AE98] shrink-0">
                 {activeIdx + 1}/2
               </span>
             </button>
@@ -453,8 +453,8 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
         </div>
 
         {isEditingLayout && (
-          <span className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#061017]/95 border border-white/15 text-[9px] font-bold text-amber-300 whitespace-nowrap flex items-center gap-1">
-            <Move className="w-2.5 h-2.5 text-amber-300" />
+          <span className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded tex-wood-bar border border-[#D4A449]/35 text-[9px] font-bold text-[#F5D480] whitespace-nowrap flex items-center gap-1">
+            <Move className="w-2.5 h-2.5 text-[#F5D480]" />
             {isEn ? 'Weapon Panel' : 'Silah Paneli'} · %{Math.round(scale * 100)}
           </span>
         )}
@@ -477,10 +477,10 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
       style={wrapperStyle}
       className={`relative pointer-events-auto touch-none select-none rounded-xl border transition-colors shadow-[0_12px_30px_rgba(0,0,0,0.48)] ${
         isEmpty
-          ? 'bg-[#1D0B10]/90 border-red-400/55'
+          ? 'bg-[#241013]/95 border-red-400/55'
           : isReloading
-          ? 'bg-[#161308]/90 border-amber-400/45'
-          : 'bg-[#061017]/84 border-white/10'
+          ? 'bg-[#221B0D]/95 border-[#D4A449]/60'
+          : 'tex-card border-[#D4A449]/30'
       } ${editFrameClass}`}
     >
       <div className="rounded-xl overflow-hidden">
@@ -500,7 +500,7 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
           <div className="flex flex-col items-start justify-center min-w-[70px]">
             {isRanged ? (
               isReloading ? (
-                <div className="flex items-center gap-1.5 text-amber-300">
+                <div className="flex items-center gap-1.5 text-[#F5D480]">
                   <RotateCw className="w-3.5 h-3.5 animate-spin shrink-0" />
                   <span className="font-mono-num text-xs font-bold leading-none">
                     {Math.min(99, Math.max(1, Math.round(reloadProgress * 100)))}%
@@ -514,13 +514,13 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
                         isEmpty
                           ? 'text-red-400'
                           : currentAmmo <= Math.ceil(maxAmmo * 0.3)
-                          ? 'text-amber-300'
-                          : 'text-white'
+                          ? 'text-[#F5D480]'
+                          : 'text-[#F6EFE0]'
                       }`}
                     >
                       {currentAmmo}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-400">
+                    <span className="text-[11px] font-semibold text-[#B8AE98]">
                       /{maxAmmo}
                     </span>
                   </div>
@@ -529,8 +529,8 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
                       isEmpty
                         ? 'text-red-300'
                         : needsReload
-                        ? 'text-amber-300'
-                        : 'text-slate-400'
+                        ? 'text-[#F5D480]'
+                        : 'text-[#B8AE98]'
                     }`}
                   >
                     {needsReload ? `[${reloadKeyLabel}] ${isEn ? 'Reload' : 'Yenile'}` : `[${reloadKeyLabel}]`}
@@ -539,10 +539,10 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
               )
             ) : (
               <>
-                <span className="font-mono-num text-xl font-extrabold text-slate-100 leading-none">
+                <span className="font-mono-num text-xl font-extrabold text-[#F6EFE0] leading-none">
                   ∞
                 </span>
-                <span className="mt-1 text-[10px] font-medium text-slate-400 leading-none">
+                <span className="mt-1 text-[10px] font-medium text-[#B8AE98] leading-none">
                   {isEn ? 'Melee' : 'Yakın'}
                 </span>
               </>
@@ -555,7 +555,7 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
               className="w-14 h-[20px] shrink-0"
               style={{ color: def.color }}
             />
-            <span className="text-[11px] font-semibold text-slate-100 truncate max-w-full mt-0.5 leading-tight">
+            <span className="text-[11px] font-semibold text-[#F6EFE0] truncate max-w-full mt-0.5 leading-tight">
               {isEn ? def.nameEn : def.name}
             </span>
           </div>
@@ -564,7 +564,7 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
         <div className="h-[2px] w-full bg-white/[0.06] overflow-hidden">
           {isReloading ? (
             <div
-              className="h-full bg-amber-400 transition-[width] duration-75"
+              className="h-full bg-[#EAB94A] transition-[width] duration-75"
               style={{ width: `${Math.max(8, Math.min(100, Math.round(reloadProgress * 100)))}%` }}
             />
           ) : (
@@ -579,7 +579,7 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
         </div>
 
         {hasMultiple && (
-          <div className="bg-[#040B11]/60 border-t border-white/[0.08] divide-y divide-white/[0.05]">
+          <div className="tex-wood border-t border-[#D4A449]/18 divide-y divide-[#D4A449]/12">
             {weaponSlots.map((slotId, idx) => {
               const slotDef = WEAPONS[slotId];
               if (!slotDef) return null;
@@ -596,14 +596,14 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
                   }}
                   className={`w-full px-2.5 py-1 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-white/[0.07] text-white'
-                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                      ? 'bg-[#D4A449]/12 text-[#F6EFE0]'
+                      : 'text-[#B8AE98] hover:bg-white/[0.04] hover:text-[#EAE0CC]'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={`font-mono-num text-[10px] font-bold w-3 text-center shrink-0 ${
-                        isActive ? 'text-amber-400' : 'text-slate-500'
+                        isActive ? 'text-[#EAB94A]' : 'text-[#8C8270]'
                       }`}
                     >
                       {idx + 1}
@@ -623,7 +623,7 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
                       }}
                     />
                     {!isActive && (
-                      <span className="font-mono-num text-[9px] text-slate-500">
+                      <span className="font-mono-num text-[9px] text-[#8C8270]">
                         [{switchKeyLabel}]
                       </span>
                     )}
@@ -636,8 +636,8 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
       </div>
 
       {isEditingLayout && (
-        <span className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#061017]/95 border border-white/15 text-[9px] font-bold text-amber-300 whitespace-nowrap flex items-center gap-1">
-          <Move className="w-2.5 h-2.5 text-amber-300" />
+        <span className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded tex-wood-bar border border-[#D4A449]/35 text-[9px] font-bold text-[#F5D480] whitespace-nowrap flex items-center gap-1">
+          <Move className="w-2.5 h-2.5 text-[#F5D480]" />
           {isEn ? 'Weapon Panel' : 'Silah Paneli'} · %{Math.round(scale * 100)}
         </span>
       )}

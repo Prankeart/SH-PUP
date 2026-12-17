@@ -9198,15 +9198,15 @@ export default function App() {
                 left: `${hudLayout.topCenterEventLeft}px`,
                 maxWidth: `${hudLayout.topCenterEventMaxWidth}px`,
               }}
-              className="pointer-events-none fixed top-3 -translate-x-1/2 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#061017]/88 border border-amber-400/35 text-xs text-slate-100 shadow-[0_12px_30px_rgba(2,8,14,0.55)]"
+              className="pointer-events-none fixed top-3 -translate-x-1/2 z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-lg tex-wood-bar border border-[#D4A449]/35 text-xs text-[#F6EFE0] shadow-[0_12px_30px_rgba(2,8,14,0.55)]"
             >
               {activeWorldEvent.type === 'STORM' ? (
                 <CloudLightning className="w-3.5 h-3.5 text-sky-300 shrink-0" />
               ) : (
-                <Flame className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <Flame className="w-3.5 h-3.5 text-[#EAB94A] shrink-0" />
               )}
-              <span className="font-semibold text-amber-200 truncate">{activeWorldEvent.title}</span>
-              <span className="text-[11px] text-slate-400 truncate">
+              <span className="font-semibold text-[#F5D480] truncate">{activeWorldEvent.title}</span>
+              <span className="text-[11px] text-[#C5BAA5] truncate">
                 {activeWorldEvent.description}
               </span>
             </div>
@@ -9266,7 +9266,7 @@ export default function App() {
                 } ${isEditingLayout ? 'pointer-events-none opacity-45' : ''}`}
               >
                 {hasPrimaryTelemetry && (
-                  <div className="rounded-xl bg-[#061017]/84 border border-white/10 shadow-[0_10px_28px_rgba(2,8,14,0.5)] divide-y divide-white/[0.06] max-w-full overflow-hidden shrink-0">
+                  <div className="rounded-xl tex-wood-bar border border-[#D4A449]/28 shadow-[0_10px_28px_rgba(2,8,14,0.5)] divide-y divide-[#D4A449]/16 max-w-full overflow-hidden shrink-0">
                     {showRoomRow && onlineRoomInfo && (
                       <div
                         className={`${
@@ -9308,7 +9308,7 @@ export default function App() {
                               hpPct > 55
                                 ? 'bg-emerald-400'
                                 : hpPct > 28
-                                ? 'bg-amber-400'
+                                ? 'bg-[#EAB94A]'
                                 : 'bg-rose-500'
                             }`}
                             style={{ width: `${hpPct}%` }}
@@ -9317,12 +9317,12 @@ export default function App() {
                         <span
                           className={`font-mono-num ${
                             compactStack ? 'text-[11px]' : 'text-xs'
-                          } font-semibold text-slate-100 whitespace-nowrap`}
+                          } font-semibold text-[#F6EFE0] whitespace-nowrap`}
                         >
                           {activeHp}/{activeMaxHp}
                         </span>
                         {hudState.isSailing && !compactStack && (
-                          <span className="text-[11px] font-medium text-amber-200/90 border-l border-white/10 pl-2 whitespace-nowrap">
+                          <span className="text-[11px] font-medium text-[#F5D480] border-l border-[#D4A449]/22 pl-2 whitespace-nowrap">
                             {hudState.shipClassName}
                           </span>
                         )}
@@ -9333,7 +9333,7 @@ export default function App() {
                       <div
                         className={`${
                           compactStack ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
-                        } font-semibold text-slate-100 truncate max-w-full`}
+                        } font-semibold text-[#F6EFE0] truncate max-w-full`}
                       >
                         {hudState.currentIslandName}
                       </div>
@@ -9378,9 +9378,9 @@ export default function App() {
                       <div
                         className={`${
                           compactStack ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
-                        } rounded-lg bg-[#061017]/88 border border-amber-400/45 text-amber-200 font-semibold flex items-center gap-1.5 shadow-md whitespace-nowrap`}
+                        } rounded-lg tex-wood-bar border border-[#D4A449]/45 text-[#F5D480] font-semibold flex items-center gap-1.5 shadow-md whitespace-nowrap`}
                       >
-                        <Swords className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                        <Swords className="w-3.5 h-3.5 text-[#EAB94A] shrink-0" />
                         <span>{hudState.arenaWaveText}</span>
                       </div>
                     )}
@@ -9389,7 +9389,7 @@ export default function App() {
                       <div
                         className={`${
                           compactStack ? 'px-2 py-0.5 text-[11px] gap-1' : 'px-2.5 py-1 text-xs gap-1.5'
-                        } rounded-lg bg-[#061017]/88 border border-rose-400/40 text-rose-200 font-semibold flex items-center shadow-md max-w-full`}
+                        } rounded-lg tex-wood-bar border border-rose-400/45 text-rose-200 font-semibold flex items-center shadow-md max-w-full`}
                       >
                         <ShieldAlert
                           className={`${
@@ -9410,12 +9410,12 @@ export default function App() {
                       <div
                         className={`${
                           compactStack ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
-                        } rounded-lg bg-[#061017]/88 border border-amber-400/35 text-amber-200 font-semibold flex items-center gap-1.5 shadow-md max-w-full`}
+                        } rounded-lg tex-wood-bar border border-[#D4A449]/38 text-[#F5D480] font-semibold flex items-center gap-1.5 shadow-md max-w-full`}
                       >
                         {activeWorldEvent.type === 'STORM' ? (
                           <CloudLightning className="w-3.5 h-3.5 text-sky-300 shrink-0" />
                         ) : (
-                          <Flame className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                          <Flame className="w-3.5 h-3.5 text-[#EAB94A] shrink-0" />
                         )}
                         <span className="truncate">{activeWorldEvent.title}</span>
                       </div>
@@ -9531,13 +9531,13 @@ export default function App() {
                 }`}
               >
                 {nextTutorialStep && !isEditingLayout && (
-                  <div className="pointer-events-auto max-w-full px-3 py-1.5 rounded-lg bg-[#061017]/90 border border-amber-400/35 text-xs text-slate-100 flex items-center gap-2 shadow-lg">
-                    <HelpCircle className="w-4 h-4 text-amber-300 shrink-0" />
+                  <div className="pointer-events-auto max-w-full px-3 py-1.5 rounded-lg tex-wood-bar border border-[#D4A449]/38 text-xs text-[#F6EFE0] flex items-center gap-2 shadow-lg">
+                    <HelpCircle className="w-4 h-4 text-[#EAB94A] shrink-0" />
                     <div className="min-w-0">
-                      <span className="font-semibold text-amber-200 mr-1.5">
+                      <span className="font-semibold text-[#F5D480] mr-1.5">
                         {settings.language === 'en' ? nextTutorialStep.titleEn : nextTutorialStep.title}:
                       </span>
-                      <span className="text-slate-300">
+                      <span className="text-[#EAE0CC]">
                         {settings.language === 'en' ? nextTutorialStep.textEn : nextTutorialStep.text}
                       </span>
                     </div>
@@ -9545,7 +9545,7 @@ export default function App() {
                       type="button"
                       onClick={() => markTutorialStep(nextTutorialStep.id)}
                       aria-label="Dismiss hint"
-                      className="p-1 rounded-md hover:bg-white/10 text-slate-400 hover:text-white shrink-0 cursor-pointer"
+                      className="p-1 rounded-md hover:bg-white/10 text-[#C5BAA5] hover:text-[#F6EFE0] shrink-0 cursor-pointer"
                     >
                       <XIcon className="w-3.5 h-3.5" />
                     </button>
@@ -9602,7 +9602,7 @@ export default function App() {
                         className={`min-h-[36px] px-3 py-1 text-[11px] rounded-lg border font-semibold flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap transition-colors active:scale-95 ${
                           chatOpen
                             ? 'bg-sky-500/20 border-sky-400/50 text-sky-100'
-                            : 'bg-[#061017]/88 hover:bg-[#0F212C] border-white/12 text-slate-200'
+                            : 'tex-wood-bar hover:brightness-110 border-[#D4A449]/28 text-[#EAE0CC]'
                         }`}
                       >
                         <MessageCircle className="w-3.5 h-3.5 text-sky-300" />
@@ -9621,13 +9621,13 @@ export default function App() {
                         className={`min-h-[36px] px-3 py-1 text-[11px] rounded-lg border font-semibold flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap transition-colors active:scale-95 ${
                           voiceState.enabled
                             ? 'bg-emerald-500/18 border-emerald-400/45 text-emerald-200'
-                            : 'bg-[#061017]/88 hover:bg-[#0F212C] border-white/12 text-slate-200'
+                            : 'tex-wood-bar hover:brightness-110 border-[#D4A449]/28 text-[#EAE0CC]'
                         }`}
                       >
                         {voiceState.enabled ? (
                           <Volume2 className="w-3.5 h-3.5 text-emerald-300" />
                         ) : (
-                          <Mic className="w-3.5 h-3.5 text-slate-300" />
+                          <Mic className="w-3.5 h-3.5 text-[#C5BAA5]" />
                         )}
                         <span>
                           {voiceState.connecting
@@ -9667,7 +9667,7 @@ export default function App() {
                             className={`min-h-[36px] min-w-[36px] p-1.5 rounded-lg border shadow-md cursor-pointer flex items-center justify-center gap-1 transition-colors active:scale-95 ${
                               voiceState.muted
                                 ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
-                                : 'bg-[#061017]/88 border-emerald-400/40 text-emerald-200'
+                                : 'tex-wood-bar border-emerald-400/40 text-emerald-200'
                             }`}
                           >
                             {voiceState.muted ? (
@@ -9680,7 +9680,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleToggleVoiceMode}
-                            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#061017]/88 hover:bg-[#0F212C] border border-white/12 text-sky-200 text-[11px] font-semibold flex items-center gap-1 shadow-md cursor-pointer whitespace-nowrap transition-colors active:scale-95"
+                            className="min-h-[36px] px-2.5 py-1 rounded-lg tex-wood-bar hover:brightness-110 border border-[#D4A449]/28 text-sky-200 text-[11px] font-semibold flex items-center gap-1 shadow-md cursor-pointer whitespace-nowrap transition-colors active:scale-95"
                           >
                             <Radio className="w-3 h-3 text-sky-300" />
                             <span>
@@ -9710,14 +9710,14 @@ export default function App() {
                 left: `${hudLayout.desktopTutorialPlacement.left}px`,
                 maxWidth: `${hudLayout.desktopTutorialPlacement.maxWidth}px`,
               }}
-              className="pointer-events-auto absolute -translate-x-1/2 z-20 px-3.5 py-2 rounded-lg bg-[#061017]/90 border border-amber-400/35 text-xs text-slate-100 flex items-center gap-2.5 shadow-lg"
+              className="pointer-events-auto absolute -translate-x-1/2 z-20 px-3.5 py-2 rounded-lg tex-wood-bar border border-[#D4A449]/38 text-xs text-[#F6EFE0] flex items-center gap-2.5 shadow-lg"
             >
-              <HelpCircle className="w-4 h-4 text-amber-300 shrink-0" />
+              <HelpCircle className="w-4 h-4 text-[#EAB94A] shrink-0" />
               <div className="min-w-0">
-                <span className="font-semibold text-amber-200 mr-1.5">
+                <span className="font-semibold text-[#F5D480] mr-1.5">
                   {settings.language === 'en' ? nextTutorialStep.titleEn : nextTutorialStep.title}:
                 </span>
-                <span className="text-slate-300">
+                <span className="text-[#EAE0CC]">
                   {settings.language === 'en' ? nextTutorialStep.textEn : nextTutorialStep.text}
                 </span>
               </div>
@@ -9725,7 +9725,7 @@ export default function App() {
                 type="button"
                 onClick={() => markTutorialStep(nextTutorialStep.id)}
                 aria-label="Dismiss hint"
-                className="p-1 rounded-md hover:bg-white/10 text-slate-400 hover:text-white shrink-0 cursor-pointer"
+                className="p-1 rounded-md hover:bg-white/10 text-[#C5BAA5] hover:text-[#F6EFE0] shrink-0 cursor-pointer"
               >
                 <XIcon className="w-3.5 h-3.5" />
               </button>
@@ -9807,7 +9807,7 @@ export default function App() {
                   className={`px-3 py-1.5 text-xs rounded-lg border font-semibold flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap transition-colors ${
                     chatOpen
                       ? 'bg-sky-500/20 border-sky-400/50 text-sky-100'
-                      : 'bg-[#061017]/88 hover:bg-[#0F212C] border-white/12 text-slate-200'
+                      : 'tex-wood-bar hover:brightness-110 border-[#D4A449]/28 text-[#EAE0CC]'
                   }`}
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-sky-300" />
@@ -9829,13 +9829,13 @@ export default function App() {
                   className={`px-3 py-1.5 text-xs rounded-lg border font-semibold flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap transition-colors ${
                     voiceState.enabled
                       ? 'bg-emerald-500/18 border-emerald-400/45 text-emerald-200'
-                      : 'bg-[#061017]/88 hover:bg-[#0F212C] border-white/12 text-slate-200'
+                      : 'tex-wood-bar hover:brightness-110 border-[#D4A449]/28 text-[#EAE0CC]'
                   }`}
                 >
                   {voiceState.enabled ? (
                     <Volume2 className="w-3.5 h-3.5 text-emerald-300" />
                   ) : (
-                    <Mic className="w-3.5 h-3.5 text-slate-300" />
+                    <Mic className="w-3.5 h-3.5 text-[#C5BAA5]" />
                   )}
                   <span>
                     {voiceState.connecting
@@ -9875,7 +9875,7 @@ export default function App() {
                       className={`px-2 py-1.5 rounded-lg border shadow-md cursor-pointer flex items-center gap-1.5 transition-colors ${
                         voiceState.muted
                           ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
-                          : 'bg-[#061017]/88 border-emerald-400/40 text-emerald-200'
+                          : 'tex-wood-bar border-emerald-400/40 text-emerald-200'
                       }`}
                     >
                       {voiceState.muted ? (
@@ -9893,7 +9893,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleToggleVoiceMode}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#061017]/88 hover:bg-[#0F212C] border border-white/12 text-sky-200 text-[11px] font-semibold flex items-center gap-1 shadow-md cursor-pointer whitespace-nowrap"
+                      className="px-2.5 py-1.5 rounded-lg tex-wood-bar hover:brightness-110 border border-[#D4A449]/28 text-sky-200 text-[11px] font-semibold flex items-center gap-1 shadow-md cursor-pointer whitespace-nowrap"
                       title={
                         settings.language === 'en'
                           ? 'Switch Proximity vs Room-Wide Voice'
@@ -9913,7 +9913,7 @@ export default function App() {
                     </button>
 
                     {voiceState.activeSpeakerIds.length > 0 && (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#061017]/90 border border-emerald-400/40 text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5 whitespace-nowrap">
+                      <span className="px-2.5 py-1 rounded-lg tex-wood-bar border border-emerald-400/40 text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5 whitespace-nowrap">
                         <Volume2 className="w-3 h-3 shrink-0" />
                         {settings.language === 'en' ? 'Speaking' : 'Konuşuyor'}
                       </span>
@@ -10026,19 +10026,19 @@ export default function App() {
                   left: `${hudLayout.editorToolbarPlacement.left}px`,
                   width: `${hudLayout.editorToolbarPlacement.width}px`,
                 }}
-                className="pointer-events-auto fixed z-40 rounded-xl bg-[#0A1720]/96 border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.75)] divide-y divide-white/[0.07]"
+                className="pointer-events-auto fixed z-40 rounded-xl tex-card border border-[#D4A449]/32 shadow-[0_24px_60px_rgba(0,0,0,0.75)] divide-y divide-[#D4A449]/16"
               >
                 <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Move className="w-4 h-4 text-amber-400 shrink-0" />
+                    <Move className="w-4 h-4 text-[#EAB94A] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-50 truncate">
+                      <div className="text-xs font-bold text-[#F6EFE0] truncate">
                         {settings.language === 'en'
                           ? 'Drag, resize & set opacity'
                           : 'Konum, boyut ve opaklık düzenle'}
                       </div>
                       {selectedTouchButton && (
-                        <div className="text-[11px] text-amber-300 truncate">
+                        <div className="text-[11px] text-[#F5D480] truncate">
                           {settings.language === 'en' ? 'Selected: ' : 'Seçili: '}
                           {selectedTouchButton === 'digOrFire'
                             ? settings.language === 'en'
@@ -10087,7 +10087,7 @@ export default function App() {
                   </div>
 
                   {selectedTouchButton && (
-                    <div className="flex items-center gap-1 shrink-0 bg-[#061017] border border-white/10 rounded-lg px-1 py-1">
+                    <div className="flex items-center gap-1 shrink-0 tex-wood border border-[#D4A449]/22 rounded-lg px-1 py-1">
                       <button
                         type="button"
                         aria-label="Küçült"
@@ -10102,11 +10102,11 @@ export default function App() {
                           const resolved = handleDragResolve(selectedTouchButton, { ...cur, scale: nextScale });
                           updateDraftButtonTransform(selectedTouchButton, resolved);
                         }}
-                        className="w-7 h-7 rounded-md hover:bg-white/10 active:scale-95 text-slate-200 flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded-md hover:bg-white/10 active:scale-95 text-[#EAE0CC] flex items-center justify-center cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="font-mono-num text-[11px] font-bold text-slate-100 w-10 text-center">
+                      <span className="font-mono-num text-[11px] font-bold text-[#F6EFE0] w-10 text-center">
                         %{Math.round((draftTouchLayout[selectedTouchButton]?.scale ?? 1) * 100)}
                       </span>
                       <button
@@ -10124,7 +10124,7 @@ export default function App() {
                           const resolved = handleDragResolve(selectedTouchButton, { ...cur, scale: nextScale });
                           updateDraftButtonTransform(selectedTouchButton, resolved);
                         }}
-                        className="w-7 h-7 rounded-md hover:bg-white/10 active:scale-95 text-slate-200 flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded-md hover:bg-white/10 active:scale-95 text-[#EAE0CC] flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -10152,7 +10152,7 @@ export default function App() {
                   const opacityPct = Math.round(curOpacity * 100);
                   return (
                     <div className="flex items-center gap-2.5 px-3.5 py-2">
-                      <span className="text-[11px] font-semibold text-slate-400 whitespace-nowrap shrink-0">
+                      <span className="text-[11px] font-semibold text-[#B8AE98] whitespace-nowrap shrink-0">
                         {settings.language === 'en' ? 'Opacity' : 'Opaklık'}
                       </span>
                       <input
@@ -10170,9 +10170,9 @@ export default function App() {
                             opacity: nextOpacity,
                           });
                         }}
-                        className="flex-1 min-w-0 accent-amber-400 cursor-pointer"
+                        className="flex-1 min-w-0 accent-[#D4A449] cursor-pointer"
                       />
-                      <span className="font-mono-num text-[11px] font-bold text-amber-300 w-9 text-right shrink-0">
+                      <span className="font-mono-num text-[11px] font-bold text-[#F5D480] w-9 text-right shrink-0">
                         %{opacityPct}
                       </span>
                       <button
@@ -10196,7 +10196,7 @@ export default function App() {
                             ? 'Apply this opacity to all controls'
                             : 'Bu opaklığı tüm kontrollere uygula'
                         }
-                        className="min-h-[30px] px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-semibold text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[30px] px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-[#D4A449]/20 text-[11px] font-semibold text-[#EAE0CC] whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {settings.language === 'en' ? 'All' : 'Tümüne'}
                       </button>
@@ -10204,12 +10204,12 @@ export default function App() {
                   );
                 })()}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#08131B] rounded-b-xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 tex-wood-bar rounded-b-xl">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setDraftTouchLayout({})}
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-[#D4A449]/18 text-[#EAE0CC] text-xs font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>{settings.language === 'en' ? 'Reset' : 'Varsayılan'}</span>
@@ -10220,7 +10220,7 @@ export default function App() {
                       className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                         selectedTouchButton === 'minimap'
                           ? 'bg-sky-500/18 border-sky-400/50 text-sky-200'
-                          : 'bg-white/[0.05] hover:bg-white/10 border-white/10 text-slate-300'
+                          : 'bg-white/[0.05] hover:bg-white/10 border-[#D4A449]/18 text-[#C5BAA5]'
                       }`}
                     >
                       {settings.language === 'en' ? 'Mini Map' : 'Mini Harita'}
@@ -10230,8 +10230,8 @@ export default function App() {
                       onClick={() => setSelectedTouchButton('weaponPanel')}
                       className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                         selectedTouchButton === 'weaponPanel'
-                          ? 'bg-amber-400/18 border-amber-400/50 text-amber-200'
-                          : 'bg-white/[0.05] hover:bg-white/10 border-white/10 text-slate-300'
+                          ? 'bg-[#D4A449]/18 border-[#D4A449]/50 text-[#F5D480]'
+                          : 'bg-white/[0.05] hover:bg-white/10 border-[#D4A449]/18 text-[#C5BAA5]'
                       }`}
                     >
                       {settings.language === 'en' ? 'Weapon Panel' : 'Silah Paneli'}
@@ -10242,7 +10242,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setActiveModal('NONE')}
-                      className="min-h-[36px] px-3 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                      className="min-h-[36px] px-3 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-[#D4A449]/18 text-[#EAE0CC] text-xs font-semibold cursor-pointer whitespace-nowrap"
                     >
                       {settings.language === 'en' ? 'Cancel' : 'İptal'}
                     </button>
@@ -10262,7 +10262,7 @@ export default function App() {
                         }));
                         setActiveModal('NONE');
                       }}
-                      className="min-h-[36px] px-3.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      className="min-h-[36px] px-3.5 py-1 rounded-lg btn-emerald text-xs font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>{settings.language === 'en' ? 'Save' : 'Kaydet'}</span>

@@ -2,14 +2,11 @@ import React, { useState } from 'react';
 import {
   Anchor,
   Compass,
-  Crown,
   Globe,
   Languages,
-  Pickaxe,
-  Play,
   Settings,
   Ship,
-  Users,
+  UserPlus,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -69,18 +66,38 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
     }
   };
 
-  const progressSummary = hasSavedProgress
-    ? isEn
-      ? `${savedGold.toLocaleString('en-US')} Gold · ${discoveredCount} Islands · Lv.${boatLevel}`
-      : `${savedGold.toLocaleString('tr-TR')} Altın · ${discoveredCount} Ada · Sv.${boatLevel}`
-    : isEn
-    ? 'New Expedition Ready'
-    : 'Yeni Sefer Hazır';
+  const launchCtaLabel =
+    selectedMode === 'ONLINE'
+      ? inviteRoomCode
+        ? isEn
+          ? `Join Room (${inviteRoomCode})`
+          : `Odaya Katıl (${inviteRoomCode})`
+        : isEn
+        ? 'Online Lobby'
+        : 'Online Lobi'
+      : hasSavedProgress
+      ? isEn
+        ? 'Set Sail'
+        : 'Denize Açıl'
+      : isEn
+      ? 'Set Sail'
+      : 'Denize Açıl';
 
-  const utilityBar = (
-    <header className="w-full flex items-center justify-between gap-3 shrink-0">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-white/15 bg-[#08131B] flex items-center justify-center shrink-0">
+  const goldFormatted = savedGold.toLocaleString(isEn ? 'en-US' : 'tr-TR');
+
+  // Top Captain Medallion & Stats Strip matching menu_design_title_1797497296973.jpg
+  const topCaptainBar = (compact = false) => (
+    <header
+      className={`relative w-full flex items-center justify-between gap-2 shrink-0 bg-[#101C25]/92 border-b border-[#8C703C]/45 ${
+        compact ? 'px-3 py-2' : 'px-5 sm:px-7 py-2.5'
+      }`}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <div
+          className={`${
+            compact ? 'w-10 h-10' : 'w-12 h-12 sm:w-14 sm:h-14 -my-3'
+          } rounded-full overflow-hidden border-2 border-[#9DA7AC]/75 bg-[#0D1A22] flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(0,0,0,0.65)]`}
+        >
           {!crestError ? (
             <img
               src={CREST_IMAGE_SRC}
@@ -90,28 +107,57 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
               className="w-full h-full object-cover"
             />
           ) : (
-            <Compass className="w-4 h-4 text-amber-400" />
+            <Compass className="w-5 h-5 text-[#EAB94A]" />
           )}
         </div>
-        <div className="min-w-0">
-          <div className="text-xs sm:text-sm font-semibold text-slate-100 truncate">
-            {captainName}
-          </div>
-          <div className="text-[11px] text-slate-400 font-mono-num truncate">
-            {progressSummary}
-          </div>
+
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs sm:text-sm tracking-wide font-serif-body min-w-0">
+          <span className="text-[#D4CEBE] whitespace-nowrap">
+            {isEn ? 'CAPTAIN:' : 'KAPTAN:'}{' '}
+            <strong className="text-[#E7C679] font-semibold uppercase">{captainName}</strong>
+          </span>
+          <span className="text-[#6F7C84]" aria-hidden="true">
+            |
+          </span>
+          <span className="text-[#D4CEBE] whitespace-nowrap font-mono-num">
+            {hasSavedProgress
+              ? isEn
+                ? `SHIP LV.${boatLevel}`
+                : `SEVİYE ${boatLevel}`
+              : isEn
+              ? 'NEW VOYAGE'
+              : 'YENİ SEFER'}
+          </span>
+          <span className="text-[#6F7C84]" aria-hidden="true">
+            |
+          </span>
+          <span className="text-[#D4CEBE] whitespace-nowrap font-mono-num">
+            {isEn ? 'GOLD:' : 'ALTIN:'}{' '}
+            <strong className="text-[#E7C679] font-bold">{goldFormatted}</strong>
+          </span>
+          {hasSavedProgress && !compact && (
+            <>
+              <span className="hidden md:inline text-[#6F7C84]" aria-hidden="true">
+                |
+              </span>
+              <span className="hidden md:inline text-[#B9C2C7] whitespace-nowrap font-mono-num">
+                {discoveredCount} {isEn ? 'ISLANDS' : 'ADA'} · {treasuresFoundCount}{' '}
+                {isEn ? 'CHESTS' : 'HAZİNE'}
+              </span>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0 rounded-lg bg-[#08131B]/80 backdrop-blur-md border border-white/[0.08] p-1">
+      <div className="flex items-center gap-1 shrink-0">
         {onToggleLanguage && (
           <button
             type="button"
             onClick={onToggleLanguage}
             aria-label={isEn ? 'Switch language' : 'Dili değiştir'}
-            className="min-h-[36px] sm:min-h-[38px] px-2.5 rounded-md hover:bg-white/[0.07] active:bg-white/10 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[34px] px-2.5 rounded-md hover:bg-white/[0.08] text-[#EAE0CC] text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Languages className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <Languages className="w-3.5 h-3.5 text-[#E3BA5F] shrink-0" />
             <span>{isEn ? 'EN' : 'TR'}</span>
           </button>
         )}
@@ -129,12 +175,12 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
                 ? 'Enable sound'
                 : 'Sesi aç'
             }
-            className="min-h-[36px] min-w-[36px] sm:min-h-[38px] sm:min-w-[38px] rounded-md hover:bg-white/[0.07] active:bg-white/10 text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
+            className="min-h-[34px] min-w-[34px] rounded-md hover:bg-white/[0.08] text-[#EAE0CC] flex items-center justify-center transition-colors cursor-pointer"
           >
             {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-slate-200" />
+              <Volume2 className="w-4 h-4 text-[#EAE0CC]" />
             ) : (
-              <VolumeX className="w-4 h-4 text-slate-500" />
+              <VolumeX className="w-4 h-4 text-[#8C8270]" />
             )}
           </button>
         )}
@@ -144,560 +190,229 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
             type="button"
             onClick={onOpenSettings}
             aria-label={isEn ? 'Open Settings' : 'Ayarları Aç'}
-            className="min-h-[36px] min-w-[36px] sm:min-h-[38px] sm:px-3 rounded-md hover:bg-white/[0.07] active:bg-white/10 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[34px] min-w-[34px] sm:px-2.5 rounded-md hover:bg-white/[0.08] text-[#EAE0CC] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Settings className="w-4 h-4 text-slate-300 shrink-0" />
-            <span className="hidden md:inline">{isEn ? 'Settings' : 'Ayarlar'}</span>
+            <Settings className="w-4 h-4 text-[#C8BEAA] shrink-0" />
+            <span className="hidden lg:inline">{isEn ? 'Settings' : 'Ayarlar'}</span>
           </button>
         )}
       </div>
     </header>
   );
 
-  const launchCtaLabel =
-    selectedMode === 'ONLINE'
-      ? inviteRoomCode
-        ? isEn
-          ? `Join Room (${inviteRoomCode})`
-          : `Odaya Katıl (${inviteRoomCode})`
-        : isEn
-        ? 'Open Online Lobby'
-        : 'Online Lobiye Gir'
-      : hasSavedProgress
-      ? isEn
-        ? 'Continue Expedition'
-        : 'Seferi Sürdür'
-      : isEn
-      ? 'Start Expedition'
-      : 'Denize Açıl';
-
-  // Backdrop layers shared across all platforms
-  const backdrop = (
-    <>
-      {!keyartError && (
-        <img
-          src={KEYART_IMAGE_SRC}
-          alt={isEn ? 'Tropical island cove scene' : 'Tropik ada koyu manzarası'}
-          referrerPolicy="no-referrer"
-          onError={() => setKeyartError(true)}
-          className="pointer-events-none fixed inset-0 w-full h-full object-cover opacity-30"
-        />
-      )}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#061017]/90 via-[#061017]/65 to-[#040B11]/96"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-gradient-to-r from-[#061017]/88 via-transparent to-[#061017]/85"
-      />
-    </>
+  // Clean Double-Brass Framed Artwork Card (no overlaid clutter)
+  const framedKeyart = (heightClass: string) => (
+    <div className="p-1.5 rounded-sm bg-[#1A140E] border-2 border-[#8E6F38] shadow-[0_18px_48px_rgba(0,0,0,0.68)]">
+      <div className="border border-[#C9A45A]/55 overflow-hidden bg-[#0E1921]">
+        {!keyartError ? (
+          <img
+            src={KEYART_IMAGE_SRC}
+            alt={
+              isEn
+                ? 'Tropical treasure island cove with pirate ship'
+                : 'Tropik hazine adası koyu ve korsan gemisi'
+            }
+            referrerPolicy="no-referrer"
+            onError={() => setKeyartError(true)}
+            className={`w-full ${heightClass} object-cover block`}
+          />
+        ) : (
+          <div className={`w-full ${heightClass} bg-gradient-to-br from-[#132C3A] to-[#08131B] flex items-center justify-center`}>
+            <Ship className="w-12 h-12 text-[#EAB94A]/50" />
+          </div>
+        )}
+      </div>
+    </div>
   );
 
-  // 1. MOBILE PORTRAIT: Atmospheric Hero + Thumb-Zone Docked Bottom Command Drawer
+  // Dark Weathered Slate Mode Selection Box matching mockup right card
+  const slateModePanel = (compact = false) => (
+    <div
+      className={`rounded-md bg-[#23323C]/95 border border-[#6E6755]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_30px_rgba(0,0,0,0.45)] ${
+        compact ? 'p-3.5' : 'px-6 py-5'
+      }`}
+    >
+      {/* Top Anchor Ornament Line */}
+      <div className="flex items-center gap-3 mb-3">
+        <div className="flex-1 h-px bg-[#9C8B63]/40" />
+        <Anchor className="w-4 h-4 text-[#939CA1] shrink-0" />
+        <div className="flex-1 h-px bg-[#9C8B63]/40" />
+      </div>
+
+      <div className="flex flex-col">
+        <button
+          type="button"
+          onClick={() => setSelectedMode('OFFLINE')}
+          aria-pressed={selectedMode === 'OFFLINE'}
+          className={`w-full ${
+            compact ? 'min-h-[46px] py-2' : 'min-h-[54px] py-3'
+          } px-3 rounded-sm flex items-center justify-center gap-3 transition-colors cursor-pointer ${
+            selectedMode === 'OFFLINE'
+              ? 'bg-[#D4A449]/14 text-[#FFF4D6]'
+              : 'text-[#C2C8CC] hover:text-[#F6EFE0] hover:bg-white/[0.03]'
+          }`}
+        >
+          <UserPlus
+            className={`w-5 h-5 shrink-0 ${
+              selectedMode === 'OFFLINE' ? 'text-[#F0C869]' : 'text-[#D6DCE0]'
+            }`}
+          />
+          <span className="font-serif-body text-base sm:text-lg font-semibold tracking-wide">
+            {isEn ? 'Offline Expedition' : 'Offline Sefer'}
+          </span>
+        </button>
+
+        <div className="h-px bg-[#9C8B63]/35 mx-4 my-1" />
+
+        <button
+          type="button"
+          onClick={() => setSelectedMode('ONLINE')}
+          aria-pressed={selectedMode === 'ONLINE'}
+          className={`w-full ${
+            compact ? 'min-h-[46px] py-2' : 'min-h-[54px] py-3'
+          } px-3 rounded-sm flex items-center justify-center gap-3 transition-colors cursor-pointer ${
+            selectedMode === 'ONLINE'
+              ? 'bg-[#D4A449]/14 text-[#FFF4D6]'
+              : 'text-[#C2C8CC] hover:text-[#F6EFE0] hover:bg-white/[0.03]'
+          }`}
+        >
+          <Globe
+            className={`w-5 h-5 shrink-0 ${
+              selectedMode === 'ONLINE' ? 'text-[#F0C869]' : 'text-[#D6DCE0]'
+            }`}
+          />
+          <div className="flex flex-col items-start">
+            <span className="font-serif-body text-base sm:text-lg font-semibold tracking-wide">
+              {isEn ? 'Online Room' : 'Online Oda'}
+            </span>
+            {inviteRoomCode && (
+              <span className="text-[11px] font-mono-num text-[#F0C869]">
+                {isEn ? `Room: ${inviteRoomCode}` : `Oda: ${inviteRoomCode}`}
+              </span>
+            )}
+          </div>
+        </button>
+      </div>
+    </div>
+  );
+
+  // Hammered Gold CTA Button matching mockup "Denize Açıl"
+  const goldLaunchButton = (compact = false) => (
+    <button
+      type="button"
+      onClick={handlePrimaryLaunch}
+      className={`w-full ${
+        compact ? 'min-h-[48px] py-2.5 text-base' : 'min-h-[60px] py-3.5 text-xl'
+      } px-6 rounded-md btn-brass font-serif-body font-bold tracking-wide flex items-center justify-center transition-transform active:scale-[0.985] cursor-pointer`}
+    >
+      {launchCtaLabel}
+    </button>
+  );
+
+  // 1. MOBILE PORTRAIT
   if (profile === 'mobile-portrait') {
     return (
-      <div className="fixed inset-0 z-30 flex flex-col justify-between bg-[#061017]/70 select-none overflow-hidden">
-        {backdrop}
-        <div className="relative z-10 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] flex flex-col gap-4">
-          {utilityBar}
+      <div className="fixed inset-0 z-30 tex-wood-bar p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] select-none overflow-y-auto flex flex-col">
+        <div className="relative flex-1 rounded-xl tex-linen border border-[#8C6D38]/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)] flex flex-col justify-between overflow-hidden">
+          {topCaptainBar(true)}
 
-          <div className="pt-2 space-y-2">
-            <h1 className="font-display text-3xl font-extrabold text-slate-50 tracking-tight leading-[1.1] text-balance">
-              {isEn ? 'Tropical Island:' : 'Tropik Ada:'}
-              <span className="block text-amber-400">
-                {isEn ? 'Treasure Hunt' : 'Hazine Avı'}
-              </span>
+          <div className="flex-1 flex flex-col justify-center gap-4 px-4 py-4">
+            <h1 className="font-display text-2xl font-extrabold text-center gold-title-gradient leading-tight text-balance">
+              {isEn ? 'Tropical Island: Treasure Hunt' : 'Tropik Ada: Hazine Avı'}
             </h1>
-            <p className="text-xs text-slate-300 leading-relaxed max-w-sm">
-              {isEn
-                ? 'Scan buried chests with the hot-cold radar, raid caves, and command your fleet.'
-                : 'Sıcak-soğuk radarıyla hazineleri bul, mağaralara dal ve filonu kur.'}
-            </p>
-          </div>
 
-          {hasSavedProgress && (
-            <div className="grid grid-cols-4 gap-2 pt-3 border-t border-white/[0.1] text-left">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                  {isEn ? 'Gold' : 'Altın'}
-                </div>
-                <div className="font-mono-num text-sm font-bold text-amber-300">
-                  {savedGold.toLocaleString(isEn ? 'en-US' : 'tr-TR')}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                  {isEn ? 'Islands' : 'Ada'}
-                </div>
-                <div className="font-mono-num text-sm font-bold text-slate-100">
-                  {discoveredCount}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                  {isEn ? 'Chests' : 'Hazine'}
-                </div>
-                <div className="font-mono-num text-sm font-bold text-emerald-300">
-                  {treasuresFoundCount}
-                </div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                  {isEn ? 'Ship' : 'Gemi'}
-                </div>
-                <div className="font-mono-num text-sm font-bold text-slate-100">
-                  {isEn ? `Lv.${boatLevel}` : `Sv.${boatLevel}`}
-                </div>
-              </div>
+            {framedKeyart('h-40')}
+
+            <div className="space-y-3">
+              {slateModePanel(true)}
+              {goldLaunchButton(true)}
             </div>
-          )}
-        </div>
-
-        {/* Bottom Thumb-Zone Sheet */}
-        <section className="relative z-10 w-full rounded-t-2xl bg-[#0A1720]/94 backdrop-blur-xl border-t border-white/12 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 shadow-[0_-18px_50px_rgba(0,0,0,0.65)]">
-          <div className="grid grid-cols-2 rounded-xl bg-[#061017] border border-white/[0.08] p-1 gap-1">
-            <button
-              type="button"
-              onClick={() => setSelectedMode('OFFLINE')}
-              aria-pressed={selectedMode === 'OFFLINE'}
-              className={`min-h-[46px] px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer ${
-                selectedMode === 'OFFLINE'
-                  ? 'bg-[#122634] text-amber-300 border border-amber-400/35'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
-              }`}
-            >
-              <Ship className="w-4 h-4 shrink-0" />
-              <span>{isEn ? 'Solo World' : 'Tek Kişilik'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSelectedMode('ONLINE')}
-              aria-pressed={selectedMode === 'ONLINE'}
-              className={`min-h-[46px] px-3 rounded-lg flex items-center justify-center gap-2 text-xs font-bold transition-colors cursor-pointer ${
-                selectedMode === 'ONLINE'
-                  ? 'bg-[#122634] text-sky-300 border border-sky-400/35'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
-              }`}
-            >
-              <Users className="w-4 h-4 shrink-0" />
-              <span>{isEn ? 'Online P2P' : 'Online Oda'}</span>
-            </button>
           </div>
 
-          <p className="text-[11px] text-slate-400 text-center">
-            {selectedMode === 'OFFLINE'
-              ? hasSavedProgress
-                ? isEn
-                  ? 'Resume your saved open-world voyage.'
-                  : 'Kayıtlı açık dünya seferine devam et.'
-                : isEn
-                ? 'Explore procedural islands at your own pace.'
-                : 'Prosedürel adalarda kendi hızında keşfe çık.'
-              : inviteRoomCode
-              ? isEn
-                ? `Room invite ready: ${inviteRoomCode}`
-                : `Oda davet kodu hazır: ${inviteRoomCode}`
-              : isEn
-              ? 'Co-op or PvP rooms with built-in voice chat.'
-              : 'Dahili sesli sohbetle Co-op veya PvP oyna.'}
-          </p>
-
-          <button
-            type="button"
-            onClick={handlePrimaryLaunch}
-            className={`w-full min-h-[52px] px-5 rounded-xl font-display font-bold text-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.985] cursor-pointer ${
-              selectedMode === 'ONLINE'
-                ? 'bg-sky-400 hover:bg-sky-300 text-slate-950'
-                : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-            }`}
-          >
-            {selectedMode === 'ONLINE' ? (
-              <Globe className="w-4 h-4 shrink-0" />
-            ) : (
-              <Play className="w-4 h-4 fill-current shrink-0" />
-            )}
-            <span>{launchCtaLabel}</span>
-          </button>
-        </section>
+          <div className="pb-2 flex justify-center">
+            <Anchor className="w-4 h-4 text-[#8E7B54]" />
+          </div>
+        </div>
       </div>
     );
   }
 
-  // 2. MOBILE LANDSCAPE: Compact Side-by-Side Split (Zero vertical clipping)
+  // 2. MOBILE LANDSCAPE
   if (profile === 'mobile-landscape') {
     return (
-      <div className="fixed inset-0 z-30 bg-[#061017]/75 select-none overflow-y-auto px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.625rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
-        {backdrop}
-        <div className="relative z-10 w-full max-w-5xl mx-auto min-h-full flex flex-col justify-between gap-2">
-          {utilityBar}
+      <div className="fixed inset-0 z-30 tex-wood-bar p-2 sm:p-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] select-none flex items-center justify-center">
+        <div className="relative w-full h-full max-w-5xl rounded-xl tex-linen border border-[#8C6D38]/60 shadow-[0_24px_64px_rgba(0,0,0,0.85)] flex flex-col justify-between overflow-hidden">
+          {topCaptainBar(true)}
 
-          <div className="flex-1 min-h-0 grid grid-cols-12 items-center gap-5">
-            <section className="col-span-6 space-y-2.5 min-w-0">
-              <h1 className="font-display text-2xl font-extrabold text-slate-50 tracking-tight leading-tight">
-                {isEn ? 'Tropical Island:' : 'Tropik Ada:'}{' '}
-                <span className="text-amber-400">
-                  {isEn ? 'Treasure Hunt' : 'Hazine Avı'}
-                </span>
-              </h1>
-              <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                {isEn
-                  ? 'Scan buried chests with hot-cold radar, raid ancient caves, and build your fleet.'
-                  : 'Sıcak-soğuk radarıyla gömülü hazineleri bul, mağaralara dal ve filonu kur.'}
-              </p>
+          <div className="flex-1 min-h-0 px-5 py-3 flex flex-col justify-center gap-2.5">
+            <h1 className="font-display text-2xl font-extrabold text-right gold-title-gradient leading-none">
+              {isEn ? 'Tropical Island: Treasure Hunt' : 'Tropik Ada: Hazine Avı'}
+            </h1>
 
-              {hasSavedProgress && (
-                <div className="grid grid-cols-4 gap-2 pt-2 border-t border-white/[0.1]">
-                  <div>
-                    <div className="text-[10px] text-slate-400">{isEn ? 'Gold' : 'Altın'}</div>
-                    <div className="font-mono-num text-xs font-bold text-amber-300">
-                      {savedGold.toLocaleString(isEn ? 'en-US' : 'tr-TR')}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-slate-400">{isEn ? 'Islands' : 'Ada'}</div>
-                    <div className="font-mono-num text-xs font-bold text-slate-100">
-                      {discoveredCount}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-slate-400">{isEn ? 'Chests' : 'Hazine'}</div>
-                    <div className="font-mono-num text-xs font-bold text-emerald-300">
-                      {treasuresFoundCount}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-slate-400">{isEn ? 'Ship' : 'Gemi'}</div>
-                    <div className="font-mono-num text-xs font-bold text-slate-100">
-                      {isEn ? `Lv.${boatLevel}` : `Sv.${boatLevel}`}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            <section className="col-span-6 rounded-xl bg-[#0A1720]/90 backdrop-blur-xl border border-white/10 p-3 space-y-2.5">
-              <div className="divide-y divide-white/[0.08] rounded-lg border border-white/[0.08] bg-[#061017]/65 overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setSelectedMode('OFFLINE')}
-                  className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${
-                    selectedMode === 'OFFLINE' ? 'bg-amber-400/12' : 'hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Ship
-                      className={`w-4 h-4 shrink-0 ${
-                        selectedMode === 'OFFLINE' ? 'text-amber-400' : 'text-slate-400'
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-100 truncate">
-                        {isEn ? 'Offline Expedition' : 'Offline Sefer'}
-                      </div>
-                      <div className="text-[10px] text-slate-400 truncate">
-                        {isEn ? 'Single player open world' : 'Tek kişilik açık dünya'}
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${
-                      selectedMode === 'OFFLINE' ? 'bg-amber-400' : 'bg-white/15'
-                    }`}
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedMode('ONLINE')}
-                  className={`w-full px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${
-                    selectedMode === 'ONLINE' ? 'bg-sky-400/12' : 'hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Users
-                      className={`w-4 h-4 shrink-0 ${
-                        selectedMode === 'ONLINE' ? 'text-sky-400' : 'text-slate-400'
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-100 truncate">
-                        {isEn ? 'Online Room (P2P)' : 'Online Oda (P2P)'}
-                      </div>
-                      <div className="text-[10px] text-slate-400 truncate">
-                        {inviteRoomCode
-                          ? `Kod: ${inviteRoomCode}`
-                          : isEn
-                          ? 'Co-op / PvP + Voice'
-                          : 'Co-op / PvP + Sesli Sohbet'}
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${
-                      selectedMode === 'ONLINE' ? 'bg-sky-400' : 'bg-white/15'
-                    }`}
-                  />
-                </button>
+            <div className="grid grid-cols-12 gap-5 items-center min-h-0">
+              <div className="col-span-7">{framedKeyart('h-44 sm:h-48')}</div>
+              <div className="col-span-5 flex flex-col gap-3">
+                {slateModePanel(true)}
+                {goldLaunchButton(true)}
               </div>
+            </div>
+          </div>
 
-              <button
-                type="button"
-                onClick={handlePrimaryLaunch}
-                className={`w-full min-h-[44px] px-4 rounded-lg font-display font-bold text-xs flex items-center justify-center gap-2 transition-transform active:scale-[0.985] cursor-pointer ${
-                  selectedMode === 'ONLINE'
-                    ? 'bg-sky-400 hover:bg-sky-300 text-slate-950'
-                    : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                }`}
-              >
-                {selectedMode === 'ONLINE' ? (
-                  <Globe className="w-4 h-4 shrink-0" />
-                ) : (
-                  <Play className="w-4 h-4 fill-current shrink-0" />
-                )}
-                <span>{launchCtaLabel}</span>
-              </button>
-            </section>
+          <div className="pb-1.5 flex justify-center shrink-0">
+            <Anchor className="w-3.5 h-3.5 text-[#8E7B54]" />
           </div>
         </div>
       </div>
     );
   }
 
-  // 3. TABLET & DESKTOP: Widescreen Editorial Command Screen
-  const isTablet = profile === 'tablet';
-  const isTabletPortrait = isTablet && isPortrait;
+  // 3. TABLET & DESKTOP: Faithful to menu_design_title_1797497296973.jpg
+  const isTabletPortrait = profile === 'tablet' && isPortrait;
 
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto bg-[#061017]/68 select-none">
-      {backdrop}
-
-      <div className="relative z-10 min-h-full w-full max-w-6xl mx-auto px-6 lg:px-10 py-6 lg:py-8 flex flex-col justify-between gap-6">
-        {utilityBar}
+    <div className="fixed inset-0 z-30 tex-wood-bar p-4 sm:p-6 lg:p-8 select-none overflow-y-auto flex items-center justify-center">
+      <div className="relative w-full max-w-6xl rounded-xl tex-linen border border-[#8E6F38]/55 shadow-[0_30px_90px_rgba(0,0,0,0.88)] flex flex-col justify-between overflow-visible">
+        <div className="rounded-t-xl overflow-hidden">{topCaptainBar(false)}</div>
 
         <main
-          className={
-            isTabletPortrait
-              ? 'flex-1 min-h-0 flex flex-col justify-center gap-6 max-w-2xl w-full mx-auto py-2'
-              : 'flex-1 min-h-0 grid grid-cols-12 items-center gap-8 lg:gap-12 py-2'
-          }
+          className={`px-6 sm:px-8 lg:px-11 ${
+            isTabletPortrait ? 'py-7 space-y-6' : 'py-6 lg:py-8 space-y-4 lg:space-y-5'
+          }`}
         >
-          {/* Left Editorial Showcase */}
-          <section className={`${isTabletPortrait ? '' : 'col-span-7'} space-y-5 min-w-0`}>
-            <div className="space-y-2.5">
-              <h1
-                className={`font-display ${
-                  isTablet ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'
-                } font-extrabold text-slate-50 tracking-tight leading-[1.08] text-balance`}
-              >
-                {isEn ? 'Tropical Island:' : 'Tropik Ada:'}{' '}
-                <span className="text-amber-400">
-                  {isEn ? 'Treasure Hunt' : 'Hazine Avı'}
-                </span>
-              </h1>
-              <p className="text-sm lg:text-base text-slate-300 max-w-xl leading-relaxed">
-                {isEn
-                  ? 'Scan buried chests with the hot-cold radar, raid ancient caves, upgrade your vessel, and command uncharted islands.'
-                  : 'Sıcak-soğuk radarıyla gömülü hazineleri tara, antik mağaralara dal, gemini geliştir ve keşfedilmemiş adalarda hüküm sür.'}
-              </p>
-            </div>
-
-            {/* Clean Framed Keyart */}
-            <div className="relative rounded-xl overflow-hidden border border-white/10 bg-[#08131B] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
-              {!keyartError ? (
-                <img
-                  src={KEYART_IMAGE_SRC}
-                  alt={
-                    isEn
-                      ? 'Tropical treasure island cove with pirate ship'
-                      : 'Tropik hazine adası koyu ve korsan gemisi'
-                  }
-                  referrerPolicy="no-referrer"
-                  onError={() => setKeyartError(true)}
-                  className={`w-full ${isTablet ? 'h-44' : 'h-52 lg:h-60'} object-cover`}
-                />
-              ) : (
-                <div className="w-full h-52 bg-gradient-to-br from-[#0D2B3D] to-[#061017] flex items-center justify-center">
-                  <Ship className="w-12 h-12 text-amber-400/50" />
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#061017]/95 via-[#061017]/20 to-transparent" />
-              <div className="absolute bottom-0 inset-x-0 px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-200">
-                <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
-                  <Compass className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                  {isEn ? 'Hot-Cold Radar' : 'Hazine Radarı'}
-                </span>
-                <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
-                  <Pickaxe className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  {isEn ? 'Caves & Relics' : 'Kazı & Mağaralar'}
-                </span>
-                <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
-                  <Crown className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  {isEn ? 'Fleet & Kingdom' : 'Filo & Krallık'}
-                </span>
-              </div>
-            </div>
-
-            {hasSavedProgress && (
-              <div className="grid grid-cols-4 gap-4 pt-3 border-t border-white/[0.08]">
-                <div>
-                  <div className="text-[11px] text-slate-400">{isEn ? 'Gold' : 'Altın'}</div>
-                  <div className="font-mono-num text-base font-bold text-amber-300 mt-0.5">
-                    {savedGold.toLocaleString(isEn ? 'en-US' : 'tr-TR')}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-400">{isEn ? 'Islands' : 'Adalar'}</div>
-                  <div className="font-mono-num text-base font-bold text-slate-100 mt-0.5">
-                    {discoveredCount}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-400">{isEn ? 'Treasures' : 'Hazine'}</div>
-                  <div className="font-mono-num text-base font-bold text-emerald-300 mt-0.5">
-                    {treasuresFoundCount}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-400">{isEn ? 'Ship' : 'Gemi'}</div>
-                  <div className="font-mono-num text-base font-bold text-slate-100 mt-0.5">
-                    {isEn ? `Lv.${boatLevel}` : `Sv.${boatLevel}`}
-                  </div>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* Right Mode Command Panel */}
-          <section
-            className={`${
-              isTabletPortrait ? '' : 'col-span-5'
-            } rounded-2xl bg-[#0A1720]/90 backdrop-blur-xl border border-white/10 p-6 space-y-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)]`}
+          <h1
+            className={`font-display ${
+              isTabletPortrait
+                ? 'text-3xl text-center'
+                : 'text-3xl lg:text-[42px] text-right'
+            } font-extrabold gold-title-gradient leading-tight tracking-tight`}
           >
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3.5">
-              <h2 className="font-display text-base font-bold text-slate-100">
-                {isEn ? 'Select Expedition' : 'Sefer Modu'}
-              </h2>
-              <span className="text-xs text-slate-400">
-                {selectedMode === 'OFFLINE'
-                  ? isEn
-                    ? 'Single Player'
-                    : 'Tek Oyunculu'
-                  : isEn
-                  ? 'Multiplayer P2P'
-                  : 'Çok Oyunculu'}
-              </span>
-            </div>
+            {isEn ? 'Tropical Island: Treasure Hunt' : 'Tropik Ada: Hazine Avı'}
+          </h1>
 
-            <div className="divide-y divide-white/[0.08] rounded-xl border border-white/[0.08] bg-[#061017]/60 overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setSelectedMode('OFFLINE')}
-                aria-pressed={selectedMode === 'OFFLINE'}
-                className={`w-full min-h-[68px] px-4 py-3.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                  selectedMode === 'OFFLINE' ? 'bg-amber-400/10' : 'hover:bg-white/[0.03]'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                      selectedMode === 'OFFLINE'
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'bg-white/[0.06] text-slate-300'
-                    }`}
-                  >
-                    <Ship className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-display text-sm font-bold text-slate-50 truncate">
-                      {isEn ? 'Offline Expedition' : 'Offline Sefer'}
-                    </div>
-                    <div className="text-xs text-slate-400 truncate mt-0.5">
-                      {hasSavedProgress
-                        ? isEn
-                          ? 'Resume saved world & progress'
-                          : 'Kayıtlı dünyana devam et'
-                        : isEn
-                        ? 'Solo open-world survival'
-                        : 'Tek kişilik açık dünya'}
-                    </div>
-                  </div>
-                </div>
-                <span
-                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                    selectedMode === 'OFFLINE' ? 'bg-amber-400' : 'border border-white/25'
-                  }`}
-                />
-              </button>
+          <div
+            className={
+              isTabletPortrait
+                ? 'flex flex-col gap-6 max-w-xl mx-auto'
+                : 'grid grid-cols-12 items-center gap-7 lg:gap-9'
+            }
+          >
+            <section className={isTabletPortrait ? '' : 'col-span-7'}>
+              {framedKeyart(isTabletPortrait ? 'h-60' : 'h-64 lg:h-[310px]')}
+            </section>
 
-              <button
-                type="button"
-                onClick={() => setSelectedMode('ONLINE')}
-                aria-pressed={selectedMode === 'ONLINE'}
-                className={`w-full min-h-[68px] px-4 py-3.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                  selectedMode === 'ONLINE' ? 'bg-sky-400/10' : 'hover:bg-white/[0.03]'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                      selectedMode === 'ONLINE'
-                        ? 'bg-sky-400 text-slate-950'
-                        : 'bg-white/[0.06] text-slate-300'
-                    }`}
-                  >
-                    <Users className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-display text-sm font-bold text-slate-50 truncate">
-                      {isEn ? 'Online Room (P2P)' : 'Online Oda'}
-                    </div>
-                    <div className="text-xs text-slate-400 truncate mt-0.5">
-                      {inviteRoomCode
-                        ? isEn
-                          ? `Invite code: ${inviteRoomCode}`
-                          : `Davet kodu: ${inviteRoomCode}`
-                        : isEn
-                        ? 'Co-op & PvP · Built-in voice chat'
-                        : 'Co-op / PvP · Dahili sesli sohbet'}
-                    </div>
-                  </div>
-                </div>
-                <span
-                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                    selectedMode === 'ONLINE' ? 'bg-sky-400' : 'border border-white/25'
-                  }`}
-                />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={handlePrimaryLaunch}
-              className={`w-full min-h-[52px] px-5 py-3 rounded-xl font-display font-bold text-sm lg:text-base flex items-center justify-center gap-2.5 transition-all active:scale-[0.985] cursor-pointer whitespace-nowrap ${
-                selectedMode === 'ONLINE'
-                  ? 'bg-sky-400 hover:bg-sky-300 text-slate-950'
-                  : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-              }`}
-            >
-              {selectedMode === 'ONLINE' ? (
-                <Globe className="w-5 h-5 shrink-0" />
-              ) : (
-                <Play className="w-5 h-5 fill-current shrink-0" />
-              )}
-              <span>{launchCtaLabel}</span>
-            </button>
-
-            <div className="pt-1 flex items-center justify-between text-[11px] text-slate-500">
-              <span>{isEn ? 'Procedural Archipelago' : 'Prosedürel Takımadalar'}</span>
-              <span className="flex items-center gap-1">
-                <Anchor className="w-3 h-3" />
-                {isEn ? 'Local + P2P Saves' : 'Yerel + P2P Kayıt'}
-              </span>
-            </div>
-          </section>
+            <section className={`${isTabletPortrait ? '' : 'col-span-5'} flex flex-col gap-4 lg:gap-5`}>
+              {slateModePanel(false)}
+              {goldLaunchButton(false)}
+            </section>
+          </div>
         </main>
+
+        {/* Bottom Center Embossed Brass Anchor Medallion */}
+        <div className="relative h-5 flex items-center justify-center pb-2">
+          <div className="w-8 h-8 rounded-full bg-[#15242F] border border-[#8E6F38]/60 flex items-center justify-center shadow-md translate-y-2">
+            <Anchor className="w-4 h-4 text-[#C2A058]" />
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,22 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Anchor,
   ArrowLeft,
   Check,
-  Compass,
   Copy,
-  Crown,
   Download,
   Globe,
   Link2,
-  Mic,
   Play,
   RefreshCw,
   Shield,
+  Skull,
   Swords,
   Trash2,
   Upload,
-  UserPlus,
+  User,
   Users,
   X,
 } from 'lucide-react';
@@ -38,10 +35,8 @@ import {
   saveRoomLedger,
 } from '../engine/onlineStorage';
 import { usePlatformProfile } from '../utils/platform';
-import crestImg from '../assets/images/pirate_compass_crest.webp';
 import keyartImg from '../assets/images/tropical_cove_keyart.webp';
 
-const CREST_IMAGE_SRC = crestImg;
 const KEYART_IMAGE_SRC = keyartImg;
 
 interface OnlineLobbyModalProps {
@@ -92,7 +87,6 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
   const [savedRooms, setSavedRooms] = useState<RoomLedger[]>([]);
   const [copiedKind, setCopiedKind] = useState<'CODE' | 'LINK' | null>(null);
   const [importNotice, setImportNotice] = useState<string | null>(null);
-  const [crestError, setCrestError] = useState(false);
   const [keyartError, setKeyartError] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -173,10 +167,6 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
       ? `${window.location.origin}${window.location.pathname}?room=${roomInfo.roomId}`
       : '';
 
-  const selectedBanner =
-    PLAYER_BANNER_OPTIONS.find((opt) => opt.color === identity.bannerColor) ??
-    PLAYER_BANNER_OPTIONS[0];
-
   const handleExitLobby = () => {
     if (isInLobbyOrConnecting) onDisconnect();
     onClose();
@@ -194,14 +184,64 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isInLobbyOrConnecting, onDisconnect, onClose]);
 
-  const emptySquadSlots = Math.max(0, 4 - players.length);
+  const activeRule = roomInfo ? roomInfo.rule : selectedRule;
+  const totalSlotsToShow = Math.max(4, players.length);
+  const emptyCount = isInLobbyOrConnecting
+    ? Math.max(0, totalSlotsToShow - players.length)
+    : 3;
+
+  const displayedCode = roomInfo?.roomId || (tab === 'JOIN' && joinCode.trim() ? joinCode.trim() : '----');
+
+  // Riveted Slate Metal Plaque matching menu_design_lobby_1797497300107.jpg
+  const rivetedRoomPlaque = (
+    <div className="relative mx-auto w-full max-w-[270px] tex-rivet-plaque rounded-sm px-6 py-3.5 text-center">
+      {/* 4 Brass Corner Rivets */}
+      <span className="absolute top-1.5 left-1.5 w-2 h-2 rounded-full bg-[#D9B15E] border border-[#5B4218] shadow" />
+      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#D9B15E] border border-[#5B4218] shadow" />
+      <span className="absolute bottom-1.5 left-1.5 w-2 h-2 rounded-full bg-[#D9B15E] border border-[#5B4218] shadow" />
+      <span className="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full bg-[#D9B15E] border border-[#5B4218] shadow" />
+
+      <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-[0.18em] text-[#F5EFE0] drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]">
+        {displayedCode}
+      </div>
+      <div className="font-serif-body text-[11px] uppercase tracking-[0.2em] text-[#D8CEB8] mt-1">
+        {isEn ? 'ROOM CODE' : 'ODA KODU'}
+      </div>
+    </div>
+  );
+
+  // Ornamental Pointed Brass Start/Action CTA matching mockup bottom right button
+  const brassNotchButton = (
+    label: string,
+    onClick: () => void,
+    disabled = false,
+    icon?: React.ReactNode
+  ) => (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="relative w-full min-h-[48px] px-6 py-2.5 rounded-sm btn-brass disabled:opacity-45 disabled:cursor-not-allowed font-serif-body text-sm sm:text-base font-bold tracking-wider uppercase flex items-center justify-center gap-2 transition-transform active:scale-[0.985] cursor-pointer text-[#1F170B]"
+    >
+      <span
+        aria-hidden="true"
+        className="w-2.5 h-2.5 rotate-45 bg-[#E6BC5A] border border-[#6E4D16] shrink-0"
+      />
+      {icon}
+      <span className="text-[#1D1508] drop-shadow-[0_1px_0_rgba(255,245,214,0.45)]">{label}</span>
+      <span
+        aria-hidden="true"
+        className="w-2.5 h-2.5 rotate-45 bg-[#E6BC5A] border border-[#6E4D16] shrink-0"
+      />
+    </button>
+  );
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#061017]/94 backdrop-blur-md overflow-hidden select-none"
+      className="fixed inset-0 z-50 ui-scrim overflow-hidden select-none"
       role="dialog"
       aria-modal="true"
-      aria-label={isEn ? 'Online P2P Lobby' : 'Online P2P Oda Lobisi'}
+      aria-label={isEn ? 'Online Lobby' : 'Online Lobi'}
     >
       {!keyartError && (
         <img
@@ -210,424 +250,176 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
           aria-hidden="true"
           referrerPolicy="no-referrer"
           onError={() => setKeyartError(true)}
-          className="pointer-events-none fixed inset-0 w-full h-full object-cover opacity-15"
+          className="pointer-events-none fixed inset-0 w-full h-full object-cover opacity-20"
         />
       )}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#061017]/90 via-[#061017]/75 to-[#040B11]/98"
-      />
 
       <div
-        className={`relative z-10 h-full w-full max-w-6xl mx-auto flex flex-col ${
+        className={`relative z-10 h-full w-full max-w-5xl mx-auto flex flex-col justify-center ${
           isMobileLandscape
-            ? 'px-4 py-2 gap-2 overflow-y-auto'
+            ? 'px-3 py-2 overflow-y-auto'
             : isMobilePortrait
-            ? 'px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-3 overflow-y-auto'
-            : 'px-6 lg:px-8 py-5 gap-4 overflow-hidden'
+            ? 'px-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] overflow-y-auto'
+            : 'px-6 py-6 overflow-hidden'
         }`}
       >
-        {/* Top Bar */}
-        <header className="h-11 shrink-0 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={handleExitLobby}
-              className="h-9 px-3 rounded-lg hover:bg-white/[0.07] border border-white/[0.08] text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">{isEn ? 'Main Menu' : 'Ana Menü'}</span>
-            </button>
+        {/* Outer Walnut Wood Frame with Brass Trim */}
+        <div
+          className={`relative w-full rounded-md bg-[#2A1F16] p-1 border-2 border-[#8F723B] shadow-[0_30px_80px_rgba(0,0,0,0.88)] flex flex-col overflow-hidden ${
+            isMobilePortrait ? '' : 'max-h-full'
+          }`}
+        >
+          {/* Corner Brass Rivet Accents */}
+          <span className="pointer-events-none absolute top-1 left-1 w-2 h-2 border-t-2 border-l-2 border-[#E2BA64] z-20" />
+          <span className="pointer-events-none absolute top-1 right-1 w-2 h-2 border-t-2 border-r-2 border-[#E2BA64] z-20" />
+          <span className="pointer-events-none absolute bottom-1 left-1 w-2 h-2 border-b-2 border-l-2 border-[#E2BA64] z-20" />
+          <span className="pointer-events-none absolute bottom-1 right-1 w-2 h-2 border-b-2 border-r-2 border-[#E2BA64] z-20" />
 
-            <div className="flex items-center gap-2 min-w-0">
-              <Globe className="w-4 h-4 text-sky-400 shrink-0" />
-              <h2 className="font-display text-sm sm:text-base font-bold text-slate-50 truncate">
-                {isEn ? 'Online P2P Lobby' : 'Online P2P Oda Lobisi'}
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden md:inline text-[11px] text-slate-400">
-              {isEn ? 'Direct WebRTC Peer Connection' : 'Doğrudan WebRTC P2P'}
-            </span>
-            <button
-              type="button"
-              onClick={handleExitLobby}
-              aria-label={isEn ? 'Close Lobby' : 'Lobiyi Kapat'}
-              className="w-9 h-9 rounded-lg hover:bg-white/[0.07] text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </header>
-
-        {errorMsg && (
-          <div className="shrink-0 px-3.5 py-2.5 rounded-xl bg-red-950/60 border border-red-400/35 text-xs text-red-100 flex items-center justify-between gap-3">
-            <span className="truncate">{errorMsg}</span>
-            {status === 'ERROR' && (
-              <button
-                type="button"
-                onClick={onDisconnect}
-                className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-50 font-semibold whitespace-nowrap cursor-pointer shrink-0"
-              >
-                {isEn ? 'Reset' : 'Sıfırla'}
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* STATE 1: Active Waiting Room */}
-        {isInLobbyOrConnecting && roomInfo ? (
-          <div
-            className={`${
-              isMobilePortrait
-                ? 'flex flex-col gap-3 pb-2'
-                : isMobileLandscape
-                ? 'flex-1 min-h-0 grid grid-cols-12 gap-3'
-                : 'flex-1 min-h-0 grid grid-cols-12 gap-4'
-            }`}
-          >
-            {/* Left Zone: Room Code, Mode & Start */}
-            <section
-              className={`${
-                isMobilePortrait
-                  ? 'shrink-0'
-                  : 'col-span-5 min-h-0 overflow-y-auto'
-              } rounded-2xl bg-[#0A1720]/94 border border-white/10 flex flex-col justify-between`}
-            >
-              <div className="divide-y divide-white/[0.08]">
-                <div className={isMobileLandscape ? 'p-3 space-y-2' : 'p-4 space-y-2.5'}>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
-                    <span>
-                      {role === 'HOST'
-                        ? isEn
-                          ? 'You are Host'
-                          : 'Kurucu Sensin'
-                        : isEn
-                        ? `Host: ${roomInfo.hostName}`
-                        : `Kurucu: ${roomInfo.hostName}`}
-                    </span>
-                    <span className="text-emerald-400 font-semibold">
-                      {isEn ? 'Room Ready' : 'Oda Hazır'}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-num text-2xl sm:text-3xl font-extrabold tracking-widest text-amber-300">
-                      {roomInfo.roomId}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => void copyText(roomInfo.roomId, 'CODE')}
-                        className="h-9 px-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-100 flex items-center gap-1.5 cursor-pointer"
-                      >
-                        {copiedKind === 'CODE' ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5 text-slate-300" />
-                        )}
-                        <span>{copiedKind === 'CODE' ? (isEn ? 'Copied' : 'Kopyalandı') : isEn ? 'Code' : 'Kod'}</span>
-                      </button>
-
-                      {inviteUrl && (
-                        <button
-                          type="button"
-                          onClick={() => void copyText(inviteUrl, 'LINK')}
-                          className="h-9 px-2.5 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/30 text-xs font-semibold text-sky-200 flex items-center gap-1.5 cursor-pointer"
-                        >
-                          {copiedKind === 'LINK' ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Link2 className="w-3.5 h-3.5 text-sky-300" />
-                          )}
-                          <span>{copiedKind === 'LINK' ? (isEn ? 'Copied' : 'Alındı') : isEn ? 'Link' : 'Link'}</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-200">
-                      {isEn ? 'Match Mode' : 'Oyun Kuralı'}
-                    </span>
-                    <span className="text-[11px] text-slate-400">
-                      {isEn ? 'Equal Starter Islands' : 'Eşit Başlangıç Adaları'}
-                    </span>
-                  </div>
-
-                  {role === 'HOST' ? (
-                    <div className="grid grid-cols-2 rounded-xl bg-[#061017] border border-white/[0.08] p-1 gap-1">
-                      <button
-                        type="button"
-                        onClick={() => onHostChangeRule('COOP')}
-                        className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                          roomInfo.rule === 'COOP'
-                            ? 'bg-emerald-400 text-slate-950'
-                            : 'text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        <Shield className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'Co-op Team' : 'Co-op Takım'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onHostChangeRule('PVP')}
-                        className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                          roomInfo.rule === 'PVP'
-                            ? 'bg-red-500 text-white'
-                            : 'text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        <Swords className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'PvP War' : 'PvP Savaş'}</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="py-2 flex items-center gap-2 text-xs font-semibold text-amber-300">
-                      {roomInfo.rule === 'COOP' ? (
-                        <Shield className="w-4 h-4 text-emerald-400" />
-                      ) : (
-                        <Swords className="w-4 h-4 text-red-400" />
-                      )}
-                      <span>
-                        {roomInfo.rule === 'COOP'
-                          ? isEn
-                            ? 'Co-op Team (Friendly Fire Off)'
-                            : 'Ortak Takım (Co-op)'
-                          : isEn
-                          ? 'PvP Kingdom War'
-                          : 'PvP Devlet Savaşı'}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="p-4 border-t border-white/[0.08] bg-[#08131B] flex items-center gap-2">
+          <div className="w-full h-full rounded-sm border border-[#5B4527] flex flex-col overflow-hidden bg-[#221F1B]">
+            {/* Header Bar matching ONLINE LOBİ wood header */}
+            <header className="h-12 sm:h-13 px-4 sm:px-5 tex-wood-bar border-b border-[#7D6336]/60 shrink-0 grid grid-cols-3 items-center">
+              <div className="flex items-center">
                 <button
                   type="button"
-                  onClick={onDisconnect}
-                  className="h-11 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-slate-200 whitespace-nowrap cursor-pointer"
+                  onClick={handleExitLobby}
+                  className="h-8 px-2.5 rounded-sm hover:bg-white/[0.08] border border-[#8E7342]/45 text-[#E8DCC2] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
-                  {isEn ? 'Leave' : 'Ayrıl'}
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{isEn ? 'Back' : 'Geri'}</span>
                 </button>
+              </div>
 
-                {role === 'HOST' ? (
+              <h2 className="font-display text-base sm:text-xl font-bold text-[#F5ECD5] tracking-[0.12em] text-center truncate uppercase">
+                {isEn ? 'ONLINE LOBBY' : 'ONLINE LOBİ'}
+              </h2>
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleExitLobby}
+                  aria-label={isEn ? 'Close Lobby' : 'Lobiyi Kapat'}
+                  className="w-8 h-8 rounded-sm hover:bg-white/[0.08] text-[#C8B287] hover:text-[#FFF2D4] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </header>
+
+            {errorMsg && (
+              <div className="mx-4 mt-3 shrink-0 px-3.5 py-2.5 rounded-sm bg-rose-950/75 border border-rose-400/45 text-xs text-rose-100 flex items-center justify-between gap-3">
+                <span className="truncate">{errorMsg}</span>
+                {status === 'ERROR' && (
                   <button
                     type="button"
-                    onClick={onHostStartGame}
-                    className="flex-1 h-11 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer transition-transform active:scale-[0.985]"
+                    onClick={onDisconnect}
+                    className="px-3 py-1 rounded-sm bg-white/10 hover:bg-white/20 text-[#F6EFE0] font-semibold whitespace-nowrap cursor-pointer shrink-0"
                   >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>{isEn ? 'Set Sail' : 'Denize Açıl'}</span>
+                    {isEn ? 'Reset' : 'Sıfırla'}
                   </button>
-                ) : (
-                  <div className="flex-1 h-11 px-3 rounded-xl bg-sky-400/10 border border-sky-400/25 text-xs text-sky-200 flex items-center justify-center gap-2">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-sky-300 shrink-0" />
-                    <span className="truncate">
-                      {isEn ? 'Waiting for host...' : 'Kurucu bekleniyor...'}
-                    </span>
-                  </div>
                 )}
               </div>
-            </section>
+            )}
 
-            {/* Right Zone: Squad Roster */}
-            <section
-              className={`${
-                isMobilePortrait ? 'shrink-0' : 'col-span-7 min-h-0'
-              } rounded-2xl bg-[#0A1720]/94 border border-white/10 flex flex-col overflow-hidden`}
-            >
-              <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
-                <span className="text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-2">
-                  <Users className="w-4 h-4 text-emerald-400" />
-                  {isEn ? 'Connected Captains' : 'Bağlı Kaptanlar'}
-                  <span className="font-mono-num text-slate-400">
-                    ({players.filter((p) => p.connected).length})
-                  </span>
-                </span>
-                <span className="font-mono-num text-xs text-slate-400">
-                  {starterSlots.length} {isEn ? 'Islands' : 'Ada'}
-                </span>
+            {status === 'CONNECTING' ? (
+              <div className="flex-1 min-h-[320px] flex items-center justify-center p-6 tex-dark-leather">
+                <div className="w-full max-w-md p-6 rounded-sm tex-card border border-[#8E713E]/60 flex flex-col items-center text-center gap-3">
+                  <div className="w-12 h-12 rounded-sm bg-[#D4A449]/15 border border-[#D4A449]/40 flex items-center justify-center">
+                    <RefreshCw className="w-6 h-6 animate-spin text-[#EAB94A]" />
+                  </div>
+                  <div className="font-display text-base font-bold text-[#F6EFE0]">
+                    {isEn ? 'Establishing P2P Connection...' : 'P2P Bağlantısı Kuruluyor...'}
+                  </div>
+                  <p className="text-xs text-[#C5BAA5] leading-relaxed">
+                    {isEn
+                      ? 'Opening direct WebRTC channel between browsers.'
+                      : 'Tarayıcılar arası doğrudan WebRTC kanalı açılıyor.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onDisconnect}
+                    className="mt-1 h-10 px-5 rounded-sm bg-white/[0.08] hover:bg-white/[0.15] border border-[#D4A449]/30 text-xs font-semibold text-[#F6EFE0] cursor-pointer"
+                  >
+                    {isEn ? 'Cancel' : 'İptal Et'}
+                  </button>
+                </div>
               </div>
-
+            ) : (
+              /* 2-Column Signature Layout matching menu_design_lobby_1797497300107.jpg */
               <div
-                className={`overflow-y-auto divide-y divide-white/[0.06] ${
-                  isMobilePortrait ? 'max-h-60' : 'flex-1 min-h-0'
+                className={`${
+                  isMobilePortrait
+                    ? 'flex flex-col'
+                    : 'flex-1 min-h-0 grid grid-cols-12'
                 }`}
               >
-                {players.map((p) => (
+                {/* LEFT COLUMN: Walnut Wood Panel with Subtle Corner Parchment Map Flourishes */}
+                <section
+                  className={`${
+                    isMobilePortrait
+                      ? 'border-b border-[#7B6235]/60'
+                      : 'col-span-6 border-r border-[#7B6235]/60 min-h-0 overflow-y-auto'
+                  } relative tex-wood p-4 sm:p-5 flex flex-col gap-4 overflow-hidden`}
+                >
+                  {/* Subtle Aged Map Scrap Corners matching mockup */}
                   <div
-                    key={p.id}
-                    className="px-4 py-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className="w-9 h-9 rounded-lg border-2 flex items-center justify-center shrink-0 bg-[#061017]"
-                        style={{ borderColor: p.bannerColor }}
-                      >
-                        {p.isHost ? (
-                          <Crown className="w-4 h-4 text-amber-300" />
-                        ) : (
-                          <Anchor className="w-4 h-4" style={{ color: p.bannerColor }} />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-slate-100 truncate">{p.name}</div>
-                        <div className="text-[11px] text-slate-400 font-mono-num">
-                          {p.isHost ? (isEn ? 'Host' : 'Kurucu') : isEn ? 'Captain' : 'Kaptan'} ·{' '}
-                          {isEn ? `Island #${p.starterSlotIndex + 1}` : `Ada #${p.starterSlotIndex + 1}`}
-                        </div>
-                      </div>
-                    </div>
-                    <span
-                      className={`text-xs font-semibold whitespace-nowrap ${
-                        p.connected ? 'text-emerald-400' : 'text-slate-500'
-                      }`}
-                    >
-                      {p.connected ? (isEn ? 'Ready' : 'Hazır') : isEn ? 'Offline' : 'Çevrimdışı'}
-                    </span>
-                  </div>
-                ))}
-
-                {Array.from({ length: emptySquadSlots }).map((_, idx) => (
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 right-0 w-24 h-20 opacity-35 tex-parchment rounded-bl-full blur-[0.3px]"
+                    style={{ clipPath: 'polygon(30% 0, 100% 0, 100% 100%, 60% 65%, 18% 45%)' }}
+                  />
                   <div
-                    key={`empty-slot-${idx}`}
-                    className="px-4 py-3 flex items-center gap-3 text-slate-500"
-                  >
-                    <div className="w-9 h-9 rounded-lg border border-dashed border-white/10 flex items-center justify-center shrink-0">
-                      <UserPlus className="w-4 h-4 text-slate-600" />
-                    </div>
-                    <span className="text-xs">
-                      {isEn ? 'Open Captain Slot' : 'Boş Kaptan Slotu'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-        ) : status === 'CONNECTING' ? (
-          /* STATE 2: Connecting Screen */
-          <div className="flex-1 min-h-0 flex items-center justify-center">
-            <div className="w-full max-w-md p-6 rounded-2xl bg-[#0A1720]/96 border border-white/10 flex flex-col items-center text-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-amber-400/12 border border-amber-400/30 flex items-center justify-center">
-                <RefreshCw className="w-6 h-6 animate-spin text-amber-400" />
-              </div>
-              <div className="font-display text-base font-bold text-slate-100">
-                {isEn ? 'Establishing P2P Connection...' : 'P2P Bağlantısı Kuruluyor...'}
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {isEn
-                  ? 'Opening direct WebRTC channel between browsers.'
-                  : 'Tarayıcılar arası doğrudan WebRTC kanalı açılıyor.'}
-              </p>
-              <button
-                type="button"
-                onClick={onDisconnect}
-                className="mt-1 h-10 px-5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] text-xs font-semibold text-slate-100 cursor-pointer"
-              >
-                {isEn ? 'Cancel' : 'İptal Et'}
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* STATE 3: Setup Cockpit (Platform-adapted) */
-          <div
-            className={`${
-              isMobilePortrait
-                ? 'flex flex-col gap-3 pb-2'
-                : isMobileLandscape
-                ? 'flex-1 min-h-0 grid grid-cols-12 gap-3'
-                : 'flex-1 min-h-0 grid grid-cols-12 gap-4'
-            }`}
-          >
-            {/* Left Column: Captain Identity */}
-            <section
-              className={`${
-                isMobilePortrait
-                  ? 'shrink-0'
-                  : 'col-span-5 min-h-0 overflow-y-auto'
-              } rounded-2xl bg-[#0A1720]/94 border border-white/10 flex flex-col justify-between`}
-            >
-              <div className={isMobileLandscape ? 'p-3 space-y-3' : 'p-4 space-y-4'}>
-                {!isMobilePortrait && (
-                  <div className="flex items-center gap-3 pb-3 border-b border-white/[0.08]">
-                    <div
-                      className="w-12 h-12 rounded-xl overflow-hidden border-2 bg-[#061017] shrink-0 flex items-center justify-center"
-                      style={{ borderColor: identity.bannerColor }}
-                    >
-                      {!crestError ? (
-                        <img
-                          src={CREST_IMAGE_SRC}
-                          alt={isEn ? 'Captain crest' : 'Kaptan arması'}
-                          referrerPolicy="no-referrer"
-                          onError={() => setCrestError(true)}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <Compass className="w-5 h-5 text-amber-400" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[11px] text-slate-400">
-                        {isEn ? 'Captain Profile' : 'Kaptan Kimliği'}
-                      </div>
-                      <div className="font-display text-base font-bold text-slate-50 truncate">
-                        {identity.name.trim() || (isEn ? 'Unnamed Captain' : 'İsimsiz Kaptan')}
-                      </div>
-                      <div className="text-[11px] font-semibold" style={{ color: selectedBanner.color }}>
-                        {selectedBanner.name}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 left-0 w-24 h-20 opacity-35 tex-parchment"
+                    style={{ clipPath: 'polygon(0 25%, 42% 62%, 100% 100%, 0 100%)' }}
+                  />
 
-                <div className={isMobilePortrait ? 'grid grid-cols-12 gap-2.5' : 'space-y-3.5'}>
-                  <div className={isMobilePortrait ? 'col-span-7 space-y-1' : 'space-y-1.5'}>
+                  {/* KAPTAN ADI */}
+                  <div className="relative z-10 space-y-1.5">
                     <label
                       htmlFor="captain-name"
-                      className="block text-xs font-semibold text-slate-300"
+                      className="block font-serif-body text-xs font-bold uppercase tracking-[0.1em] text-[#DDD0B4]"
                     >
-                      {isEn ? 'Captain Name' : 'Kaptan Adın'}
+                      {isEn ? 'CAPTAIN NAME' : 'KAPTAN ADI'}
                     </label>
                     <input
                       id="captain-name"
                       type="text"
                       maxLength={20}
+                      disabled={isInLobbyOrConnecting}
                       value={identity.name}
                       onChange={(e) => onUpdateIdentity({ ...identity, name: e.target.value })}
-                      placeholder={isEn ? 'e.g. Captain Jack' : 'Örn. Kaptan Ege'}
-                      className="w-full h-10 px-3 rounded-lg bg-[#061017] border border-white/12 text-[15px] sm:text-sm text-slate-50 focus:outline-none focus:border-amber-400"
+                      placeholder={isEn ? 'Captain Jack' : 'Kaptan Ege'}
+                      className="w-full h-10 px-3.5 rounded-sm bg-[#211B16] border border-[#7D663D] font-serif-body text-sm font-semibold text-[#F4ECDA] placeholder:text-[#7E725E] focus:outline-none focus:border-[#E5B85A] disabled:opacity-75"
                     />
                   </div>
 
-                  <div className={isMobilePortrait ? 'col-span-5 space-y-1' : 'space-y-1.5'}>
-                    <span className="block text-xs font-semibold text-slate-300 truncate">
-                      {isEn ? 'Banner Color' : 'Sancak Rengi'}
+                  {/* ARMA RENGİ (Textured Square Banner Swatches) */}
+                  <div className="relative z-10 space-y-1.5">
+                    <span className="block font-serif-body text-xs font-bold uppercase tracking-[0.1em] text-[#DDD0B4]">
+                      {isEn ? 'CREST COLOR' : 'ARMA RENGİ'}
                     </span>
-                    <div className="grid grid-cols-4 gap-1.5 h-10">
+                    <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
                       {PLAYER_BANNER_OPTIONS.map((opt) => {
                         const active = identity.bannerColor === opt.color;
                         return (
                           <button
                             key={opt.id}
                             type="button"
-                            onClick={() => onUpdateIdentity({ ...identity, bannerColor: opt.color })}
+                            disabled={isInLobbyOrConnecting}
+                            onClick={() =>
+                              onUpdateIdentity({ ...identity, bannerColor: opt.color })
+                            }
                             title={opt.name}
                             aria-label={opt.name}
                             aria-pressed={active}
-                            className={`rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
+                            className={`aspect-square rounded-sm p-0.5 cursor-pointer transition-transform active:scale-95 disabled:opacity-75 ${
                               active
-                                ? 'bg-white/15 border-white'
-                                : 'bg-[#061017] border-white/10 hover:bg-white/[0.06]'
+                                ? 'border-2 border-[#EAB94A] shadow-[0_0_10px_rgba(234,185,74,0.45)] scale-105'
+                                : 'border border-[#6D5A3B] hover:border-[#B69454]'
                             }`}
+                            style={{ backgroundColor: '#1B1612' }}
                           >
                             <span
-                              className="w-3.5 h-3.5 rounded-full"
+                              className="block w-full h-full rounded-[2px] border border-white/15 shadow-inner"
                               style={{ backgroundColor: opt.color }}
                             />
                           </button>
@@ -635,280 +427,453 @@ export const OnlineLobbyModal: React.FC<OnlineLobbyModalProps> = ({
                       })}
                     </div>
                   </div>
-                </div>
-              </div>
 
-              {!isMobilePortrait && !isMobileLandscape && (
-                <div className="px-4 py-3.5 border-t border-white/[0.08] bg-[#08131B] space-y-2 text-xs text-slate-400">
-                  <div className="flex items-center gap-2">
-                    <Anchor className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span>{isEn ? 'Equal starter island per captain' : 'Her kaptana eşit başlangıç adası'}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Mic className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                    <span>{isEn ? 'Built-in WebRTC voice & quick chat' : 'Dahili sesli sohbet ve hızlı ifade'}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span>{isEn ? 'Host auto-saves crew progress' : 'Kurucu ekip gelişimini otomatik kaydeder'}</span>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* Right Column: Host / Join */}
-            <section
-              className={`${
-                isMobilePortrait ? 'shrink-0' : 'col-span-7 min-h-0'
-              } rounded-2xl bg-[#0A1720]/94 border border-white/10 flex flex-col overflow-hidden`}
-            >
-              {/* Clean Underline Segmented Header */}
-              <div className="grid grid-cols-2 border-b border-white/[0.08] bg-[#08131B] shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setTab('HOST')}
-                  className={`relative min-h-[44px] text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                    tab === 'HOST' ? 'text-amber-300' : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {isEn ? 'Host Room' : 'Oda Kur'}
-                  {tab === 'HOST' && (
-                    <span className="absolute bottom-0 inset-x-4 h-0.5 bg-amber-400 rounded-full" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab('JOIN')}
-                  className={`relative min-h-[44px] text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                    tab === 'JOIN' ? 'text-sky-300' : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {isEn ? 'Join with Code' : 'Odaya Katıl'}
-                  {tab === 'JOIN' && (
-                    <span className="absolute bottom-0 inset-x-4 h-0.5 bg-sky-400 rounded-full" />
-                  )}
-                </button>
-              </div>
-
-              {tab === 'HOST' ? (
-                <div
-                  className={`flex-1 min-h-0 flex flex-col ${
-                    isMobileLandscape
-                      ? 'p-3 gap-2.5 overflow-y-auto'
-                      : isMobilePortrait
-                      ? 'p-3.5 gap-3'
-                      : 'p-4 gap-3.5'
-                  }`}
-                >
-                  <div className="grid grid-cols-2 gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRule('COOP')}
-                      className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                        selectedRule === 'COOP'
-                          ? 'bg-emerald-500/12 border-emerald-400/60'
-                          : 'bg-[#061017]/60 border-white/[0.08] hover:bg-white/[0.03]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-100">
-                          <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
-                          <span>{isEn ? 'Co-op' : 'Ortak Takım'}</span>
-                        </span>
-                        {selectedRule === 'COOP' && (
-                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        )}
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-400 line-clamp-2">
-                        {isEn
-                          ? 'Friendly fire off. Hunt treasures together.'
-                          : 'Dost ateşi kapalı. Hazineyi birlikte avla.'}
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRule('PVP')}
-                      className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                        selectedRule === 'PVP'
-                          ? 'bg-red-500/12 border-red-400/60'
-                          : 'bg-[#061017]/60 border-white/[0.08] hover:bg-white/[0.03]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-100">
-                          <Swords className="w-4 h-4 text-red-400 shrink-0" />
-                          <span>{isEn ? 'PvP War' : 'Devlet Savaşı'}</span>
-                        </span>
-                        {selectedRule === 'PVP' && (
-                          <Check className="w-3.5 h-3.5 text-red-400 shrink-0" />
-                        )}
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-400 line-clamp-2">
-                        {isEn
-                          ? 'Equal islands. Build your kingdom & clash.'
-                          : 'Eşit adalarda başla, denizlerde çarpış.'}
-                      </p>
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={!identity.name.trim()}
-                    onClick={() => onCreateRoom(selectedRule)}
-                    className="min-h-[44px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:bg-white/10 disabled:text-slate-500 text-slate-950 font-display text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.985] cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <Globe className="w-4 h-4" />
-                    <span>{isEn ? 'Create New Online Room' : 'Yeni Online Oda Aç'}</span>
-                  </button>
-
-                  {/* Saved Rooms Ledger */}
-                  <div className="flex-1 min-h-0 flex flex-col gap-2 pt-3 border-t border-white/[0.08]">
-                    <div className="flex items-center justify-between gap-2 shrink-0">
-                      <span className="text-xs font-semibold text-slate-300">
-                        {isEn
-                          ? `Saved Rooms (${savedRooms.length})`
-                          : `Kayıtlı Odalar (${savedRooms.length})`}
-                      </span>
-                      <div>
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="application/json"
-                          onChange={(e) => void handleImportFile(e)}
-                          className="hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-semibold text-slate-200 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                        >
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>{isEn ? 'Import' : 'Kayıt Yükle'}</span>
-                        </button>
-                      </div>
+                  {/* Folder-Tab Card: ODA OLUŞTUR | ODAYA KATIL */}
+                  <div className="relative z-10 flex-1 min-h-0 flex flex-col">
+                    <div className="grid grid-cols-2 items-end gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setTab('HOST')}
+                        className={`min-h-[40px] px-3 py-2 rounded-t-sm font-serif-body text-xs sm:text-[13px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                          tab === 'HOST'
+                            ? 'bg-[#2C2824] text-[#F5ECD5] border-t border-x border-[#8E7343] relative z-10 -mb-px'
+                            : 'bg-[#1D1A16] text-[#B0A289] hover:text-[#EFE4CC] border border-[#5C4B32] mb-0.5'
+                        }`}
+                      >
+                        {isEn ? 'CREATE ROOM' : 'ODA OLUŞTUR'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTab('JOIN')}
+                        className={`min-h-[40px] px-3 py-2 rounded-t-sm font-serif-body text-xs sm:text-[13px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                          tab === 'JOIN'
+                            ? 'bg-[#2C2824] text-[#F5ECD5] border-t border-x border-[#8E7343] relative z-10 -mb-px'
+                            : 'bg-[#1D1A16] text-[#B0A289] hover:text-[#EFE4CC] border border-[#5C4B32] mb-0.5'
+                        }`}
+                      >
+                        {isEn ? 'JOIN ROOM' : 'ODAYA KATIL'}
+                      </button>
                     </div>
 
-                    {importNotice && (
-                      <div className="text-[11px] text-sky-300 shrink-0">{importNotice}</div>
-                    )}
+                    <div className="flex-1 min-h-0 bg-[#2C2824] border border-[#8E7343] rounded-b-sm p-3.5 sm:p-4 flex flex-col gap-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.4)]">
+                      {tab === 'JOIN' ? (
+                        <div className="flex-1 flex flex-col justify-between gap-3">
+                          <div className="space-y-2">
+                            <label
+                              htmlFor="join-room-code"
+                              className="block font-serif-body text-xs font-bold uppercase tracking-[0.1em] text-[#DDD0B4]"
+                            >
+                              {isEn ? 'ENTER ROOM CODE' : 'ODA KODU GİR'}
+                            </label>
+                            <input
+                              id="join-room-code"
+                              type="text"
+                              maxLength={8}
+                              disabled={isInLobbyOrConnecting}
+                              value={joinCode}
+                              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                              placeholder="73A4"
+                              className="w-full h-11 px-3.5 rounded-sm bg-[#1F1B17] border border-[#7D663D] font-mono-num text-lg font-extrabold tracking-[0.25em] uppercase text-[#F5D480] focus:outline-none focus:border-[#E5B85A] disabled:opacity-60"
+                            />
+                            <p className="text-[11px] text-[#BEB199] leading-relaxed pt-1">
+                              {isEn
+                                ? 'Join an existing P2P room with your balanced starter island.'
+                                : 'Kurucunun paylaştığı kodu girerek eşit şartlı adanla odaya bağlan.'}
+                            </p>
+                          </div>
 
-                    <div
-                      className={`overflow-y-auto divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-[#061017]/50 ${
-                        isMobilePortrait
-                          ? 'max-h-52 min-h-[72px]'
-                          : isMobileLandscape
-                          ? 'flex-1 min-h-[68px]'
-                          : 'flex-1 min-h-[100px]'
-                      }`}
-                    >
-                      {savedRooms.length === 0 ? (
-                        <div className="h-full min-h-[72px] px-4 py-3 text-xs text-slate-400 flex items-center justify-center text-center">
-                          {isEn
-                            ? 'No saved online rooms yet.'
-                            : 'Henüz kayıtlı oda yok.'}
+                          {!isInLobbyOrConnecting && (
+                            <button
+                              type="button"
+                              disabled={!identity.name.trim() || joinCode.trim().length < 4}
+                              onClick={() => onJoinRoom(joinCode.trim().toUpperCase())}
+                              className="w-full min-h-[42px] px-4 rounded-sm btn-brass disabled:opacity-45 disabled:cursor-not-allowed font-serif-body text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                            >
+                              <Users className="w-4 h-4" />
+                              <span>{isEn ? 'Join Room' : 'Odaya Bağlan'}</span>
+                            </button>
+                          )}
                         </div>
                       ) : (
-                        savedRooms.map((rm) => (
-                          <div
-                            key={rm.roomInfo.roomId}
-                            className="px-3.5 py-2.5 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-100 font-mono-num truncate">
-                                {isEn ? 'Room' : 'Oda'} {rm.roomInfo.roomId} ·{' '}
-                                {rm.roomInfo.rule === 'COOP' ? 'Co-op' : 'PvP'}
-                              </div>
-                              <div className="text-[11px] text-slate-400 font-mono-num truncate">
-                                {Object.keys(rm.playersById).length}{' '}
-                                {isEn ? 'Captains' : 'Kaptan'} · {rm.openedTreasureIds.length}{' '}
-                                {isEn ? 'Treasures' : 'Hazine'}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex-1 min-h-0 flex flex-col gap-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-serif-body text-xs font-bold uppercase tracking-wider text-[#DDD0B4]">
+                              {isEn ? 'Saved Rooms' : 'Kayıtlı Odalar'} ({savedRooms.length})
+                            </span>
+                            <div>
+                              <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="application/json"
+                                onChange={(e) => void handleImportFile(e)}
+                                className="hidden"
+                              />
                               <button
                                 type="button"
-                                onClick={() => onCreateRoom(selectedRule, rm.roomInfo.roomId)}
-                                className="min-h-[34px] px-3 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold whitespace-nowrap cursor-pointer"
+                                onClick={() => fileInputRef.current?.click()}
+                                className="min-h-[30px] px-2.5 rounded-sm bg-[#1E1A16] hover:bg-[#38322B] border border-[#7D663D] text-[11px] font-semibold text-[#EAE0CC] flex items-center gap-1 cursor-pointer"
                               >
-                                {isEn ? 'Resume' : 'Devam Et'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleExportRoom(rm)}
-                                title={isEn ? 'Export Room' : 'Oda Kaydını İndir'}
-                                aria-label={isEn ? 'Export Room' : 'Oda Kaydını İndir'}
-                                className="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-slate-200 flex items-center justify-center cursor-pointer"
-                              >
-                                <Download className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await deleteRoomLedger(rm.roomInfo.roomId);
-                                  await refreshSavedRooms();
-                                }}
-                                title={isEn ? 'Delete Room' : 'Oda Kaydını Sil'}
-                                aria-label={isEn ? 'Delete Room' : 'Oda Kaydını Sil'}
-                                className="w-8 h-8 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-300 flex items-center justify-center cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Upload className="w-3 h-3" />
+                                <span>{isEn ? 'Import' : 'İçe Aktar'}</span>
                               </button>
                             </div>
                           </div>
-                        ))
+
+                          {importNotice && (
+                            <div className="text-[11px] text-[#EAB94A] shrink-0">{importNotice}</div>
+                          )}
+
+                          <div
+                            className={`overflow-y-auto divide-y divide-[#5D4C34]/45 rounded-sm border border-[#5D4C34]/75 bg-[#201D19] ${
+                              isMobilePortrait ? 'max-h-36 min-h-[72px]' : 'flex-1 min-h-[90px]'
+                            }`}
+                          >
+                            {savedRooms.length === 0 ? (
+                              <div className="h-full min-h-[72px] px-3 py-3 text-xs text-[#9C907B] flex items-center justify-center text-center">
+                                {isEn ? 'No saved online rooms yet.' : 'Henüz kayıtlı oda yok.'}
+                              </div>
+                            ) : (
+                              savedRooms.map((rm) => (
+                                <div
+                                  key={rm.roomInfo.roomId}
+                                  className="px-3 py-2 flex items-center justify-between gap-2"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-bold text-[#F6EFE0] font-mono-num truncate">
+                                      {rm.roomInfo.roomId} ·{' '}
+                                      {rm.roomInfo.rule === 'COOP' ? 'CO-OP' : 'PVP'}
+                                    </div>
+                                    <div className="text-[10px] text-[#AEA089] font-mono-num truncate">
+                                      {Object.keys(rm.playersById).length}{' '}
+                                      {isEn ? 'Captains' : 'Kaptan'} · {rm.openedTreasureIds.length}{' '}
+                                      {isEn ? 'Chests' : 'Hazine'}
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {!isInLobbyOrConnecting && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onCreateRoom(selectedRule, rm.roomInfo.roomId)}
+                                        className="min-h-[28px] px-2.5 rounded-sm btn-emerald text-[11px] font-bold cursor-pointer"
+                                      >
+                                        {isEn ? 'Resume' : 'Aç'}
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => handleExportRoom(rm)}
+                                      title={isEn ? 'Export Room' : 'İndir'}
+                                      className="w-7 h-7 rounded-sm bg-[#2D2822] hover:bg-[#3B342C] border border-[#6E5C3E]/60 text-[#EAE0CC] flex items-center justify-center cursor-pointer"
+                                    >
+                                      <Download className="w-3 h-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        await deleteRoomLedger(rm.roomInfo.roomId);
+                                        await refreshSavedRooms();
+                                      }}
+                                      title={isEn ? 'Delete Room' : 'Sil'}
+                                      className="w-7 h-7 rounded-sm bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/35 text-rose-300 flex items-center justify-center cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+
+                          {!isInLobbyOrConnecting && (
+                            <p className="text-[11px] text-[#AEA089]">
+                              {isEn
+                                ? 'Choose PVP/Co-op mode on the right and launch your room.'
+                                : 'Sağdan PVP/Co-op modunu seçip yeni odanı başlatabilirsin.'}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div
-                  className={`flex-1 min-h-0 flex flex-col justify-between overflow-y-auto ${
-                    isMobileLandscape ? 'p-3 gap-3' : 'p-4 gap-4'
-                  }`}
+                </section>
+
+                {/* RIGHT COLUMN: Dark Slate-Leather Panel with Riveted Plaque, Rule Toggle, Crew Roster & Pointed Brass Button */}
+                <section
+                  className={`${
+                    isMobilePortrait ? '' : 'col-span-6 min-h-0 overflow-y-auto'
+                  } tex-dark-leather p-4 sm:p-5 flex flex-col justify-between gap-4`}
                 >
-                  <div className="space-y-3">
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="join-room-code"
-                        className="block text-xs font-semibold text-slate-200"
-                      >
-                        {isEn
-                          ? '6-Character Room Code from Host'
-                          : 'Kurucunun Paylaştığı 6 Haneli Oda Kodu'}
-                      </label>
-                      <input
-                        id="join-room-code"
-                        type="text"
-                        maxLength={8}
-                        value={joinCode}
-                        onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                        placeholder="AB3K9Z"
-                        className="w-full h-12 sm:h-14 px-4 rounded-xl bg-[#061017] border border-white/12 font-mono-num text-xl font-extrabold tracking-[0.25em] uppercase text-amber-300 focus:outline-none focus:border-sky-400"
-                      />
+                  <div className="space-y-4">
+                    {/* Riveted Metal Room Code Plaque */}
+                    {rivetedRoomPlaque}
+
+                    {isInLobbyOrConnecting && roomInfo && (
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void copyText(roomInfo.roomId, 'CODE')}
+                          className="h-8 px-3 rounded-sm bg-[#2D2924] hover:bg-[#3B362F] border border-[#7D663D] text-xs font-semibold text-[#F2E6CD] flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {copiedKind === 'CODE' ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5 text-[#E5B85A]" />
+                          )}
+                          <span>
+                            {copiedKind === 'CODE'
+                              ? isEn
+                                ? 'Copied'
+                                : 'Kopyalandı'
+                              : isEn
+                              ? 'Copy Code'
+                              : 'Kodu Kopyala'}
+                          </span>
+                        </button>
+
+                        {inviteUrl && (
+                          <button
+                            type="button"
+                            onClick={() => void copyText(inviteUrl, 'LINK')}
+                            className="h-8 px-3 rounded-sm bg-[#2D2924] hover:bg-[#3B362F] border border-[#7D663D] text-xs font-semibold text-[#F2E6CD] flex items-center gap-1.5 cursor-pointer"
+                          >
+                            {copiedKind === 'LINK' ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            ) : (
+                              <Link2 className="w-3.5 h-3.5 text-[#E5B85A]" />
+                            )}
+                            <span>
+                              {copiedKind === 'LINK'
+                                ? isEn
+                                  ? 'Copied'
+                                  : 'Alındı'
+                                : isEn
+                                ? 'Invite Link'
+                                : 'Davet Linki'}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {/* PVP / CO-OP MODU Row */}
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#5B4D38]/55">
+                      <span className="font-serif-body text-xs sm:text-sm font-bold uppercase tracking-wider text-[#E6DAC0]">
+                        {isEn ? 'PVP / CO-OP MODE' : 'PVP / CO-OP MODU'}
+                      </span>
+
+                      {isInLobbyOrConnecting && role !== 'HOST' ? (
+                        <span className="px-3 py-1 rounded-sm bg-[#1B1916] border border-[#7D663D] font-serif-body text-xs font-bold text-[#F5ECD5] uppercase">
+                          {activeRule}
+                        </span>
+                      ) : (
+                        <div className="inline-flex rounded-sm bg-[#1A1814] border border-[#7D663D] p-0.5 gap-0.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isInLobbyOrConnecting && role === 'HOST') {
+                                onHostChangeRule('PVP');
+                              } else {
+                                setSelectedRule('PVP');
+                              }
+                            }}
+                            className={`px-3 py-1 rounded-xs font-serif-body text-xs font-bold uppercase flex items-center gap-1 cursor-pointer transition-colors ${
+                              activeRule === 'PVP'
+                                ? 'bg-[#3B3328] text-[#F5ECD5] border border-[#A68544]'
+                                : 'text-[#A69982] hover:text-[#F5ECD5]'
+                            }`}
+                          >
+                            <Swords className="w-3 h-3" />
+                            <span>PVP</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isInLobbyOrConnecting && role === 'HOST') {
+                                onHostChangeRule('COOP');
+                              } else {
+                                setSelectedRule('COOP');
+                              }
+                            }}
+                            className={`px-3 py-1 rounded-xs font-serif-body text-xs font-bold uppercase flex items-center gap-1 cursor-pointer transition-colors ${
+                              activeRule === 'COOP'
+                                ? 'bg-[#1D543B] text-[#F5ECD5] border border-[#61A882]'
+                                : 'text-[#A69982] hover:text-[#F5ECD5]'
+                            }`}
+                          >
+                            <Shield className="w-3 h-3" />
+                            <span>CO-OP</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
 
-                    <p className="text-xs text-slate-400 leading-relaxed pt-1 border-t border-white/[0.08]">
-                      {isEn
-                        ? 'When you join, a balanced starter island spawns nearby on the water so every captain begins on equal footing.'
-                        : 'Katıldığında sana diğer kaptanlara yakın mesafede, su üzerinde eşit şartlarda özel bir başlangıç adası açılır.'}
-                    </p>
+                    {/* MÜRETTEBAT LİSTESİ (4-Slot Framed Captain Table) */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif-body text-xs font-bold uppercase tracking-[0.1em] text-[#E6DAC0]">
+                          {isEn ? 'CREW ROSTER' : 'MÜRETTEBAT LİSTESİ'}
+                        </span>
+                        {isInLobbyOrConnecting && (
+                          <span className="text-[11px] font-mono-num text-[#B6A98F]">
+                            {starterSlots.length} {isEn ? 'Islands' : 'Ada'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {isInLobbyOrConnecting ? (
+                          <>
+                            {players.map((p, idx) => (
+                              <div
+                                key={p.id}
+                                className="px-3 py-2 rounded-sm bg-[#292520] border border-[#5D4F39] flex items-center justify-between gap-2 text-xs"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className="w-5 h-5 rounded-xs bg-[#1E1A16] border flex items-center justify-center shrink-0"
+                                    style={{ borderColor: p.bannerColor }}
+                                  >
+                                    <User className="w-3.5 h-3.5 text-[#D8CEB8]" />
+                                  </span>
+                                  <span className="text-[#F4ECDA] font-medium truncate">
+                                    [{idx + 1}] {p.name}
+                                  </span>
+                                </div>
+
+                                <span className="flex items-center gap-1.5 shrink-0 font-semibold">
+                                  {p.isHost ? (
+                                    <>
+                                      <span className="text-[#D8CEB8]">
+                                        {isEn ? '(Host)' : '(Kurucu)'}
+                                      </span>
+                                      <Skull className="w-3.5 h-3.5 text-[#EAE0CC]" />
+                                    </>
+                                  ) : p.connected ? (
+                                    <span className="text-emerald-400 flex items-center gap-1">
+                                      <span>{isEn ? 'Ready' : 'Hazır'}</span>
+                                      <Check className="w-3.5 h-3.5" />
+                                    </span>
+                                  ) : (
+                                    <span className="text-[#8C8270]">
+                                      {isEn ? 'Offline' : 'Çevrimdışı'}
+                                    </span>
+                                  )}
+                                </span>
+                              </div>
+                            ))}
+
+                            {Array.from({ length: emptyCount }).map((_, idx) => (
+                              <button
+                                key={`open-slot-${idx}`}
+                                type="button"
+                                onClick={() => {
+                                  if (inviteUrl) {
+                                    void copyText(inviteUrl, 'LINK');
+                                  } else if (roomInfo?.roomId) {
+                                    void copyText(roomInfo.roomId, 'CODE');
+                                  }
+                                }}
+                                className="w-full px-3 py-2 rounded-sm bg-[#23201B] hover:bg-[#2B2721] border border-[#4D4230] flex items-center justify-between gap-2 text-xs text-[#9C907B] cursor-pointer transition-colors"
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <span className="w-5 h-5 rounded-xs bg-[#1A1713] border border-[#4D4230] flex items-center justify-center shrink-0">
+                                    <User className="w-3.5 h-3.5 text-[#7E7360]" />
+                                  </span>
+                                  <span>[{players.length + idx + 1}]</span>
+                                </span>
+                                <span className="text-[#AEA089]">
+                                  [{isEn ? 'Invite' : 'Davet Et'}]
+                                </span>
+                              </button>
+                            ))}
+                          </>
+                        ) : (
+                          <>
+                            <div className="px-3 py-2 rounded-sm bg-[#292520] border border-[#5D4F39] flex items-center justify-between gap-2 text-xs">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className="w-5 h-5 rounded-xs bg-[#1E1A16] border flex items-center justify-center shrink-0"
+                                  style={{ borderColor: identity.bannerColor }}
+                                >
+                                  <User className="w-3.5 h-3.5 text-[#D8CEB8]" />
+                                </span>
+                                <span className="text-[#F4ECDA] font-medium truncate">
+                                  [1] {identity.name.trim() || (isEn ? 'Captain' : 'Kaptan')}
+                                </span>
+                              </div>
+                              <span className="flex items-center gap-1.5 text-[#D8CEB8] font-semibold">
+                                <span>{tab === 'HOST' ? '(Host)' : isEn ? 'Ready' : 'Hazır'}</span>
+                                {tab === 'HOST' && <Skull className="w-3.5 h-3.5" />}
+                              </span>
+                            </div>
+                            {[2, 3, 4].map((slotNum) => (
+                              <div
+                                key={slotNum}
+                                className="px-3 py-2 rounded-sm bg-[#23201B] border border-[#4D4230] flex items-center justify-between gap-2 text-xs text-[#8E8370]"
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <span className="w-5 h-5 rounded-xs bg-[#1A1713] border border-[#4D4230] flex items-center justify-center shrink-0">
+                                    <User className="w-3.5 h-3.5 text-[#6D6352]" />
+                                  </span>
+                                  <span>[{slotNum}]</span>
+                                </span>
+                                <span>[{isEn ? 'Empty Slot' : 'Boş Slot'}]</span>
+                              </div>
+                            ))}
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={!identity.name.trim() || joinCode.trim().length < 4}
-                    onClick={() => onJoinRoom(joinCode.trim().toUpperCase())}
-                    className="min-h-[46px] px-6 rounded-xl bg-sky-400 hover:bg-sky-300 disabled:bg-white/10 disabled:text-slate-500 text-slate-950 font-display text-sm font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.985] cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <Users className="w-4 h-4" />
-                    <span>{isEn ? 'Connect to Room' : 'Odaya Bağlan'}</span>
-                  </button>
-                </div>
-              )}
-            </section>
+                  {/* Bottom Pointed Brass Button Row */}
+                  <div className="pt-1 flex items-center gap-2">
+                    {isInLobbyOrConnecting ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={onDisconnect}
+                          className="min-h-[48px] px-4 rounded-sm bg-[#2A251F] hover:bg-[#383229] border border-[#7D663D] text-xs font-bold uppercase tracking-wider text-[#E6DAC0] cursor-pointer whitespace-nowrap"
+                        >
+                          {isEn ? 'Leave' : 'Ayrıl'}
+                        </button>
+                        {role === 'HOST' ? (
+                          brassNotchButton(
+                            isEn ? 'START GAME' : 'OYUNU BAŞLAT',
+                            onHostStartGame,
+                            false,
+                            <Play className="w-4 h-4 fill-current text-[#1D1508]" />
+                          )
+                        ) : (
+                          <div className="flex-1 min-h-[48px] px-4 rounded-sm bg-[#26231F] border border-[#7D663D] text-xs font-semibold text-[#E6DAC0] flex items-center justify-center gap-2">
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#E5B85A] shrink-0" />
+                            <span className="truncate">
+                              {isEn ? 'Waiting for host...' : 'Kurucu bekleniyor...'}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    ) : tab === 'HOST' ? (
+                      brassNotchButton(
+                        isEn ? 'CREATE ROOM' : 'ODA OLUŞTUR',
+                        () => onCreateRoom(selectedRule),
+                        !identity.name.trim(),
+                        <Globe className="w-4 h-4 text-[#1D1508]" />
+                      )
+                    ) : (
+                      brassNotchButton(
+                        isEn ? 'JOIN ROOM' : 'ODAYA KATIL',
+                        () => onJoinRoom(joinCode.trim().toUpperCase()),
+                        !identity.name.trim() || joinCode.trim().length < 4,
+                        <Users className="w-4 h-4 text-[#1D1508]" />
+                      )
+                    )}
+                  </div>
+                </section>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

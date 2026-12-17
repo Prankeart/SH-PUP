@@ -89,7 +89,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
         {(showHudButtons || showSettingsButton) && (
           <div
             ref={mobileMenuRef}
-            className="pointer-events-auto relative flex items-center rounded-xl bg-[#061017]/86 border border-white/10 divide-x divide-white/[0.08] shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+            className="pointer-events-auto relative flex items-center rounded-xl tex-wood-bar border border-[#D4A449]/28 divide-x divide-[#D4A449]/18 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
           >
             {showHudButtons && (
               <>
@@ -102,12 +102,12 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                   title={isEn ? 'Gold & Bag' : 'Altın ve Çanta'}
                   className="h-10 px-2.5 flex items-center gap-1.5 hover:bg-white/[0.06] active:bg-white/10 transition-colors cursor-pointer min-w-0 rounded-l-xl"
                 >
-                  <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="font-mono-num text-xs font-bold text-slate-100 whitespace-nowrap">
+                  <Coins className="w-3.5 h-3.5 text-[#EAB94A] shrink-0" />
+                  <span className="font-mono-num text-xs font-bold text-[#F6EFE0] whitespace-nowrap">
                     {gold.toLocaleString('tr-TR')}
                   </span>
                   {bagCount > 0 && (
-                    <span className="flex items-center gap-0.5 text-[11px] font-medium text-emerald-400 whitespace-nowrap font-mono-num pl-1 border-l border-white/10">
+                    <span className="flex items-center gap-0.5 text-[11px] font-medium text-emerald-400 whitespace-nowrap font-mono-num pl-1 border-l border-[#D4A449]/20">
                       <Backpack className="w-3 h-3" />
                       {bagCount}
                     </span>
@@ -123,10 +123,10 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                     aria-haspopup="menu"
                     className={`relative w-10 h-10 flex items-center justify-center transition-colors cursor-pointer ${
                       nearDock
-                        ? 'bg-amber-400 text-slate-950'
+                        ? 'btn-brass'
                         : menuOpen
-                        ? 'bg-white/12 text-amber-300'
-                        : 'text-slate-200 hover:bg-white/[0.06]'
+                        ? 'bg-[#D4A449]/18 text-[#F5D480]'
+                        : 'text-[#EAE0CC] hover:bg-white/[0.06]'
                     } ${!showSettingsButton ? 'rounded-r-xl' : ''}`}
                   >
                     <MoreVertical className="w-4 h-4" />
@@ -141,7 +141,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                   {menuOpen && (
                     <div
                       role="menu"
-                      className="absolute right-0 top-full mt-2 w-52 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-xl bg-[#0A1720]/96 border border-white/12 shadow-[0_18px_48px_rgba(0,0,0,0.7)] divide-y divide-white/[0.06] z-50"
+                      className="absolute right-0 top-full mt-2 w-52 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-xl tex-card border border-[#D4A449]/30 shadow-[0_18px_48px_rgba(0,0,0,0.72)] divide-y divide-[#D4A449]/14 z-50"
                     >
                       <button
                         type="button"
@@ -152,16 +152,16 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                         }}
                         className={`w-full min-h-[44px] px-3.5 text-xs font-semibold flex items-center justify-between gap-2 transition-colors whitespace-nowrap cursor-pointer ${
                           nearDock
-                            ? 'bg-amber-400/15 text-amber-300 hover:bg-amber-400/25'
-                            : 'text-slate-100 hover:bg-white/[0.06]'
+                            ? 'bg-[#D4A449]/18 text-[#F5D480] hover:bg-[#D4A449]/25'
+                            : 'text-[#F6EFE0] hover:bg-white/[0.06]'
                         }`}
                       >
                         <span className="flex items-center gap-2.5">
-                          <Store className="w-4 h-4 text-amber-400 shrink-0" />
+                          <Store className="w-4 h-4 text-[#EAB94A] shrink-0" />
                           <span>{isEn ? 'Trader' : 'Tüccar'}</span>
                         </span>
                         {nearDock && (
-                          <span className="text-[10px] font-bold text-amber-300">
+                          <span className="text-[10px] font-bold text-[#F5D480]">
                             {isEn ? 'Open' : 'Açık'}
                           </span>
                         )}
@@ -174,10 +174,10 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                           setMenuOpen(false);
                           onOpenKingdom();
                         }}
-                        className="w-full min-h-[44px] px-3.5 text-xs font-semibold text-slate-100 hover:bg-white/[0.06] flex items-center justify-between gap-2 transition-colors whitespace-nowrap cursor-pointer"
+                        className="w-full min-h-[44px] px-3.5 text-xs font-semibold text-[#F6EFE0] hover:bg-white/[0.06] flex items-center justify-between gap-2 transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <span className="flex items-center gap-2.5">
-                          <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+                          <Crown className="w-4 h-4 text-[#EAB94A] shrink-0" />
                           <span>
                             {kingdomFounded
                               ? isEn
@@ -202,7 +202,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                           setMenuOpen(false);
                           onOpenJournal();
                         }}
-                        className="w-full min-h-[44px] px-3.5 text-xs font-semibold text-slate-100 hover:bg-white/[0.06] flex items-center justify-between gap-2 transition-colors whitespace-nowrap cursor-pointer"
+                        className="w-full min-h-[44px] px-3.5 text-xs font-semibold text-[#F6EFE0] hover:bg-white/[0.06] flex items-center justify-between gap-2 transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <span className="flex items-center gap-2.5">
                           <BookOpen className="w-4 h-4 text-sky-400 shrink-0" />
@@ -229,7 +229,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                 }}
                 aria-label={isEn ? 'Settings' : 'Ayarlar'}
                 title={isEn ? 'Settings' : 'Ayarlar'}
-                className={`w-10 h-10 text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                className={`w-10 h-10 text-[#C8BEAA] hover:text-[#F6EFE0] hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                   !showHudButtons ? 'rounded-xl' : 'rounded-r-xl'
                 }`}
               >
@@ -249,14 +249,14 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
     >
       {/* Unified Single-Row Hairline Command Bar */}
       {(showHudButtons || showSettingsButton) && (
-        <div className="pointer-events-auto flex items-center rounded-xl bg-[#061017]/84 border border-white/10 divide-x divide-white/[0.08] shadow-[0_10px_28px_rgba(0,0,0,0.45)] overflow-hidden">
+        <div className="pointer-events-auto flex items-center rounded-xl tex-wood-bar border border-[#D4A449]/28 divide-x divide-[#D4A449]/18 shadow-[0_10px_28px_rgba(0,0,0,0.45)] overflow-hidden">
           {showHudButtons && (
             <>
               <button
                 type="button"
                 onClick={onOpenJournal}
                 aria-label={isEn ? 'Journal (J)' : 'Seyir Defteri (J)'}
-                className="h-10 px-3 hover:bg-white/[0.06] text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                className="h-10 px-3 hover:bg-white/[0.06] text-[#EAE0CC] hover:text-[#F6EFE0] text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                 <span>{isEn ? 'Journal' : 'Defter'}</span>
@@ -271,11 +271,11 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                 type="button"
                 onClick={onOpenKingdom}
                 aria-label={isEn ? 'Nation & Army (K)' : 'Devlet ve Ordu Panelini Aç (K)'}
-                className="h-10 px-3 hover:bg-white/[0.06] text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                className="h-10 px-3 hover:bg-white/[0.06] text-[#EAE0CC] hover:text-[#F6EFE0] text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Crown
                   className={`w-3.5 h-3.5 shrink-0 ${
-                    kingdomFounded ? 'text-emerald-400' : 'text-amber-400'
+                    kingdomFounded ? 'text-emerald-400' : 'text-[#EAB94A]'
                   }`}
                 />
                 <span>
@@ -293,12 +293,12 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                 title={isEn ? 'Gold & Bag (T)' : 'Altın ve Çanta (T)'}
                 className="h-10 px-3.5 hover:bg-white/[0.06] flex items-center gap-2 transition-colors cursor-pointer"
               >
-                <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="font-mono-num text-xs font-bold text-amber-300 whitespace-nowrap">
+                <Coins className="w-3.5 h-3.5 text-[#EAB94A] shrink-0" />
+                <span className="font-mono-num text-xs font-bold text-[#F5D480] whitespace-nowrap">
                   {gold.toLocaleString('tr-TR')}
                 </span>
                 {bagCount > 0 && (
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 whitespace-nowrap font-mono-num pl-2 border-l border-white/10">
+                  <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 whitespace-nowrap font-mono-num pl-2 border-l border-[#D4A449]/20">
                     <Backpack className="w-3.5 h-3.5" />
                     {bagCount}
                   </span>
@@ -313,7 +313,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
               onClick={onOpenSettings}
               aria-label={isEn ? 'Settings' : 'Ayarlar'}
               title={isEn ? 'Settings' : 'Ayarlar'}
-              className="w-10 h-10 text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-10 h-10 text-[#C8BEAA] hover:text-[#F6EFE0] hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -330,7 +330,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
           <button
             type="button"
             onClick={onOpenShop}
-            className="h-9 px-3.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs flex items-center gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-95 whitespace-nowrap cursor-pointer"
+            className="h-9 px-3.5 rounded-lg btn-brass font-semibold text-xs flex items-center gap-1.5 shadow-[0_8px_20px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-95 whitespace-nowrap cursor-pointer"
           >
             <Store className="w-3.5 h-3.5 shrink-0" />
             <span>{isEn ? 'Open Trader' : 'Tüccarı Aç'}</span>
