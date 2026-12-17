@@ -89,7 +89,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
         {(showHudButtons || showSettingsButton) && (
           <div
             ref={mobileMenuRef}
-            className="pointer-events-auto relative flex items-center rounded-xl tex-wood-bar border border-[#D4A449]/28 divide-x divide-[#D4A449]/18 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+            className="pointer-events-auto relative flex items-center rounded-xl tex-wood-bar border-2 border-[#C8963E]/60 divide-x divide-[#D4A449]/25 shadow-[0_8px_24px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(245,212,128,0.22)]"
           >
             {showHudButtons && (
               <>
@@ -249,16 +249,16 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
     >
       {/* Unified Single-Row Hairline Command Bar */}
       {(showHudButtons || showSettingsButton) && (
-        <div className="pointer-events-auto flex items-center rounded-xl tex-wood-bar border border-[#D4A449]/28 divide-x divide-[#D4A449]/18 shadow-[0_10px_28px_rgba(0,0,0,0.45)] overflow-hidden">
+        <div className="pointer-events-auto flex items-center rounded-xl tex-wood-bar border-2 border-[#C8963E]/60 divide-x divide-[#D4A449]/25 shadow-[0_10px_28px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(245,212,128,0.24)] overflow-hidden">
           {showHudButtons && (
             <>
               <button
                 type="button"
                 onClick={onOpenJournal}
                 aria-label={isEn ? 'Journal (J)' : 'Seyir Defteri (J)'}
-                className="h-10 px-3 hover:bg-white/[0.06] text-[#EAE0CC] hover:text-[#F6EFE0] text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                className="h-10 px-3.5 hover:bg-[#D4A449]/12 text-[#F5E7C8] hover:text-[#FFF8E7] text-xs font-serif-body font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               >
-                <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <BookOpen className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
                 <span>{isEn ? 'Journal' : 'Defter'}</span>
                 {journalBadgeCount > 0 && (
                   <span className="font-mono-num text-[11px] font-bold text-emerald-400">
@@ -271,7 +271,7 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                 type="button"
                 onClick={onOpenKingdom}
                 aria-label={isEn ? 'Nation & Army (K)' : 'Devlet ve Ordu Panelini Aç (K)'}
-                className="h-10 px-3 hover:bg-white/[0.06] text-[#EAE0CC] hover:text-[#F6EFE0] text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                className="h-10 px-3.5 hover:bg-[#D4A449]/12 text-[#F5E7C8] hover:text-[#FFF8E7] text-xs font-serif-body font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Crown
                   className={`w-3.5 h-3.5 shrink-0 ${
@@ -291,14 +291,14 @@ export const TopRightHud: React.FC<TopRightHudProps> = ({
                 type="button"
                 onClick={onOpenShop}
                 title={isEn ? 'Gold & Bag (T)' : 'Altın ve Çanta (T)'}
-                className="h-10 px-3.5 hover:bg-white/[0.06] flex items-center gap-2 transition-colors cursor-pointer"
+                className="h-10 px-3.5 hover:bg-[#D4A449]/12 flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <Coins className="w-3.5 h-3.5 text-[#EAB94A] shrink-0" />
                 <span className="font-mono-num text-xs font-bold text-[#F5D480] whitespace-nowrap">
                   {gold.toLocaleString('tr-TR')}
                 </span>
                 {bagCount > 0 && (
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 whitespace-nowrap font-mono-num pl-2 border-l border-[#D4A449]/20">
+                  <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 whitespace-nowrap font-mono-num pl-2 border-l border-[#D4A449]/25">
                     <Backpack className="w-3.5 h-3.5" />
                     {bagCount}
                   </span>

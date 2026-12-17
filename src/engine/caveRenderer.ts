@@ -46,47 +46,47 @@ interface ThemeVisuals {
 
 const THEME_PALETTES: Record<CaveTheme, ThemeVisuals> = {
   CRYSTAL_GROTTO: {
-    voidBg: '#060813',
-    rockOuter: '#17152B',
-    rockBevel: '#272343',
-    floorBase: '#23263E',
-    floorInner: '#2D3252',
-    ambientDarkness: 'rgba(6, 8, 22, 0.72)',
+    voidBg: '#090714',
+    rockOuter: '#31234D',
+    rockBevel: '#503D78',
+    floorBase: '#453B5E',
+    floorInner: '#564A75',
+    ambientDarkness: 'rgba(8, 6, 20, 0.7)',
     accentColor: '#C084FC',
   },
   VOLCANIC_CALDERA: {
     voidBg: '#0E0605',
-    rockOuter: '#231410',
-    rockBevel: '#3C2018',
-    floorBase: '#281C19',
-    floorInner: '#3A2620',
-    ambientDarkness: 'rgba(18, 7, 5, 0.68)',
+    rockOuter: '#2A1812',
+    rockBevel: '#4A2B1F',
+    floorBase: '#30221C',
+    floorInner: '#432D23',
+    ambientDarkness: 'rgba(18, 7, 5, 0.66)',
     accentColor: '#FB923C',
   },
   SMUGGLER_COVE: {
-    voidBg: '#040C14',
-    rockOuter: '#132433',
-    rockBevel: '#1E384C',
-    floorBase: '#24343D',
-    floorInner: '#2F4650',
-    ambientDarkness: 'rgba(4, 12, 20, 0.72)',
-    accentColor: '#38BDF8',
+    voidBg: '#080C10',
+    rockOuter: '#3E3328',
+    rockBevel: '#635342',
+    floorBase: '#5C442E',
+    floorInner: '#78573B',
+    ambientDarkness: 'rgba(8, 10, 14, 0.7)',
+    accentColor: '#D4A449',
   },
   ANCIENT_TOMB: {
-    voidBg: '#090B08',
-    rockOuter: '#24261B',
-    rockBevel: '#3B3D2C',
-    floorBase: '#333428',
-    floorInner: '#444636',
-    ambientDarkness: 'rgba(9, 11, 8, 0.72)',
+    voidBg: '#07100E',
+    rockOuter: '#213B38',
+    rockBevel: '#345B56',
+    floorBase: '#2F4D49',
+    floorInner: '#3E6560',
+    ambientDarkness: 'rgba(7, 16, 14, 0.7)',
     accentColor: '#2DD4BF',
   },
   FUNGAL_ABYSS: {
     voidBg: '#040E0C',
-    rockOuter: '#112924',
-    rockBevel: '#193D36',
-    floorBase: '#18302B',
-    floorInner: '#21423B',
+    rockOuter: '#14332C',
+    rockBevel: '#1F4D43',
+    floorBase: '#1C3B34',
+    floorInner: '#285248',
     ambientDarkness: 'rgba(4, 14, 12, 0.68)',
     accentColor: '#34D399',
   },
@@ -175,11 +175,24 @@ function drawCaptainFigure(
   ctx.ellipse(3, 4, 13, 12, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Captain coat with dark ink outline + brass epaulets
   ctx.fillStyle = hitFlash ? '#FCA5A5' : coatColor;
-  ctx.strokeStyle = accentColor;
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.9;
   ctx.beginPath();
   ctx.ellipse(0, 0, 10, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#D4A449';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0, -9.2, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 9.2, 2.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
@@ -192,11 +205,15 @@ function drawCaptainFigure(
     ctx.save();
     ctx.rotate(swingAngle);
     if (wDef.kind === 'MELEE') {
-      ctx.strokeStyle = wDef.color;
-      ctx.lineWidth = equippedWeapon === 'SHADOW_SCYTHE' ? 4 : 3.4;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = equippedWeapon === 'SHADOW_SCYTHE' ? 5.6 : 4.8;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(8, 5);
       ctx.lineTo(equippedWeapon === 'SHADOW_SCYTHE' ? 30 : 26, -2);
+      ctx.stroke();
+      ctx.strokeStyle = wDef.color;
+      ctx.lineWidth = equippedWeapon === 'SHADOW_SCYTHE' ? 3.4 : 2.8;
       ctx.stroke();
       if (equippedWeapon === 'SHADOW_SCYTHE') {
         ctx.strokeStyle = '#E879F9';
@@ -207,25 +224,54 @@ function drawCaptainFigure(
       }
     } else {
       ctx.fillStyle = wDef.color;
-      ctx.fillRect(8, 2.5, equippedWeapon === 'MAGMA_CANNON' ? 18 : 15, 4);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(8, 2.5, equippedWeapon === 'MAGMA_CANNON' ? 18 : 15, 4.4);
+      ctx.strokeRect(8, 2.5, equippedWeapon === 'MAGMA_CANNON' ? 18 : 15, 4.4);
     }
     ctx.restore();
   }
 
-  ctx.fillStyle = '#0F172A';
+  // Face + Gold-trimmed Tricorn Hat with cream feather plume
+  ctx.fillStyle = hitFlash ? '#FEE2E2' : '#F3C692';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(10, 0);
-  ctx.lineTo(-7, -9);
-  ctx.lineTo(-5, 0);
-  ctx.lineTo(-7, 9);
+  ctx.arc(2.5, 0, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#4B2E19';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(9.5, 0);
+  ctx.quadraticCurveTo(3, -8.5, -7.5, -9.5);
+  ctx.quadraticCurveTo(-5, 0, -7.5, 9.5);
+  ctx.quadraticCurveTo(3, 8.5, 9.5, 0);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = '#D4A449';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  ctx.fillStyle = '#EFE3C8';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(-4, -5.5, 4.5, 1.8, -0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 
   // Warm lantern glow
   ctx.fillStyle = '#FDE047';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.1;
   ctx.beginPath();
   ctx.arc(8, -7, 3.2, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
   ctx.restore();
 
   if (nameLabel) {
@@ -253,7 +299,7 @@ function drawCaveCreature(ctx: CanvasRenderingContext2D, e: CaveEnemy, nowMs: nu
         ? 'rgba(249, 115, 22, 0.72)'
         : e.kind === 'TOMB_GUARDIAN'
         ? 'rgba(45, 212, 191, 0.72)'
-        : 'rgba(168, 85, 247, 0.72)';
+        : 'rgba(56, 189, 248, 0.75)';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.arc(0, 0, pulse, 0, Math.PI * 2);
@@ -269,96 +315,142 @@ function drawCaveCreature(ctx: CanvasRenderingContext2D, e: CaveEnemy, nowMs: nu
   ctx.fill();
 
   if (e.kind === 'BAT') {
-    const flap = Math.sin(e.walkPhase * 1.8) * 6;
-    ctx.fillStyle = isFlashing ? '#FCA5A5' : '#4C1D95';
-    ctx.strokeStyle = '#C084FC';
-    ctx.lineWidth = 1.4;
+    // Giant Bat matching vector_characters_sheet
+    const flap = Math.sin(e.walkPhase * 1.8) * 5.5;
+    ctx.fillStyle = isFlashing ? '#FCA5A5' : '#6D4C5D';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.8;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(4, 0);
-    ctx.quadraticCurveTo(-4, -14 - flap, -12, -8);
-    ctx.lineTo(-7, 0);
-    ctx.lineTo(-12, 8);
-    ctx.quadraticCurveTo(-4, 14 + flap, 4, 0);
+    ctx.moveTo(5, 0);
+    ctx.quadraticCurveTo(2, -11, -4, -17 - flap);
+    ctx.lineTo(-9, -11 - flap * 0.5);
+    ctx.lineTo(-14, -7);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-14, 7);
+    ctx.lineTo(-9, 11 + flap * 0.5);
+    ctx.lineTo(-4, 17 + flap);
+    ctx.quadraticCurveTo(2, 11, 5, 0);
     ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isFlashing ? '#FECACA' : '#4E3443';
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 5.5, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#F43F5E';
     ctx.beginPath();
-    ctx.arc(5, -3, 1.8, 0, Math.PI * 2);
-    ctx.arc(5, 3, 1.8, 0, Math.PI * 2);
+    ctx.arc(5, -2.5, 1.7, 0, Math.PI * 2);
+    ctx.arc(5, 2.5, 1.7, 0, Math.PI * 2);
     ctx.fill();
   } else if (e.kind === 'SPIDER') {
+    // Jointed Spider matching vector_characters_sheet
     const wiggle = Math.sin(e.walkPhase * 1.4) * 2.5;
-    ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 1.8;
     for (let s = -1; s <= 1; s += 2) {
       for (let l = -1.5; l <= 1.5; l += 1) {
+        const kx = l * 4.5 + wiggle * s * 0.5;
+        const ky = s * 10.5;
+        const tx = l * 6 + wiggle * s;
+        const ty = s * 16;
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 3.6;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(l * 3, s * 5);
-        ctx.lineTo(l * 5 + wiggle * s, s * 14);
+        ctx.moveTo(l * 2.5, s * 4.5);
+        ctx.lineTo(kx, ky);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.strokeStyle = '#8C6B43';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
       }
     }
-    ctx.fillStyle = isFlashing ? '#FCA5A5' : '#1E1B4B';
-    ctx.strokeStyle = '#A855F7';
-    ctx.lineWidth = 1.5;
+    ctx.fillStyle = isFlashing ? '#FCA5A5' : '#9E7B4F';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(-3, 0, 8, 0, Math.PI * 2);
-    ctx.arc(6, 0, 5.5, 0, Math.PI * 2);
+    ctx.ellipse(-4, 0, 8.5, 6.8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#34D399';
     ctx.beginPath();
-    ctx.arc(9, -2.5, 1.5, 0, Math.PI * 2);
-    ctx.arc(9, 2.5, 1.5, 0, Math.PI * 2);
+    ctx.arc(6.5, 0, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#3B2816';
+    ctx.beginPath();
+    ctx.arc(-4.5, 0, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(9.5, -2.2, 1.4, 0, Math.PI * 2);
+    ctx.arc(9.5, 2.2, 1.4, 0, Math.PI * 2);
     ctx.fill();
   } else if (e.kind === 'CRAB') {
     const legOff = Math.sin(e.walkPhase) * 2.5;
-    ctx.strokeStyle = '#FB7185';
-    ctx.lineWidth = 2;
     for (let s = -1; s <= 1; s += 2) {
       for (let l = -1; l <= 1; l++) {
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(l * 4, s * 7);
         ctx.lineTo(l * 6 + legOff * s, s * 15);
         ctx.stroke();
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
     }
-    ctx.fillStyle = isFlashing ? '#FECACA' : '#9F1239';
-    ctx.strokeStyle = '#FDA4AF';
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = isFlashing ? '#FECACA' : '#B91C1C';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.ellipse(0, 0, 12, 10, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#E11D48';
+
+    ctx.fillStyle = '#EF4444';
     ctx.beginPath();
-    ctx.arc(12, -8, 4.5, 0, Math.PI * 2);
-    ctx.arc(12, 8, 4.5, 0, Math.PI * 2);
+    ctx.arc(12, -8, 4.6, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(12, 8, 4.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   } else if (e.kind === 'SCORPION') {
     ctx.fillStyle = isFlashing ? '#FDE68A' : '#1E293B';
-    ctx.strokeStyle = '#22D3EE';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.ellipse(0, 0, 14, 9, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.strokeStyle = '#0F172A';
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.moveTo(-10, 0);
     ctx.quadraticCurveTo(-20, -6, -15, -13);
     ctx.stroke();
+    ctx.strokeStyle = '#22D3EE';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
     ctx.fillStyle = '#22D3EE';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.arc(-15, -13, 3.2, 0, Math.PI * 2);
+    ctx.arc(-15, -13, 3.4, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   } else if (e.kind === 'LAVA_ELEMENTAL') {
     ctx.fillStyle = isFlashing ? '#FFFFFF' : '#431407';
-    ctx.strokeStyle = '#F97316';
-    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2;
@@ -369,32 +461,80 @@ function drawCaveCreature(ctx: CanvasRenderingContext2D, e: CaveEnemy, nowMs: nu
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    ctx.strokeStyle = '#F97316';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
     ctx.fillStyle = '#FDBA74';
     ctx.beginPath();
     ctx.arc(0, 0, 10, 0, Math.PI * 2);
     ctx.fill();
   } else if (e.kind === 'TOMB_GUARDIAN') {
-    ctx.fillStyle = isFlashing ? '#FFFFFF' : '#365314';
-    ctx.strokeStyle = '#2DD4BF';
-    ctx.lineWidth = 2.6;
+    // Faceted Stone Golem matching vector_characters_sheet
+    ctx.fillStyle = isFlashing ? '#FFFFFF' : '#8F8774';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.roundRect(-20, -22, 40, 44, 8);
+    ctx.roundRect(-17, -23, 34, 46, 7);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#FBBF24';
+
+    // Heavy stone fist shoulders
+    ctx.fillStyle = '#ACA390';
     ctx.beginPath();
-    ctx.arc(6, -8, 3.8, 0, Math.PI * 2);
-    ctx.arc(6, 8, 3.8, 0, Math.PI * 2);
+    ctx.roundRect(-6, -27, 18, 12, 4);
     ctx.fill();
-  } else {
-    // CRYSTAL_GOLEM
-    ctx.fillStyle = isFlashing ? '#FFFFFF' : '#334155';
-    ctx.strokeStyle = '#A855F7';
-    ctx.lineWidth = 2.6;
+    ctx.stroke();
     ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const r = i % 2 === 0 ? 26 : 20;
+    ctx.roundRect(-6, 15, 18, 12, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#2DD4BF';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(6, -7, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(6, 7, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    // Blue Crystal Boss matching vector_characters_sheet
+    const shards = [
+      { ang: -0.9, len: 28, w: 7, fill: '#38BDF8' },
+      { ang: 0.9, len: 28, w: 7, fill: '#38BDF8' },
+      { ang: -0.45, len: 32, w: 8, fill: '#60A5FA' },
+      { ang: 0.45, len: 32, w: 8, fill: '#60A5FA' },
+      { ang: Math.PI - 0.55, len: 25, w: 7, fill: '#2563EB' },
+      { ang: Math.PI + 0.55, len: 25, w: 7, fill: '#2563EB' },
+    ];
+    for (const sh of shards) {
+      ctx.save();
+      ctx.rotate(sh.ang);
+      ctx.fillStyle = isFlashing ? '#FFFFFF' : sh.fill;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -sh.w);
+      ctx.lineTo(sh.len, 0);
+      ctx.lineTo(0, sh.w);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = isFlashing ? '#FFFFFF' : '#7DD3FC';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const r = 17;
       if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
       else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
     }
@@ -402,14 +542,10 @@ function drawCaveCreature(ctx: CanvasRenderingContext2D, e: CaveEnemy, nowMs: nu
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#E879F9';
+    ctx.fillStyle = '#E0F2FE';
     ctx.beginPath();
-    ctx.arc(0, 0, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#22D3EE';
-    ctx.beginPath();
-    ctx.arc(10, -8, 3.5, 0, Math.PI * 2);
-    ctx.arc(10, 8, 3.5, 0, Math.PI * 2);
+    ctx.arc(6, -6, 3.2, 0, Math.PI * 2);
+    ctx.arc(6, 6, 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -465,7 +601,7 @@ export function renderCaveFrame(
   ctx.scale(camZoom, camZoom);
   ctx.translate(-activeCave.cameraX, -activeCave.cameraY);
 
-  // Layer 1: Outer rugged rock cliff rim
+  // Layer 1: Outer rugged rock cliff rim with dark ink contour
   ctx.strokeStyle = palette.rockOuter;
   ctx.lineCap = 'round';
   for (const cor of cave.corridors) {
@@ -476,10 +612,13 @@ export function renderCaveFrame(
     ctx.stroke();
   }
   ctx.fillStyle = palette.rockOuter;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 3;
   for (const ch of cave.chambers) {
     ctx.beginPath();
     traceRockPoly(ctx, ch, 1.09);
     ctx.fill();
+    ctx.stroke();
   }
 
   // Layer 2: Inner bevel shelf
@@ -492,10 +631,13 @@ export function renderCaveFrame(
     ctx.stroke();
   }
   ctx.fillStyle = palette.rockBevel;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2;
   for (const ch of cave.chambers) {
     ctx.beginPath();
     traceRockPoly(ctx, ch, 1.04);
     ctx.fill();
+    ctx.stroke();
   }
 
   // Layer 3: Walkable cavern floor
@@ -508,20 +650,71 @@ export function renderCaveFrame(
     ctx.stroke();
   }
   ctx.fillStyle = palette.floorBase;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2.2;
   for (const ch of cave.chambers) {
     ctx.beginPath();
     traceRockPoly(ctx, ch, 1);
     ctx.fill();
+    ctx.stroke();
   }
 
-  // Subtle floor depth rings & stratified stonework
+  // Theme-authentic floor textures (plank deck / stone flagstones / magma cracks)
   for (const ch of cave.chambers) {
     ctx.fillStyle = palette.floorInner;
     ctx.beginPath();
     ctx.ellipse(ch.cx, ch.cy, ch.rx * 0.72, ch.ry * 0.72, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    if (cave.theme === 'SMUGGLER_COVE') {
+      // Wooden smuggler plank boardwalk strip across chamber
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ch.cx, ch.cy, ch.rx * 0.85, ch.ry * 0.85, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#855832';
+      ctx.strokeStyle = '#2A180B';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(ch.cx - ch.rx * 0.28, ch.cy - ch.ry, ch.rx * 0.56, ch.ry * 2);
+      ctx.strokeRect(ch.cx - ch.rx * 0.28, ch.cy - ch.ry, ch.rx * 0.56, ch.ry * 2);
+      for (let py = ch.cy - ch.ry; py <= ch.cy + ch.ry; py += 18) {
+        ctx.beginPath();
+        ctx.moveTo(ch.cx - ch.rx * 0.28, py);
+        ctx.lineTo(ch.cx + ch.rx * 0.28, py);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (cave.theme === 'CRYSTAL_GROTTO' || cave.theme === 'ANCIENT_TOMB') {
+      // Crisp stone flagstone tiles
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ch.cx, ch.cy, ch.rx * 0.78, ch.ry * 0.78, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.26)';
+      ctx.lineWidth = 1.2;
+      const step = 34;
+      for (let gx = ch.cx - ch.rx; gx <= ch.cx + ch.rx; gx += step) {
+        ctx.beginPath();
+        ctx.moveTo(gx, ch.cy - ch.ry);
+        ctx.lineTo(gx, ch.cy + ch.ry);
+        ctx.stroke();
+      }
+      for (let gy = ch.cy - ch.ry; gy <= ch.cy + ch.ry; gy += step) {
+        ctx.beginPath();
+        ctx.moveTo(ch.cx - ch.rx, gy);
+        ctx.lineTo(ch.cx + ch.rx, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (cave.theme === 'VOLCANIC_CALDERA') {
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.28)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(ch.cx, ch.cy, ch.rx * 0.65, ch.ry * 0.65, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(ch.cx, ch.cy, ch.rx * 0.45, ch.ry * 0.45, 0, 0, Math.PI * 2);
@@ -534,22 +727,22 @@ export function renderCaveFrame(
     const grad = ctx.createRadialGradient(pool.x, pool.y, 4, pool.x, pool.y, Math.max(pool.rx, pool.ry));
     if (pool.kind === 'LAVA') {
       grad.addColorStop(0, '#FDE047');
-      grad.addColorStop(0.55, '#EA580C');
-      grad.addColorStop(1, '#7C2D12');
-      ctx.strokeStyle = 'rgba(251, 146, 60, 0.8)';
+      grad.addColorStop(0.55, '#F97316');
+      grad.addColorStop(1, '#9A3412');
+      ctx.strokeStyle = '#0F172A';
     } else if (pool.kind === 'SPORE') {
       grad.addColorStop(0, '#5EEAD4');
       grad.addColorStop(0.65, '#0F766E');
       grad.addColorStop(1, '#064E3B');
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+      ctx.strokeStyle = '#0F172A';
     } else {
-      grad.addColorStop(0, 'rgba(34, 211, 238, 0.65)');
+      grad.addColorStop(0, 'rgba(34, 211, 238, 0.68)');
       grad.addColorStop(0.7, 'rgba(14, 116, 144, 0.85)');
       grad.addColorStop(1, 'rgba(8, 51, 68, 0.95)');
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.strokeStyle = '#0F172A';
     }
     ctx.fillStyle = grad;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
     if (pool.points && pool.points.length >= 3) {
       pool.points.forEach((p: Vec2, idx: number) => {
@@ -565,23 +758,23 @@ export function renderCaveFrame(
     ctx.restore();
   }
 
-  // Wooden or Stone Bridges across pools
+  // Wooden or Stone Bridges across pools (ink-outlined)
   for (const br of cave.bridges) {
     const ang = Math.atan2(br.y2 - br.y1, br.x2 - br.x1);
     const len = dist(br.x1, br.y1, br.x2, br.y2);
     ctx.save();
     ctx.translate((br.x1 + br.x2) * 0.5, (br.y1 + br.y2) * 0.5);
     ctx.rotate(ang);
-    ctx.fillStyle = br.material === 'STONE' ? '#57534E' : '#78350F';
-    ctx.strokeStyle = br.material === 'STONE' ? '#292524' : '#451A03';
+    ctx.fillStyle = br.material === 'STONE' ? '#8C8472' : '#9C6635';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(-len * 0.5, -br.width * 0.5, len, br.width, 4);
     ctx.fill();
     ctx.stroke();
 
-    ctx.strokeStyle = br.material === 'STONE' ? 'rgba(255,255,255,0.12)' : '#92400E';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = br.material === 'STONE' ? 'rgba(15, 23, 42, 0.35)' : '#5C3818';
+    ctx.lineWidth = 1.4;
     for (let px = -len * 0.45; px <= len * 0.45; px += 14) {
       ctx.beginPath();
       ctx.moveTo(px, -br.width * 0.46);
@@ -619,31 +812,47 @@ export function renderCaveFrame(
       ctx.arc(-pr.size * 0.22, -pr.size * 0.18, pr.size * 0.18, 0, Math.PI * 2);
       ctx.fill();
     } else if (pr.kind === 'CRATE') {
-      ctx.fillStyle = '#78350F';
-      ctx.strokeStyle = '#B45309';
-      ctx.lineWidth = 1.6;
+      ctx.fillStyle = '#9C622B';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.8;
       ctx.fillRect(-pr.size * 0.6, -pr.size * 0.6, pr.size * 1.2, pr.size * 1.2);
       ctx.strokeRect(-pr.size * 0.6, -pr.size * 0.6, pr.size * 1.2, pr.size * 1.2);
+      ctx.strokeStyle = '#5C3818';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-pr.size * 0.5, -pr.size * 0.5);
+      ctx.lineTo(pr.size * 0.5, pr.size * 0.5);
+      ctx.stroke();
     } else if (pr.kind === 'SHIP_RIB') {
-      ctx.strokeStyle = '#78350F';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 5.4;
       ctx.beginPath();
       ctx.arc(0, 0, pr.size, -0.9, 0.9);
       ctx.stroke();
+      ctx.strokeStyle = '#855129';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
     } else if (pr.kind === 'BONES') {
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(-pr.size * 0.6, -3);
       ctx.lineTo(pr.size * 0.6, 3);
       ctx.moveTo(-pr.size * 0.5, 4);
       ctx.lineTo(pr.size * 0.5, -4);
       ctx.stroke();
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
     } else {
       ctx.fillStyle = pr.color;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(0, 0, pr.size * 0.6, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -676,9 +885,9 @@ export function renderCaveFrame(
     ctx.arc(p.x + 5, p.y + 6, p.radius, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#475569';
-    ctx.strokeStyle = '#1E293B';
-    ctx.lineWidth = 2.4;
+    ctx.fillStyle = '#6D655F';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     if (p.jaggedPoly && p.jaggedPoly.length >= 3) {
       p.jaggedPoly.forEach((pt, idx) => {
@@ -692,13 +901,13 @@ export function renderCaveFrame(
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#8E857D';
     ctx.beginPath();
     ctx.arc(p.x - 4, p.y - 4, p.radius * 0.48, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Glowing Crystals
+  // Faceted Glowing Crystals
   for (const cr of cave.crystals) {
     ctx.save();
     ctx.translate(cr.x, cr.y);
@@ -709,8 +918,8 @@ export function renderCaveFrame(
     ctx.fill();
 
     ctx.fillStyle = cr.color;
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(0, -cr.size);
     ctx.lineTo(cr.size * 0.55, 0);
@@ -718,6 +927,13 @@ export function renderCaveFrame(
     ctx.lineTo(-cr.size * 0.55, 0);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -cr.size * 0.8);
+    ctx.lineTo(0, cr.size * 0.8);
     ctx.stroke();
     ctx.restore();
   }
@@ -735,22 +951,25 @@ export function renderCaveFrame(
     ctx.fill();
 
     ctx.fillStyle = tCol;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(t.x, t.y, 5.2 * fl, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = '#FEF9C3';
     ctx.beginPath();
     ctx.arc(t.x, t.y, 2.4, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Chests
+  // Ink-outlined Treasure Chests (Wood / Gold / Boss) matching vector_islands_sheet
   for (const ch of cave.chests) {
     ctx.save();
     ctx.translate(ch.x, ch.y);
     if (!ch.opened) {
       const aura = 21 + Math.sin(timeSec * 4) * 3;
-      ctx.strokeStyle = ch.tier === 'BOSS' ? '#FBBF24' : '#38BDF8';
+      ctx.strokeStyle = ch.tier === 'BOSS' ? '#EAB94A' : '#38BDF8';
       ctx.globalAlpha = 0.65;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -759,33 +978,46 @@ export function renderCaveFrame(
       ctx.globalAlpha = 1;
     }
 
-    ctx.fillStyle = ch.opened ? '#451A03' : ch.tier === 'BOSS' ? '#B45309' : '#78350F';
-    ctx.strokeStyle = ch.opened ? '#64748B' : '#FDE047';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = ch.opened ? '#4E2E14' : ch.tier === 'BOSS' ? '#C88D2A' : '#9C622B';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.roundRect(-14, -11, 28, 22, 4);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = ch.opened ? '#334155' : '#FBBF24';
-    ctx.fillRect(-14, -2, 28, 4);
+    // Metal strap & lockplate
+    ctx.fillStyle = ch.opened ? '#475569' : ch.tier === 'BOSS' ? '#FDE047' : '#D4A449';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-13, -2, 26, 4);
+    ctx.strokeRect(-13, -2, 26, 4);
     ctx.beginPath();
-    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 3.4, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 
-  // Secret Weapon Altar
+  // Secret Weapon Altar (stepped square stone tomb plinth matching vector_caves_weapons)
   if (cave.weaponAltar) {
     const wa = cave.weaponAltar;
     const def = WEAPONS[wa.weaponId];
     ctx.save();
     ctx.translate(wa.x, wa.y);
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = wa.claimed ? '#64748B' : def.color;
-    ctx.lineWidth = 2.6;
+    ctx.fillStyle = '#5B7069';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.roundRect(-22, -22, 44, 44, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#7E968D';
+    ctx.strokeStyle = wa.claimed ? '#475569' : def.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-14, -14, 28, 28, 3);
     ctx.fill();
     ctx.stroke();
 
@@ -796,9 +1028,12 @@ export function renderCaveFrame(
       ctx.arc(0, 0, 31, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = def.color;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(0, bob, 7.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
   }

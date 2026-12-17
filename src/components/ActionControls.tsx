@@ -303,7 +303,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
         {radarToastContent && (
           <div className="absolute bottom-full right-0 mb-2 z-30">{radarToastContent}</div>
         )}
-        <div className="pointer-events-auto flex flex-wrap items-center justify-end rounded-xl tex-wood-bar border border-[#D4A449]/28 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-[#D4A449]/18 shadow-[0_12px_30px_rgba(0,0,0,0.5)] overflow-hidden">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end rounded-xl tex-wood-bar border-2 border-[#C8963E]/60 [&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-[#D4A449]/25 shadow-[0_12px_30px_rgba(0,0,0,0.56),inset_0_1px_0_rgba(245,212,128,0.22)] overflow-hidden">
           {onCycleStance && hasSoldiers && !isSailing && (
             <button
               type="button"
@@ -519,11 +519,11 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             className={`relative overflow-hidden h-9 px-3.5 text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               isSailing
                 ? primaryCooldown === 0
-                  ? 'bg-red-500 hover:bg-red-400 text-white cursor-pointer'
-                  : 'text-slate-500 cursor-not-allowed'
+                  ? 'bg-gradient-to-b from-[#DC2626] to-[#991B1B] hover:brightness-110 text-[#FFF8E7] cursor-pointer'
+                  : 'text-[#8C8270] cursor-not-allowed'
                 : canDig && digCooldownPct === 0
-                ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer'
-                : 'text-slate-500 cursor-not-allowed'
+                ? 'btn-brass cursor-pointer'
+                : 'text-[#8C8270] cursor-not-allowed'
             }`}
           >
             {isSailing ? <Crosshair className="w-3.5 h-3.5" /> : <Pickaxe className="w-3.5 h-3.5" />}
@@ -542,7 +542,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             {primaryCooldown > 0 && (
               <span
                 className={`pointer-events-none absolute bottom-0 left-0 h-[2px] ${
-                  isSailing ? 'bg-red-400' : 'bg-amber-400'
+                  isSailing ? 'bg-red-400' : 'bg-[#EAB94A]'
                 }`}
                 style={{ width: `${Math.round((1 - primaryCooldown) * 100)}%` }}
               />
@@ -713,10 +713,10 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               transform: `translate(${repairGeom.t.dx}px, ${repairGeom.t.dy}px) scale(${repairGeom.t.scale})`,
               opacity: btnDisplayOpacity(repairGeom.t.opacity),
             }}
-            className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
+            className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(245,212,128,0.22)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
               repairKits > 0
-                ? 'bg-[#19130E]/90 border-emerald-400/50 text-emerald-300 hover:bg-[#241B14]'
-                : 'bg-[#19130E]/78 border-[#D4A449]/18 text-[#8C8270]'
+                ? 'bg-gradient-to-b from-[#2A1D13] to-[#17100A] border-emerald-400/70 text-emerald-300 hover:brightness-110'
+                : 'bg-[#19130E]/78 border-[#D4A449]/25 text-[#8C8270]'
             } ${editRingClass('repair')}`}
           >
             <Wrench className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
@@ -751,12 +751,12 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               transform: `translate(${stanceGeom.t.dx}px, ${stanceGeom.t.dy}px) scale(${stanceGeom.t.scale})`,
               opacity: btnDisplayOpacity(stanceGeom.t.opacity),
             }}
-            className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer bg-[#19130E]/90 hover:bg-[#241B14] ${
+            className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(245,212,128,0.22)] transition-transform duration-100 active:scale-[0.92] cursor-pointer bg-gradient-to-b from-[#2A1D13] to-[#17100A] hover:brightness-110 ${
               armyStance === 'FOLLOW'
-                ? 'border-sky-400/55 text-sky-300'
+                ? 'border-sky-400/70 text-sky-300'
                 : armyStance === 'DEFEND'
-                ? 'border-emerald-400/55 text-emerald-300'
-                : 'border-rose-400/55 text-rose-300'
+                ? 'border-emerald-400/70 text-emerald-300'
+                : 'border-rose-400/70 text-rose-300'
             } ${editRingClass('stance')}`}
           >
             <Shield className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
@@ -800,12 +800,12 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               transform: `translate(${fishGeom.t.dx}px, ${fishGeom.t.dy}px) scale(${fishGeom.t.scale})`,
               opacity: btnDisplayOpacity(fishGeom.t.opacity),
             }}
-            className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
+            className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.52)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
               fishingBite
-                ? 'btn-brass'
+                ? 'btn-brass border-[#FEF3C7]'
                 : isFishing
-                ? 'bg-sky-400/25 border-sky-300 text-sky-100'
-                : 'bg-[#19130E]/90 border-sky-400/45 text-sky-300 hover:bg-[#241B14]'
+                ? 'bg-sky-900/80 border-sky-300 text-sky-100'
+                : 'bg-gradient-to-b from-[#2A1D13] to-[#17100A] border-[#C8963E]/70 text-sky-300 hover:brightness-110'
             } ${editRingClass('fish')}`}
           >
             <Fish className="w-4 h-4" />
@@ -840,18 +840,18 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             transform: `translate(${abilityGeom.t.dx}px, ${abilityGeom.t.dy}px) scale(${abilityGeom.t.scale})`,
             opacity: btnDisplayOpacity(abilityGeom.t.opacity),
           }}
-          className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
+          className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center gap-0.5 shadow-[0_8px_22px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(245,212,128,0.22)] transition-transform duration-100 active:scale-[0.92] cursor-pointer ${
             !isEditingLayout && abilityCooldownPct > 0
-              ? 'bg-[#19130E]/75 border-[#D4A449]/16 text-[#8C8270]'
-              : 'bg-[#19130E]/90 border-indigo-400/50 text-indigo-300 hover:bg-[#241B14]'
+              ? 'bg-[#19130E]/78 border-[#D4A449]/22 text-[#8C8270]'
+              : 'bg-gradient-to-b from-[#332315] to-[#1A1109] border-[#C8963E]/78 text-[#F5D480] hover:brightness-110'
           } ${editRingClass('ability')}`}
         >
           {!isEditingLayout && <CooldownRing pct={abilityCooldownPct} color="#818CF8" />}
           <Zap className={compact ? 'w-3.5 h-3.5 relative z-10' : 'w-4 h-4 relative z-10'} />
           <span
-            className={`relative z-10 ${
+            className={`relative z-10 font-serif-body ${
               compact ? 'text-[8px]' : 'text-[9px]'
-            } font-semibold tracking-tight whitespace-nowrap`}
+            } font-bold tracking-tight whitespace-nowrap`}
           >
             {isEn ? 'Order' : 'Emir'}
           </span>
@@ -883,10 +883,10 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               transform: `translate(${attackGeom.t.dx}px, ${attackGeom.t.dy}px) scale(${attackGeom.t.scale})`,
               opacity: btnDisplayOpacity(attackGeom.t.opacity),
             }}
-            className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-red-400 cursor-pointer ${
+            className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(245,212,128,0.22)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-red-400 cursor-pointer ${
               !isEditingLayout && attackCooldownPct > 0
-                ? 'bg-[#19130E]/78 border-red-400/20 text-[#8C8270]'
-                : 'bg-[#241013]/92 border-red-400/60 text-red-200 hover:bg-[#331519]'
+                ? 'bg-[#19130E]/78 border-red-400/25 text-[#8C8270]'
+                : 'bg-gradient-to-b from-[#461A1D] to-[#230B0D] border-[#D4A449]/85 text-[#FEE2E2] hover:brightness-110'
             } ${editRingClass('attack')}`}
           >
             {!isEditingLayout && <CooldownRing pct={attackCooldownPct} color="#F87171" />}
@@ -896,9 +896,9 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               <Crosshair className={compact ? 'w-4 h-4 relative z-10' : 'w-5 h-5 relative z-10'} />
             )}
             <span
-              className={`relative z-10 ${
+              className={`relative z-10 font-serif-body ${
                 compact ? 'text-[9px]' : 'text-[10px]'
-              } font-semibold tracking-tight whitespace-nowrap`}
+              } font-bold tracking-tight whitespace-nowrap`}
             >
               {isEn ? 'Attack' : 'Saldır'}
             </span>
@@ -930,18 +930,18 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             transform: `translate(${radarGeom.t.dx}px, ${radarGeom.t.dy}px) scale(${radarGeom.t.scale})`,
             opacity: btnDisplayOpacity(radarGeom.t.opacity),
           }}
-          className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-[#EAB94A] cursor-pointer ${
+          className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(245,212,128,0.22)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-[#EAB94A] cursor-pointer ${
             !isEditingLayout && radarCooldownPct > 0
-              ? 'bg-[#19130E]/78 border-[#D4A449]/16 text-[#8C8270]'
-              : 'bg-[#19130E]/90 border-sky-400/45 text-sky-300 hover:bg-[#241B14]'
+              ? 'bg-[#19130E]/78 border-[#D4A449]/22 text-[#8C8270]'
+              : 'bg-gradient-to-b from-[#3A2817] to-[#1D130A] border-[#D4A449]/80 text-[#F5E7C8] hover:brightness-110'
           } ${editRingClass('radar')}`}
         >
           {!isEditingLayout && <CooldownRing pct={radarCooldownPct} color="#38BDF8" />}
-          <Compass className={compact ? 'w-4 h-4 relative z-10' : 'w-5 h-5 relative z-10'} />
+          <Compass className={compact ? 'w-4 h-4 relative z-10 text-[#F5D480]' : 'w-5 h-5 relative z-10 text-[#F5D480]'} />
           <span
-            className={`relative z-10 ${
+            className={`relative z-10 font-serif-body ${
               compact ? 'text-[9px]' : 'text-[10px]'
-            } font-semibold tracking-tight whitespace-nowrap`}
+            } font-bold tracking-tight whitespace-nowrap`}
           >
             Radar
           </span>
@@ -965,13 +965,13 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               transform: `translate(${boatGeom.t.dx}px, ${boatGeom.t.dy}px) scale(${boatGeom.t.scale})`,
               opacity: btnDisplayOpacity(boatGeom.t.opacity),
             }}
-            className="pointer-events-auto absolute rounded-full border bg-[#16102A]/92 border-violet-400/65 text-violet-200 hover:bg-[#221740] flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_26px_rgba(0,0,0,0.52)] transition-transform duration-100 active:scale-[0.92] cursor-pointer"
+            className="pointer-events-auto absolute rounded-full border-2 bg-gradient-to-b from-[#2A1D45] to-[#160E28] border-[#D4A449]/80 text-violet-100 hover:brightness-110 flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_26px_rgba(0,0,0,0.55)] transition-transform duration-100 active:scale-[0.92] cursor-pointer"
           >
-            <DoorOpen className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
+            <DoorOpen className={compact ? 'w-4 h-4 text-[#F5D480]' : 'w-5 h-5 text-[#F5D480]'} />
             <span
-              className={`${
+              className={`font-serif-body ${
                 compact ? 'text-[8px]' : 'text-[9px]'
-              } font-semibold tracking-tight whitespace-nowrap max-w-[3.4rem] truncate`}
+              } font-bold tracking-tight whitespace-nowrap max-w-[3.4rem] truncate`}
             >
               {interactLabel}
             </span>
@@ -1001,21 +1001,21 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
               transform: `translate(${boatGeom.t.dx}px, ${boatGeom.t.dy}px) scale(${boatGeom.t.scale})`,
               opacity: btnDisplayOpacity(boatGeom.t.opacity),
             }}
-            className={`pointer-events-auto absolute rounded-full border flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-emerald-400 ${
+            className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center gap-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.52),inset_0_1px_1px_rgba(245,212,128,0.22)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-[#EAB94A] ${
               isEditingLayout || boatActionEnabled
-                ? 'bg-[#19130E]/90 border-emerald-400/55 text-emerald-300 hover:bg-[#241B14] cursor-pointer'
-                : 'bg-[#19130E]/74 border-[#D4A449]/16 text-[#8C8270] cursor-not-allowed'
+                ? 'bg-gradient-to-b from-[#3A2817] to-[#1D130A] border-[#D4A449]/85 text-[#F5E7C8] hover:brightness-110 cursor-pointer'
+                : 'bg-[#19130E]/74 border-[#D4A449]/22 text-[#8C8270] cursor-not-allowed'
             } ${editRingClass('boatOrInteract')}`}
           >
             {isSailing ? (
-              <Anchor className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
+              <Anchor className={compact ? 'w-4 h-4 text-[#F5D480]' : 'w-5 h-5 text-[#F5D480]'} />
             ) : (
-              <Ship className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
+              <Ship className={compact ? 'w-4 h-4 text-[#F5D480]' : 'w-5 h-5 text-[#F5D480]'} />
             )}
             <span
-              className={`${
+              className={`font-serif-body ${
                 compact ? 'text-[9px]' : 'text-[10px]'
-              } font-semibold tracking-tight whitespace-nowrap`}
+              } font-bold tracking-tight whitespace-nowrap`}
             >
               {isEditingLayout
                 ? isEn
@@ -1024,7 +1024,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
                 : isSailing
                 ? isEn
                   ? 'Land'
-                  : 'İn'
+                  : 'Demir'
                 : isEn
                 ? 'Ship'
                 : 'Tekne'}
@@ -1032,7 +1032,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
           </button>
         )}
 
-        {/* Primary Thumb Action Button (Exclusive solid fill emphasis) */}
+        {/* Primary Thumb Action Button (Hammered Brass Medallion) */}
         <button
           type="button"
           onPointerDown={
@@ -1059,18 +1059,18 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             transform: `translate(${digGeom.t.dx}px, ${digGeom.t.dy}px) scale(${digGeom.t.scale})`,
             opacity: btnDisplayOpacity(digGeom.t.opacity),
           }}
-          className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center shadow-[0_14px_32px_rgba(0,0,0,0.58)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-[#FEF3C7] ${
+          className={`pointer-events-auto absolute rounded-full border-2 flex flex-col items-center justify-center shadow-[0_14px_32px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,248,220,0.4)] transition-transform duration-100 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-[#FEF3C7] ${
             compact ? 'gap-0.5' : 'gap-1'
           } ${
             isEditingLayout
-              ? 'btn-brass'
+              ? 'btn-brass border-[#FEF3C7]'
               : isSailing
               ? primaryCooldown === 0
-                ? 'bg-red-500 border-red-300 text-white hover:bg-red-400 cursor-pointer'
-                : 'bg-[#19130E]/86 border-red-400/25 text-[#9E937F] cursor-not-allowed'
+                ? 'bg-gradient-to-b from-[#DC2626] to-[#881313] border-[#F5D480] text-[#FFF8E7] hover:brightness-110 cursor-pointer'
+                : 'bg-[#19130E]/86 border-red-400/28 text-[#9E937F] cursor-not-allowed'
               : canDig && digCooldownPct === 0
-              ? 'btn-brass cursor-pointer'
-              : 'bg-[#19130E]/84 border-[#D4A449]/18 text-[#8C8270] cursor-not-allowed'
+              ? 'btn-brass border-[#FEF3C7] cursor-pointer'
+              : 'bg-[#19130E]/84 border-[#D4A449]/25 text-[#8C8270] cursor-not-allowed'
           } ${editRingClass('digOrFire')}`}
         >
           {!isEditingLayout && (
@@ -1082,11 +1082,11 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
             <Pickaxe className={compact ? 'w-6 h-6 relative z-10' : 'w-7 h-7 relative z-10'} />
           )}
           <span
-            className={`relative z-10 ${
+            className={`relative z-10 font-serif-body ${
               compact ? 'text-[11px]' : 'text-xs'
             } font-bold tracking-tight whitespace-nowrap`}
           >
-            {isSailing ? (isEn ? 'Fire' : 'Top At') : isEn ? 'Dig' : 'Kazı Yap'}
+            {isSailing ? (isEn ? 'Fire' : 'Ateş') : isEn ? 'Dig' : 'Kaz'}
           </span>
         </button>
       </div>

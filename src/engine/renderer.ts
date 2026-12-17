@@ -217,108 +217,180 @@ function getAllySoldierSprite(
 
     const isHeavy = type === 'HEAVY_GUARD';
     const isGrenadier = type === 'GRENADIER';
+    const isMusketeer = type === 'MUSKETEER';
 
-    // Shadow
-    octx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+    // Drop shadow
+    octx.fillStyle = 'rgba(15, 23, 42, 0.28)';
     octx.beginPath();
-    octx.ellipse(2, 3, 10, 9, 0, 0, Math.PI * 2);
+    octx.ellipse(2, 3, 10.5, 9.5, 0, 0, Math.PI * 2);
     octx.fill();
 
     // Boots
-    octx.fillStyle = '#3E2723';
+    octx.fillStyle = '#3B2314';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.2;
     octx.beginPath();
-    octx.ellipse(1.5, -5, 3.8, 2.5, 0, 0, Math.PI * 2);
-    octx.ellipse(-1.5, 5, 3.8, 2.5, 0, 0, Math.PI * 2);
+    octx.ellipse(1.5, -5.5, 3.8, 2.5, 0, 0, Math.PI * 2);
     octx.fill();
-
-    // Uniform coat
-    octx.fillStyle = isFlashing ? '#FCA5A5' : bannerColor;
-    octx.strokeStyle = isHeavy ? '#FBBF24' : isGrenadier ? '#FB923C' : '#0F172A';
-    octx.lineWidth = isHeavy || isGrenadier ? 2.0 : 1.2;
+    octx.stroke();
     octx.beginPath();
-    octx.ellipse(0, 0, isHeavy ? 9.5 : 8.4, isHeavy ? 11 : 10, 0, 0, Math.PI * 2);
+    octx.ellipse(-1.5, 5.5, 3.8, 2.5, 0, 0, Math.PI * 2);
     octx.fill();
     octx.stroke();
 
+    // Class-distinct tunic/armor with dark ink outline
+    const coatFill = isFlashing
+      ? '#FCA5A5'
+      : isHeavy
+      ? '#94A3B8'
+      : isMusketeer
+      ? '#1B6A47'
+      : isGrenadier
+      ? '#855129'
+      : '#EFE3C8';
+    octx.fillStyle = coatFill;
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.8;
+    octx.beginPath();
+    octx.ellipse(0, 0, isHeavy ? 9.8 : 8.6, isHeavy ? 11.4 : 10.2, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.stroke();
+
+    // Cross belt / banner accent
+    octx.strokeStyle = bannerColor;
+    octx.lineWidth = 2;
+    octx.beginPath();
+    octx.moveTo(-4, -7);
+    octx.lineTo(4, 7);
+    octx.stroke();
+
     if (isGrenadier) {
-      octx.fillStyle = '#7C2D12';
-      octx.strokeStyle = '#F59E0B';
-      octx.lineWidth = 1.2;
+      octx.fillStyle = '#6D3E1E';
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 1.4;
       octx.beginPath();
-      octx.roundRect(-10, -6.5, 5.5, 13, 2);
+      octx.roundRect(-10.5, -6.5, 5.5, 13, 2);
       octx.fill();
       octx.stroke();
     }
 
     if (type === 'SWORDSMAN') {
-      octx.strokeStyle = '#F8FAFC';
-      octx.lineWidth = 2.6;
+      // Buckler shield
+      octx.fillStyle = '#855129';
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 1.5;
       octx.beginPath();
-      octx.moveTo(6, 5);
-      octx.lineTo(20, 2);
-      octx.stroke();
-    } else if (isHeavy) {
-      octx.fillStyle = '#334155';
-      octx.strokeStyle = '#FBBF24';
-      octx.lineWidth = 1.6;
-      octx.beginPath();
-      octx.ellipse(7, -8, 3.2, 7.5, 0.25, 0, Math.PI * 2);
+      octx.ellipse(6.5, -8.5, 3.2, 6.2, 0.25, 0, Math.PI * 2);
       octx.fill();
       octx.stroke();
 
-      octx.strokeStyle = '#78350F';
-      octx.lineWidth = 2.6;
+      // Cutlass
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 4.2;
+      octx.lineCap = 'round';
+      octx.beginPath();
+      octx.moveTo(6, 5.5);
+      octx.lineTo(20, 2);
+      octx.stroke();
+      octx.strokeStyle = '#E2E8F0';
+      octx.lineWidth = 2.4;
+      octx.stroke();
+    } else if (isHeavy) {
+      // Steel kite shield with gold crest
+      octx.fillStyle = '#CBD5E1';
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 1.6;
+      octx.beginPath();
+      octx.ellipse(7, -8.5, 3.5, 7.8, 0.2, 0, Math.PI * 2);
+      octx.fill();
+      octx.stroke();
+      octx.fillStyle = '#D4A449';
+      octx.beginPath();
+      octx.arc(7, -8.5, 2, 0, Math.PI * 2);
+      octx.fill();
+
+      // Heavy halberd/sword
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 4.2;
       octx.beginPath();
       octx.moveTo(5, 6);
       octx.lineTo(21, 3);
       octx.stroke();
-      octx.fillStyle = '#E2E8F0';
-      octx.beginPath();
-      octx.arc(19, 1, 5.2, -Math.PI * 0.45, Math.PI * 0.45);
-      octx.fill();
-    } else if (isGrenadier) {
-      octx.strokeStyle = '#D97706';
-      octx.lineWidth = 4.2;
-      octx.lineCap = 'round';
-      octx.beginPath();
-      octx.moveTo(4, 5);
-      octx.lineTo(18, 4);
+      octx.strokeStyle = '#E2E8F0';
+      octx.lineWidth = 2.5;
       octx.stroke();
-      octx.fillStyle = '#FDE047';
+    } else if (isGrenadier) {
+      // Lit iron grenade
+      octx.fillStyle = '#1E293B';
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 1.5;
       octx.beginPath();
-      octx.arc(19, 4, 2.5, 0, Math.PI * 2);
+      octx.arc(10, 7, 4.2, 0, Math.PI * 2);
+      octx.fill();
+      octx.stroke();
+      octx.fillStyle = '#FACC15';
+      octx.beginPath();
+      octx.arc(12.5, 4.5, 2, 0, Math.PI * 2);
       octx.fill();
     } else {
-      octx.strokeStyle = '#1E293B';
-      octx.lineWidth = 3;
+      // Long oak & steel musket
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 4.5;
+      octx.lineCap = 'round';
       octx.beginPath();
-      octx.moveTo(4, 5);
-      octx.lineTo(20, 4);
+      octx.moveTo(3, 5);
+      octx.lineTo(22, 3.5);
+      octx.stroke();
+      octx.strokeStyle = '#94A3B8';
+      octx.lineWidth = 2.4;
       octx.stroke();
     }
 
-    // Head + Helmet
-    octx.fillStyle = isFlashing ? '#FECACA' : '#FDE68A';
+    // Head
+    octx.fillStyle = isFlashing ? '#FECACA' : '#F3C692';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.4;
     octx.beginPath();
-    octx.arc(1, 0, isHeavy ? 7 : 6.4, 0, Math.PI * 2);
+    octx.arc(1.2, 0, isHeavy ? 6.8 : 6.4, 0, Math.PI * 2);
     octx.fill();
+    octx.stroke();
 
-    octx.fillStyle = isHeavy
-      ? '#F59E0B'
-      : type === 'SWORDSMAN'
-      ? '#CBD5E1'
-      : isGrenadier
-      ? '#7F1D1D'
-      : '#1E293B';
-    octx.beginPath();
-    octx.arc(0, 0, isHeavy ? 7 : 6.4, Math.PI * 0.45, Math.PI * 1.55);
-    octx.fill();
-
-    if (isGrenadier) {
-      octx.fillStyle = '#FB923C';
+    // Top-down hat / helmet
+    if (isHeavy) {
+      octx.fillStyle = '#94A3B8';
       octx.beginPath();
-      octx.arc(-1, 0, 2.4, 0, Math.PI * 2);
+      octx.arc(0, 0, 7.2, Math.PI * 0.35, Math.PI * 1.65);
+      octx.closePath();
       octx.fill();
+      octx.stroke();
+    } else if (isMusketeer) {
+      octx.fillStyle = '#1B6A47';
+      octx.beginPath();
+      octx.arc(-0.5, 0, 7.5, 0, Math.PI * 2);
+      octx.fill();
+      octx.stroke();
+      octx.fillStyle = '#EFE3C8';
+      octx.beginPath();
+      octx.ellipse(-3, -4, 3.5, 1.5, -0.5, 0, Math.PI * 2);
+      octx.fill();
+    } else if (isGrenadier) {
+      octx.fillStyle = '#5C3A1E';
+      octx.beginPath();
+      octx.arc(-0.5, 0, 6.6, Math.PI * 0.35, Math.PI * 1.65);
+      octx.closePath();
+      octx.fill();
+      octx.stroke();
+    } else {
+      // Tricorn hat
+      octx.fillStyle = '#5C3A1E';
+      octx.beginPath();
+      octx.moveTo(6.5, 0);
+      octx.lineTo(-5.5, -7);
+      octx.lineTo(-4.2, 0);
+      octx.lineTo(-5.5, 7);
+      octx.closePath();
+      octx.fill();
+      octx.stroke();
     }
   }
 
@@ -349,72 +421,100 @@ function getIslandEnemySprite(
     const tierScale = tier === 3 ? 1.16 : tier === 2 ? 1.06 : 0.96;
     octx.scale(tierScale, tierScale);
 
-    octx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+    octx.fillStyle = 'rgba(15, 23, 42, 0.28)';
     octx.beginPath();
     octx.ellipse(2, 3, 11, 10, 0, 0, Math.PI * 2);
     octx.fill();
 
     octx.fillStyle = '#291206';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.2;
     octx.beginPath();
     octx.ellipse(1.5, -5.5, 4, 2.6, 0, 0, Math.PI * 2);
-    octx.ellipse(-1.5, 5.5, 4, 2.6, 0, 0, Math.PI * 2);
     octx.fill();
-
-    octx.fillStyle = isFlashing
-      ? '#FCA5A5'
-      : tier === 3
-      ? '#1E293B'
-      : tier === 2
-      ? '#334155'
-      : '#475569';
-    octx.strokeStyle = tier === 3 ? '#FBBF24' : tier === 2 ? '#94A3B8' : '#0F172A';
-    octx.lineWidth = tier === 3 ? 2 : 1.2;
+    octx.stroke();
     octx.beginPath();
-    octx.ellipse(0, 0, 8.5, 10, 0, 0, Math.PI * 2);
+    octx.ellipse(-1.5, 5.5, 4, 2.6, 0, 0, Math.PI * 2);
     octx.fill();
     octx.stroke();
 
-    if (tier === 3 && combatStyle === 'MELEE') {
-      octx.fillStyle = squadColor;
-      octx.strokeStyle = '#FBBF24';
-      octx.lineWidth = 1.5;
+    // Pirate vest or Fort Captain navy/crimson coat
+    octx.fillStyle = isFlashing
+      ? '#FCA5A5'
+      : tier === 3 || isLeader
+      ? '#1E293B'
+      : tier === 2
+      ? '#5C3A21'
+      : '#E7D5B8';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.8;
+    octx.beginPath();
+    octx.ellipse(0, 0, 8.6, 10.2, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.stroke();
+
+    // Gold epaulets for Tier 3 / Fort Captain
+    if (tier === 3 || isLeader) {
+      octx.fillStyle = '#D4A449';
       octx.beginPath();
-      octx.ellipse(6, -8, 3, 6.8, 0.2, 0, Math.PI * 2);
+      octx.arc(0, -8.5, 2.6, 0, Math.PI * 2);
+      octx.arc(0, 8.5, 2.6, 0, Math.PI * 2);
       octx.fill();
       octx.stroke();
     }
 
     if (combatStyle === 'MELEE') {
-      octx.strokeStyle = tier === 3 ? '#FDE68A' : '#E2E8F0';
-      octx.lineWidth = tier === 3 ? 3.2 : 2.6;
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 4.2;
+      octx.lineCap = 'round';
       octx.beginPath();
       octx.moveTo(6, 5);
       octx.lineTo(tier === 3 ? 21 : 19, 2);
       octx.stroke();
+      octx.strokeStyle = tier === 3 ? '#FDE68A' : '#E2E8F0';
+      octx.lineWidth = 2.4;
+      octx.stroke();
     } else {
-      octx.strokeStyle = '#78350F';
-      octx.lineWidth = 3;
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 4.2;
       octx.beginPath();
       octx.moveTo(4, 5);
       octx.lineTo(tier >= 2 ? 20 : 18, 4);
       octx.stroke();
+      octx.strokeStyle = '#854D27';
+      octx.lineWidth = 2.4;
+      octx.stroke();
     }
 
-    octx.fillStyle = isFlashing ? '#FECACA' : '#FDBA74';
+    octx.fillStyle = isFlashing ? '#FECACA' : '#E7A977';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.4;
     octx.beginPath();
     octx.arc(1, 0, 6.8, 0, Math.PI * 2);
     octx.fill();
-
-    octx.fillStyle = squadColor;
-    octx.beginPath();
-    octx.arc(0, 0, 6.8, Math.PI * 0.45, Math.PI * 1.55);
-    octx.fill();
+    octx.stroke();
 
     if (isLeader || tier === 3) {
-      octx.fillStyle = '#FBBF24';
+      // Gold-trimmed Captain Tricorn Hat
+      octx.fillStyle = '#1E293B';
+      octx.strokeStyle = '#D4A449';
+      octx.lineWidth = 1.6;
       octx.beginPath();
-      octx.arc(-1, 0, tier === 3 ? 3.2 : 2.6, 0, Math.PI * 2);
+      octx.moveTo(7.5, 0);
+      octx.lineTo(-6, -8);
+      octx.lineTo(-4.5, 0);
+      octx.lineTo(-6, 8);
+      octx.closePath();
       octx.fill();
+      octx.stroke();
+    } else {
+      // Pirate Bandana with tails
+      octx.fillStyle = squadColor;
+      octx.beginPath();
+      octx.arc(0, 0, 6.8, Math.PI * 0.35, Math.PI * 1.65);
+      octx.closePath();
+      octx.fill();
+      octx.stroke();
     }
   }
 
@@ -443,7 +543,7 @@ function getAllyShipSprite(
     octx.translate(SHIP_SPRITE_HALF, SHIP_SPRITE_HALF);
     octx.scale(1.06, 1.06);
 
-    octx.fillStyle = 'rgba(5, 20, 32, 0.3)';
+    octx.fillStyle = 'rgba(5, 20, 32, 0.34)';
     octx.beginPath();
     octx.moveTo(30, 4);
     octx.quadraticCurveTo(8, -16, -22, -10);
@@ -451,10 +551,11 @@ function getAllyShipSprite(
     octx.quadraticCurveTo(8, 22, 30, 4);
     octx.fill();
 
-    drawSideCannons(octx, 2, 14, '#334155', '#78350F');
+    drawSideCannons(octx, 2, 14, '#334155', '#6E4221');
 
-    octx.fillStyle = isFlashing ? '#FCA5A5' : '#7C4821';
-    octx.strokeStyle = bannerColor;
+    // Outer gunwale with crisp dark ink outline + faction trim
+    octx.fillStyle = isFlashing ? '#FCA5A5' : '#7C4A22';
+    octx.strokeStyle = '#0F172A';
     octx.lineWidth = 2.2;
     octx.beginPath();
     octx.moveTo(28, 0);
@@ -465,7 +566,10 @@ function getAllyShipSprite(
     octx.fill();
     octx.stroke();
 
-    octx.fillStyle = isFlashing ? '#FECACA' : '#C48A52';
+    // Inner oak plank deck
+    octx.fillStyle = isFlashing ? '#FECACA' : '#C98F56';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.2;
     octx.beginPath();
     octx.moveTo(22, 0);
     octx.quadraticCurveTo(6, -13, -18, -9);
@@ -473,11 +577,31 @@ function getAllyShipSprite(
     octx.quadraticCurveTo(6, 13, 22, 0);
     octx.closePath();
     octx.fill();
+    octx.stroke();
 
+    // Plank seams & center cargo hatch grate
+    octx.strokeStyle = 'rgba(92, 54, 24, 0.42)';
+    octx.lineWidth = 0.9;
+    octx.beginPath();
+    octx.moveTo(-15, -4);
+    octx.lineTo(14, -4);
+    octx.moveTo(-15, 4);
+    octx.lineTo(14, 4);
+    octx.stroke();
+
+    octx.fillStyle = '#5C3818';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1;
+    octx.beginPath();
+    octx.roundRect(-8, -4.2, 7.5, 8.4, 1);
+    octx.fill();
+    octx.stroke();
+
+    // Emerald/faction double sails with crisp ink outline
     const billow = 9.5;
-    octx.fillStyle = '#FFFDF7';
-    octx.strokeStyle = bannerColor;
-    octx.lineWidth = 1.8;
+    octx.fillStyle = sailColor || '#1B6A47';
+    octx.strokeStyle = '#0F172A';
+    octx.lineWidth = 1.6;
     octx.beginPath();
     octx.moveTo(2, -16);
     octx.quadraticCurveTo(2 + billow, 0, 2, 16);
@@ -485,8 +609,18 @@ function getAllyShipSprite(
     octx.fill();
     octx.stroke();
 
-    octx.fillStyle = sailColor;
-    octx.fillRect(2 + billow * 0.25, -4, 4, 8);
+    octx.fillStyle = '#EFE3C8';
+    octx.beginPath();
+    octx.moveTo(13, -11);
+    octx.quadraticCurveTo(13 + billow * 0.65, 0, 13, 11);
+    octx.quadraticCurveTo(13 + billow * 0.25, 0, 13, -11);
+    octx.fill();
+    octx.stroke();
+
+    octx.fillStyle = bannerColor;
+    octx.beginPath();
+    octx.arc(2, 0, 2.8, 0, Math.PI * 2);
+    octx.fill();
   }
 
   allyShipSpriteCache.set(key, c);
@@ -548,45 +682,59 @@ const BIOME_PALETTES = {
 function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): void {
   const palette = BIOME_PALETTES[island.biome ?? 'TROPICAL'];
   {
-
+    // Stepped turquoise surf rings with clean white foam arcs (matches vector_islands_sheet)
     octx.save();
     octx.translate(island.centerX, island.centerY);
     octx.scale(1.22, 1.22);
     octx.translate(-island.centerX, -island.centerY);
-    octx.fillStyle = '#158FA6';
+    octx.fillStyle = '#189FB4';
     drawSmoothClosedPolygon(octx, island.coastPoints);
     octx.fill();
+    octx.strokeStyle = 'rgba(241, 250, 255, 0.58)';
+    octx.lineWidth = 3.2;
+    octx.stroke();
     octx.restore();
 
     octx.save();
     octx.translate(island.centerX, island.centerY);
-    octx.scale(1.1, 1.1);
+    octx.scale(1.11, 1.11);
     octx.translate(-island.centerX, -island.centerY);
-    octx.fillStyle = '#24B4C9';
+    octx.fillStyle = '#29CADB';
     drawSmoothClosedPolygon(octx, island.coastPoints);
     octx.fill();
+    octx.strokeStyle = 'rgba(241, 250, 255, 0.82)';
+    octx.lineWidth = 4.2;
+    octx.stroke();
     octx.restore();
 
     octx.save();
     octx.translate(island.centerX, island.centerY);
-    octx.scale(1.03, 1.03);
+    octx.scale(1.035, 1.035);
     octx.translate(-island.centerX, -island.centerY);
-    octx.strokeStyle = 'rgba(240, 253, 255, 0.62)';
-    octx.lineWidth = 7;
+    octx.strokeStyle = 'rgba(241, 250, 255, 0.72)';
+    octx.lineWidth = 5;
     drawSmoothClosedPolygon(octx, island.coastPoints);
     octx.stroke();
     octx.restore();
 
+    // Sand shoreline with crisp dark-ink vector border
     octx.fillStyle = palette.sand;
-    octx.strokeStyle = palette.sandStroke;
-    octx.lineWidth = 4;
+    octx.strokeStyle = '#1A2E3B';
+    octx.lineWidth = 3;
     drawSmoothClosedPolygon(octx, island.coastPoints);
     octx.fill();
     octx.stroke();
 
+    // Inner sand contour
+    octx.strokeStyle = palette.sandStroke;
+    octx.lineWidth = 2.4;
+    drawSmoothClosedPolygon(octx, island.grassPoints);
+    octx.stroke();
+
+    // Grass plateau with crisp dark ink cliff/ledge outline
     octx.fillStyle = palette.grass;
-    octx.strokeStyle = palette.grassStroke;
-    octx.lineWidth = 3;
+    octx.strokeStyle = '#162C22';
+    octx.lineWidth = 2.4;
     drawSmoothClosedPolygon(octx, island.grassPoints);
     octx.fill();
     octx.stroke();
@@ -598,9 +746,12 @@ function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): voi
       octx.scale(0.56, 0.56);
       octx.translate(-island.centerX, -island.centerY);
       octx.fillStyle = palette.highland;
-      octx.globalAlpha = 0.55;
+      octx.globalAlpha = 0.58;
       drawSmoothClosedPolygon(octx, island.grassPoints);
       octx.fill();
+      octx.strokeStyle = palette.grassStroke;
+      octx.lineWidth = 2;
+      octx.stroke();
       octx.restore();
     }
 
@@ -608,7 +759,7 @@ function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): voi
     if (island.roads && island.roads.length > 0) {
       octx.save();
       octx.lineCap = 'round';
-      octx.strokeStyle = 'rgba(218, 180, 114, 0.72)';
+      octx.strokeStyle = 'rgba(218, 180, 114, 0.74)';
       octx.lineWidth = 14;
       octx.beginPath();
       for (const rd of island.roads) {
@@ -617,8 +768,8 @@ function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): voi
       }
       octx.stroke();
 
-      octx.strokeStyle = 'rgba(182, 140, 82, 0.38)';
-      octx.lineWidth = 7;
+      octx.strokeStyle = 'rgba(146, 108, 62, 0.42)';
+      octx.lineWidth = 6.5;
       octx.setLineDash([6, 8]);
       octx.beginPath();
       for (const rd of island.roads) {
@@ -631,7 +782,6 @@ function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): voi
 
     // Inland lakes / oasis lagoons / volcanic crater pools
     for (const lake of island.lakes ?? []) {
-      // Bank rim
       octx.save();
       octx.translate(lake.x, lake.y);
       octx.scale(1.16, 1.16);
@@ -641,46 +791,47 @@ function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): voi
       octx.fill();
       octx.restore();
 
-      // Water body
-      octx.fillStyle = lake.isVolcanicCrater ? '#0E7490' : '#22B8CF';
-      octx.strokeStyle = lake.isVolcanicCrater ? '#292524' : '#0E8DA3';
-      octx.lineWidth = 2.4;
+      octx.fillStyle = lake.isVolcanicCrater ? '#0E7490' : '#24B4C9';
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 2;
       drawSmoothClosedPolygon(octx, lake.points);
       octx.fill();
       octx.stroke();
 
-      // Inner shimmer highlight
       octx.save();
       octx.translate(lake.x, lake.y);
       octx.scale(0.68, 0.68);
       octx.translate(-lake.x, -lake.y);
-      octx.fillStyle = 'rgba(186, 230, 253, 0.42)';
+      octx.fillStyle = 'rgba(224, 247, 255, 0.42)';
       drawSmoothClosedPolygon(octx, lake.points);
       octx.fill();
       octx.restore();
     }
 
-    // Pre-bake tropical foliage (ferns, hibiscus flowers, beach crate supplies)
+    // Pre-bake tropical foliage (ink-outlined ferns, hibiscus flowers, beach crate supplies)
     for (const fol of island.foliage ?? []) {
       octx.save();
       octx.translate(fol.x, fol.y);
       octx.rotate(fol.rotation);
       if (fol.kind === 'CRATE_PILE') {
-        octx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+        octx.fillStyle = 'rgba(15, 23, 42, 0.22)';
         octx.fillRect(-7, -5, 16, 13);
-        octx.fillStyle = '#92400E';
-        octx.strokeStyle = '#451A03';
-        octx.lineWidth = 1.4;
+        octx.fillStyle = '#9A602E';
+        octx.strokeStyle = '#0F172A';
+        octx.lineWidth = 1.5;
         octx.fillRect(-8, -7, 10, 10);
         octx.strokeRect(-8, -7, 10, 10);
-        octx.fillStyle = '#B45309';
+        octx.fillStyle = '#B4743B';
         octx.fillRect(0, -3, 8, 8);
         octx.strokeRect(0, -3, 8, 8);
       } else if (fol.kind === 'FLOWERS') {
         octx.fillStyle = '#3F8A3A';
+        octx.strokeStyle = '#0F172A';
+        octx.lineWidth = 1.1;
         octx.beginPath();
         octx.arc(0, 0, fol.radius * 0.75, 0, Math.PI * 2);
         octx.fill();
+        octx.stroke();
         octx.fillStyle = fol.color;
         for (let k = 0; k < 4; k++) {
           const fa = (k / 4) * Math.PI * 2;
@@ -690,6 +841,8 @@ function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): voi
         }
       } else {
         octx.fillStyle = fol.color;
+        octx.strokeStyle = '#0F172A';
+        octx.lineWidth = 1;
         for (let f = 0; f < 5; f++) {
           const fa = (f / 5) * Math.PI * 2;
           octx.save();
@@ -697,28 +850,38 @@ function paintIslandTerrain(octx: CanvasRenderingContext2D, island: Island): voi
           octx.beginPath();
           octx.ellipse(fol.radius * 0.48, 0, fol.radius * 0.52, 2.7, 0, 0, Math.PI * 2);
           octx.fill();
+          octx.stroke();
           octx.restore();
         }
       }
       octx.restore();
     }
 
-    // Pre-bake static coastal rocks into island canvas
+    // Pre-bake static faceted coastal rocks with crisp dark-ink outlines & highlight facet
     for (const rock of island.rocks) {
       octx.save();
       octx.translate(rock.x, rock.y);
       octx.rotate(rock.rotation);
-      octx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      octx.fillStyle = 'rgba(15, 23, 42, 0.22)';
       octx.beginPath();
       octx.arc(3, 4, rock.radius, 0, Math.PI * 2);
       octx.fill();
 
-      octx.fillStyle = island.biome === 'VOLCANIC' ? '#57534E' : '#788496';
-      octx.strokeStyle = island.biome === 'VOLCANIC' ? '#292524' : '#525E70';
-      octx.lineWidth = 1.5;
+      octx.fillStyle = island.biome === 'VOLCANIC' ? '#6D655F' : '#A69D8D';
+      octx.strokeStyle = '#0F172A';
+      octx.lineWidth = 1.8;
       drawSmoothClosedPolygon(octx, rock.points);
       octx.fill();
       octx.stroke();
+
+      // Lighter top facet
+      octx.save();
+      octx.scale(0.55, 0.55);
+      octx.translate(-2, -2);
+      octx.fillStyle = island.biome === 'VOLCANIC' ? '#8A817A' : '#C6BDAD';
+      drawSmoothClosedPolygon(octx, rock.points);
+      octx.fill();
+      octx.restore();
       octx.restore();
     }
   }
@@ -831,41 +994,51 @@ function getPalmCanopySprite(frondCount: number, hasCoconuts: boolean): HTMLCanv
       pctx.save();
       pctx.rotate(a);
 
-      pctx.fillStyle = i % 2 === 0 ? '#1E7E45' : '#269452';
+      // Crisp geometric palm frond with dark ink outline + center midrib
+      pctx.fillStyle = i % 2 === 0 ? '#3E9A43' : '#50B44E';
+      pctx.strokeStyle = '#0F172A';
+      pctx.lineWidth = 1.6;
+      pctx.lineJoin = 'round';
       pctx.beginPath();
       pctx.moveTo(2, 0);
-      pctx.quadraticCurveTo(22, -13, 44, -2);
-      pctx.quadraticCurveTo(22, 12, 2, 0);
+      pctx.quadraticCurveTo(22, -12, 44, -1.5);
+      pctx.quadraticCurveTo(22, 11.5, 2, 0);
+      pctx.closePath();
       pctx.fill();
+      pctx.stroke();
 
-      pctx.strokeStyle = '#4ADE80';
+      pctx.strokeStyle = '#1E4620';
       pctx.lineWidth = 1.2;
-      pctx.globalAlpha = 0.45;
       pctx.beginPath();
       pctx.moveTo(4, 0);
-      pctx.quadraticCurveTo(22, -2, 39, -1);
+      pctx.quadraticCurveTo(22, -1.5, 40, -1);
       pctx.stroke();
-      pctx.globalAlpha = 1;
       pctx.restore();
     }
 
     if (hasCoconuts) {
-      pctx.fillStyle = '#5C3A1E';
+      pctx.fillStyle = '#6E4221';
+      pctx.strokeStyle = '#0F172A';
+      pctx.lineWidth = 1.2;
       [
-        { cx: -3, cy: 3 },
-        { cx: 3.5, cy: 2 },
-        { cx: 0, cy: -3.5 },
+        { cx: -3.2, cy: 3.2 },
+        { cx: 3.6, cy: 2.2 },
+        { cx: 0, cy: -3.6 },
       ].forEach((c) => {
         pctx.beginPath();
         pctx.arc(c.cx, c.cy, 3.6, 0, Math.PI * 2);
         pctx.fill();
+        pctx.stroke();
       });
     }
 
-    pctx.fillStyle = '#34B267';
+    pctx.fillStyle = '#63C25A';
+    pctx.strokeStyle = '#0F172A';
+    pctx.lineWidth = 1.4;
     pctx.beginPath();
     pctx.arc(0, 0, 5.2, 0, Math.PI * 2);
     pctx.fill();
+    pctx.stroke();
   }
   palmCanopyCache.set(key, canvas);
   return canvas;
@@ -881,38 +1054,53 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
     ctx.fillRect(-40, -38, 86, 84);
 
-    // Outer stepped stone terrace
-    ctx.fillStyle = '#64748B';
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
+    // Outer stepped mossy stone terrace (matches Ancient Ruin in vector_islands_sheet)
+    ctx.fillStyle = '#ACA490';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.roundRect(-42, -42, 84, 84, 4);
     ctx.fill();
     ctx.stroke();
 
-    // Moss patches
-    ctx.fillStyle = 'rgba(77, 124, 15, 0.55)';
+    // Flagstone seam lines & moss patches
+    ctx.strokeStyle = '#5D5647';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.arc(-28, -28, 11, 0, Math.PI * 2);
-    ctx.arc(26, 24, 12, 0, Math.PI * 2);
+    ctx.moveTo(-42, -14);
+    ctx.lineTo(42, -14);
+    ctx.moveTo(-42, 14);
+    ctx.lineTo(42, 14);
+    ctx.moveTo(-14, -42);
+    ctx.lineTo(-14, 42);
+    ctx.moveTo(14, -42);
+    ctx.lineTo(14, 42);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(74, 152, 68, 0.72)';
+    ctx.beginPath();
+    ctx.arc(-28, -28, 10, 0, Math.PI * 2);
+    ctx.arc(26, 24, 11, 0, Math.PI * 2);
     ctx.fill();
 
     // Second stepped tier
-    ctx.fillStyle = '#94A3B8';
-    ctx.strokeStyle = '#475569';
+    ctx.fillStyle = '#C8BFA9';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.roundRect(-28, -28, 56, 56, 3);
     ctx.fill();
     ctx.stroke();
 
     // Inner sanctum altar
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#8F8774';
     ctx.beginPath();
     ctx.roundRect(-14, -14, 28, 28, 2);
     ctx.fill();
+    ctx.stroke();
 
     // 4 Corner stone pillars
-    ctx.fillStyle = '#CBD5E1';
+    ctx.fillStyle = '#DDD6C3';
     [
       [-32, -32],
       [32, -32],
@@ -920,8 +1108,9 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
       [32, 32],
     ].forEach(([px, py]) => {
       ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.arc(px, py, 5.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     });
 
     // Flickering altar brazier flame
@@ -935,38 +1124,39 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.arc(0, 0, flicker, 0, Math.PI * 2);
     ctx.fill();
   } else if (lm.type === 'TOWER') {
-    // Watchtower shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
     ctx.beginPath();
     ctx.arc(6, 7, lm.radius + 2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Stone base
-    ctx.fillStyle = '#64748B';
-    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = '#9D9584';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, lm.radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Crenellations around tower rim
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = '#C7BEAA';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + lm.rotation;
       ctx.save();
       ctx.rotate(a);
       ctx.fillRect(lm.radius - 6, -4, 7, 8);
+      ctx.strokeRect(lm.radius - 6, -4, 7, 8);
       ctx.restore();
     }
 
-    // Wooden lookout deck
-    ctx.fillStyle = '#78350F';
+    ctx.fillStyle = '#855129';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(0, 0, lm.radius * 0.68, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
-    // Hatch & lookout lantern
     ctx.fillStyle = '#451A03';
     ctx.fillRect(-5, -5, 10, 10);
     const glow = 0.75 + Math.sin(timeSec * 5 + lm.y) * 0.2;
@@ -975,7 +1165,6 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.arc(9, -8, 4.5, 0, Math.PI * 2);
     ctx.fill();
   } else if (lm.type === 'VILLAGE') {
-    // Central cobblestone campfire ring
     ctx.fillStyle = 'rgba(120, 53, 15, 0.35)';
     ctx.beginPath();
     ctx.arc(0, 0, 14, 0, Math.PI * 2);
@@ -991,35 +1180,33 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.arc(0, 0, fireR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Thatched village huts around the campfire
     for (const hut of lm.subOffsets ?? []) {
       ctx.save();
       ctx.translate(hut.dx, hut.dy);
       ctx.rotate(hut.rot);
       ctx.scale(hut.scale, hut.scale);
 
-      // Shadow
       ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
       ctx.beginPath();
       ctx.roundRect(-15, -11, 34, 26, 4);
       ctx.fill();
 
-      // Timber walls edge
-      ctx.fillStyle = '#78350F';
+      ctx.fillStyle = '#7C4722';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.roundRect(-16, -13, 32, 26, 3);
       ctx.fill();
+      ctx.stroke();
 
-      // Thatched straw roof
-      ctx.fillStyle = '#D97706';
-      ctx.strokeStyle = '#92400E';
+      ctx.fillStyle = '#D98A36';
+      ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.roundRect(-15, -12, 30, 24, 3);
       ctx.fill();
       ctx.stroke();
 
-      // Roof ridge pole
       ctx.strokeStyle = '#FEF3C7';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1032,25 +1219,28 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
   } else if (lm.type === 'BASTION') {
     ctx.rotate(lm.rotation);
     // Stone Citadel Shadow
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
     ctx.beginPath();
     ctx.roundRect(-34, -32, 74, 72, 6);
     ctx.fill();
 
-    // Outer Battlement Walls
-    ctx.fillStyle = '#475569';
-    ctx.strokeStyle = '#1E293B';
+    // Outer Stone Battlement Walls (matches Stone Fort in vector_islands_sheet)
+    ctx.fillStyle = '#ACA390';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.roundRect(-34, -34, 68, 68, 5);
+    ctx.roundRect(-34, -34, 68, 68, 4);
     ctx.fill();
     ctx.stroke();
 
-    // Inner Wooden Courtyard Deck
-    ctx.fillStyle = '#7C4821';
+    // Inner Paved Courtyard
+    ctx.fillStyle = '#CFC6B2';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(-22, -22, 44, 44, 3);
+    ctx.roundRect(-22, -22, 44, 44, 2);
     ctx.fill();
+    ctx.stroke();
 
     // 4 Corner Turrets + Brass Cannons
     const corners: Array<[number, number, number]> = [
@@ -1060,23 +1250,26 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
       [32, 32, Math.PI * 0.25],
     ];
     for (const [cx, cy, ca] of corners) {
-      ctx.fillStyle = '#94A3B8';
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = '#1E293B';
-      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + Math.cos(ca) * 14, cy + Math.sin(ca) * 14);
       ctx.stroke();
+      ctx.strokeStyle = '#D4A449';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      ctx.fillStyle = '#C7BEAA';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(cx - 9, cy - 9, 18, 18, 2);
+      ctx.fill();
+      ctx.stroke();
     }
   } else if (lm.type === 'CAMP') {
-    // War Camp Bonfire
     const fireR = 5.5 + Math.sin(timeSec * 8 + lm.x) * 1.3;
     ctx.fillStyle = 'rgba(120, 53, 15, 0.42)';
     ctx.beginPath();
@@ -1091,7 +1284,6 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.arc(0, 0, fireR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Canvas Military Tents around bonfire
     const tentColors = ['#DC2626', '#D97706', '#2563EB', '#059669'];
     (lm.subOffsets ?? []).forEach((tent, idx) => {
       ctx.save();
@@ -1104,19 +1296,18 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
       ctx.roundRect(-12, -9, 28, 22, 3);
       ctx.fill();
 
-      ctx.fillStyle = '#F8FAFC';
-      ctx.strokeStyle = '#64748B';
-      ctx.lineWidth = 1.5;
+      ctx.fillStyle = '#EFE3C8';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.7;
       ctx.beginPath();
       ctx.roundRect(-13, -10, 26, 20, 2);
       ctx.fill();
       ctx.stroke();
 
-      // Colored canvas stripe & ridge
       ctx.fillStyle = tentColors[idx % tentColors.length];
-      ctx.fillRect(-13, -3, 26, 6);
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.8;
+      ctx.fillRect(-12, -3, 24, 6);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(-12, 0);
       ctx.lineTo(12, 0);
@@ -1124,21 +1315,19 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
       ctx.restore();
     });
   } else if (lm.type === 'OBELISK') {
-    // Stone Dais
     ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
     ctx.beginPath();
     ctx.arc(4, 5, 22, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#64748B';
-    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = '#ACA390';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, 0, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Tapered Monolith Shadow + Body
     ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -1149,14 +1338,13 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fill();
 
     ctx.fillStyle = '#1E293B';
-    ctx.strokeStyle = '#94A3B8';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.roundRect(-9, -9, 18, 18, 2);
     ctx.fill();
     ctx.stroke();
 
-    // Glowing Mystic Rune Crystal
     const pulse = 0.65 + Math.sin(timeSec * 3.5 + lm.x) * 0.28;
     ctx.fillStyle = `rgba(34, 211, 238, ${pulse * 0.4})`;
     ctx.beginPath();
@@ -1168,10 +1356,30 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fill();
   } else if (lm.type === 'RUINS') {
     ctx.rotate(lm.rotation);
-    // Cracked Ancient Flagstones
-    ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+    // Cracked Mossy Ancient Flagstones (matches Ancient Ruin in vector_islands_sheet)
+    ctx.fillStyle = '#B7AE9B';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(-30, -24, 60, 48, 4);
+    ctx.roundRect(-30, -24, 60, 48, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#5B5445';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-10, -24);
+    ctx.lineTo(-10, 24);
+    ctx.moveTo(10, -24);
+    ctx.lineTo(10, 24);
+    ctx.moveTo(-30, 0);
+    ctx.lineTo(30, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(74, 152, 68, 0.68)';
+    ctx.beginPath();
+    ctx.arc(-20, -14, 6.5, 0, Math.PI * 2);
+    ctx.arc(16, 12, 7.5, 0, Math.PI * 2);
     ctx.fill();
 
     // Mossy Broken Columns
@@ -1187,9 +1395,9 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
       ctx.arc(cx + 3, cy + 4, cr, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#CBD5E1';
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.6;
+      ctx.fillStyle = '#CFC7B4';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.7;
       ctx.beginPath();
       ctx.arc(cx, cy, cr, 0, Math.PI * 2);
       ctx.fill();
@@ -1197,24 +1405,22 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     }
 
     // Fallen Pillar
-    ctx.fillStyle = '#94A3B8';
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1.5;
+    ctx.fillStyle = '#B7AE9B';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.roundRect(-10, -4, 22, 8, 2);
     ctx.fill();
     ctx.stroke();
   } else if (lm.type === 'SHIPWRECK') {
     ctx.rotate(lm.rotation);
-    // Sand bank & hull shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
     ctx.beginPath();
     ctx.ellipse(3, 5, 32, 14, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Broken Weathered Hull
-    ctx.fillStyle = '#6B3F1D';
-    ctx.strokeStyle = '#3E220D';
+    ctx.fillStyle = '#7C4A22';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(30, 0);
@@ -1225,8 +1431,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fill();
     ctx.stroke();
 
-    // Exposed Wooden Deck Ribs
-    ctx.strokeStyle = '#A1622B';
+    ctx.strokeStyle = '#B57B45';
     ctx.lineWidth = 2.2;
     for (let rx = -14; rx <= 14; rx += 7) {
       ctx.beginPath();
@@ -1235,21 +1440,21 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
       ctx.stroke();
     }
 
-    // Snapped Fallen Mast
-    ctx.strokeStyle = '#451A03';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.4;
     ctx.beginPath();
     ctx.moveTo(-2, 0);
     ctx.lineTo(18, -18);
     ctx.stroke();
+    ctx.strokeStyle = '#6B3F1D';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
   } else if (lm.type === 'LIGHTHOUSE') {
-    // Stone base shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
     ctx.beginPath();
     ctx.arc(5, 6, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // Rotating translucent golden beam
     const beamAngle = timeSec * 1.1 + lm.rotation;
     ctx.save();
     ctx.rotate(beamAngle);
@@ -1264,10 +1469,9 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fill();
     ctx.restore();
 
-    // Red/White striped tower
     ctx.fillStyle = '#F8FAFC';
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, 18, 0, Math.PI * 2);
     ctx.fill();
@@ -1277,6 +1481,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.beginPath();
     ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
     ctx.fillStyle = '#FDE047';
     ctx.beginPath();
@@ -1287,29 +1492,31 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
     ctx.fillRect(-24, -18, 52, 40);
 
-    // Wooden market deck
-    ctx.fillStyle = '#92400E';
-    ctx.strokeStyle = '#451A03';
+    ctx.fillStyle = '#9C6635';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(-24, -18, 48, 36, 4);
     ctx.fill();
     ctx.stroke();
 
-    // Striped canopy awning
-    ctx.fillStyle = '#EA580C';
+    ctx.fillStyle = '#D97706';
     ctx.fillRect(-20, -14, 40, 16);
-    ctx.fillStyle = '#FEF3C7';
+    ctx.fillStyle = '#EFE3C8';
     ctx.fillRect(-12, -14, 8, 16);
     ctx.fillRect(4, -14, 8, 16);
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(-20, -14, 40, 16);
 
-    // Crates & barrels
-    ctx.fillStyle = '#D97706';
+    ctx.fillStyle = '#B57B45';
     ctx.fillRect(-16, 6, 10, 9);
-    ctx.fillStyle = '#B45309';
+    ctx.strokeRect(-16, 6, 10, 9);
+    ctx.fillStyle = '#855129';
     ctx.beginPath();
     ctx.arc(10, 10, 5.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   } else if (lm.type === 'SEA_ARCH') {
     ctx.rotate(lm.rotation);
     ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
@@ -1317,32 +1524,33 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.ellipse(4, 6, 28, 13, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Two stone arch pillars + bridge span
-    ctx.fillStyle = '#475569';
-    ctx.strokeStyle = '#1E293B';
+    ctx.fillStyle = '#9A9180';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(-18, 0, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
     ctx.arc(18, 0, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#B8AF9C';
     ctx.beginPath();
     ctx.roundRect(-22, -7, 44, 14, 5);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(22, 163, 74, 0.5)';
+    ctx.fillStyle = 'rgba(74, 152, 68, 0.6)';
     ctx.beginPath();
     ctx.arc(-8, -2, 6, 0, Math.PI * 2);
     ctx.arc(10, 2, 5, 0, Math.PI * 2);
     ctx.fill();
   } else if (lm.type === 'CITY_PLAZA') {
-    // Grand paved stone plaza circle for social gathering capitals
     ctx.fillStyle = 'rgba(203, 213, 225, 0.52)';
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(0, 0, lm.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -1367,17 +1575,18 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fill();
 
     ctx.fillStyle = '#CBD5E1';
-    ctx.strokeStyle = '#475569';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, 28, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#0EA5E9';
+    ctx.fillStyle = '#24B4C9';
     ctx.beginPath();
     ctx.arc(0, 0, 21, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
     const rippleR = 8 + ((timeSec * 12) % 12);
     ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
@@ -1387,9 +1596,12 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.stroke();
 
     ctx.fillStyle = '#E2E8F0';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(0, 0, 7, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   } else if (lm.type === 'TAVERN') {
     ctx.rotate(lm.rotation);
     ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
@@ -1397,34 +1609,35 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.roundRect(-30, -22, 64, 48, 6);
     ctx.fill();
 
-    ctx.fillStyle = '#78350F';
-    ctx.strokeStyle = '#451A03';
+    ctx.fillStyle = '#6B3F1D';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.roundRect(-32, -24, 64, 48, 5);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#B45309';
+    ctx.fillStyle = '#B46C34';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.roundRect(-27, -19, 54, 38, 4);
     ctx.fill();
+    ctx.stroke();
 
-    // Warm lantern glow outside tavern door
     const glow = 0.72 + Math.sin(timeSec * 6 + lm.x) * 0.2;
     ctx.fillStyle = `rgba(251, 191, 36, ${glow})`;
     ctx.beginPath();
     ctx.arc(0, 22, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#FEF3C7';
+    ctx.strokeStyle = '#EFE3C8';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(-26, 0);
     ctx.lineTo(26, 0);
     ctx.stroke();
   } else if (lm.type === 'ARENA_RING') {
-    // Sand & stone combat arena circle
     ctx.fillStyle = 'rgba(180, 83, 9, 0.24)';
     ctx.beginPath();
     ctx.arc(0, 0, lm.radius, 0, Math.PI * 2);
@@ -1445,7 +1658,6 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.stroke();
     ctx.restore();
 
-    // Center crossed blades emblem
     ctx.strokeStyle = 'rgba(251, 146, 60, 0.5)';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -1455,44 +1667,74 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.lineTo(-26, 26);
     ctx.stroke();
   } else if (lm.type === 'CAVE_ENTRANCE') {
-    // Rocky stone archway with dark cavern portal & hanging lantern
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+    // Faceted Rock Cave Archway (matches Cave Entrance in vector_islands_sheet)
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(4, 6, 30, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(4, 7, 33, 24, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#475569';
-    ctx.strokeStyle = '#1E293B';
-    ctx.lineWidth = 2.4;
+    // Sandy threshold floor
+    ctx.fillStyle = '#C9A472';
     ctx.beginPath();
-    ctx.arc(0, -2, 26, Math.PI * 0.85, Math.PI * 2.15);
-    ctx.lineTo(24, 18);
-    ctx.lineTo(-24, 18);
+    ctx.ellipse(0, 17, 19, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer faceted rock massif
+    ctx.fillStyle = '#8E8473';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-30, 18);
+    ctx.lineTo(-26, -4);
+    ctx.lineTo(-14, -22);
+    ctx.lineTo(4, -25);
+    ctx.lineTo(22, -16);
+    ctx.lineTo(31, 6);
+    ctx.lineTo(28, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Lighter rock highlight facets
+    ctx.fillStyle = '#ABA18E';
+    ctx.beginPath();
+    ctx.moveTo(-22, -2);
+    ctx.lineTo(-13, -20);
+    ctx.lineTo(3, -22);
+    ctx.lineTo(14, -10);
+    ctx.lineTo(-8, -7);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     // Dark cavern mouth
     ctx.fillStyle = '#090B12';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 4, 14, Math.PI, Math.PI * 2);
+    ctx.arc(0, 5, 14, Math.PI, Math.PI * 2);
     ctx.lineTo(14, 18);
     ctx.lineTo(-14, 18);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    // Pulsing purple/amber entrance beacon
+    // Pulsing mystic entrance beacon + glowing lantern
     const pulse = 0.65 + Math.sin(timeSec * 4 + lm.x) * 0.25;
     ctx.strokeStyle = `rgba(192, 132, 252, ${pulse})`;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 4, 20, 0, Math.PI * 2);
+    ctx.arc(0, 5, 20, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = '#FDE047';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(-18, 12, 3.6, 0, Math.PI * 2);
+    ctx.arc(-18, 12, 3.8, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   } else if (lm.type === 'SECRET_SHRINE') {
     ctx.rotate(lm.rotation);
     ctx.fillStyle = 'rgba(88, 28, 135, 0.35)';
@@ -1501,7 +1743,7 @@ function drawLandmark(ctx: CanvasRenderingContext2D, lm: Landmark, timeSec: numb
     ctx.fill();
 
     ctx.fillStyle = '#312E81';
-    ctx.strokeStyle = '#E879F9';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(0, 0, 26, 0, Math.PI * 2);
@@ -1526,7 +1768,6 @@ function drawWeaponPickup(ctx: CanvasRenderingContext2D, wp: WeaponPickup, timeS
   ctx.save();
   ctx.translate(wp.x, wp.y + bob);
 
-  // Glowing ring on sand
   ctx.strokeStyle = def.color;
   ctx.globalAlpha = 0.65;
   ctx.lineWidth = 2;
@@ -1535,16 +1776,18 @@ function drawWeaponPickup(ctx: CanvasRenderingContext2D, wp: WeaponPickup, timeS
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  // Wooden weapon crate
-  ctx.fillStyle = '#78350F';
-  ctx.strokeStyle = def.color;
+  ctx.fillStyle = '#855129';
+  ctx.strokeStyle = '#0F172A';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(-12, -10, 24, 20, 3);
   ctx.fill();
   ctx.stroke();
 
-  // Miniature weapon icon inside crate
+  ctx.strokeStyle = def.color;
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(-10, -8, 20, 16);
+
   ctx.strokeStyle = '#F8FAFC';
   ctx.lineWidth = 2.4;
   ctx.lineCap = 'round';
@@ -1567,6 +1810,7 @@ function drawIslandEnemy(ctx: CanvasRenderingContext2D, enemy: IslandEnemy, time
   const isFlashing = timeSec * 1000 - enemy.hitFlashTime < 120;
   const swingProg =
     enemy.attackSwingTime > 0 ? clamp((timeSec * 1000 - enemy.attackSwingTime) / 220, 0, 1) : 0;
+  const isOfficer = enemy.tier === 3 || enemy.role === 'LEADER';
 
   ctx.save();
   ctx.translate(enemy.x, enemy.y);
@@ -1588,83 +1832,149 @@ function drawIslandEnemy(ctx: CanvasRenderingContext2D, enemy: IslandEnemy, time
   ctx.rotate(enemy.angle);
   ctx.scale(tierScale, tierScale);
 
-  // Shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+  // Drop shadow
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
   ctx.beginPath();
   ctx.ellipse(2, 3, 11, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Feet
+  // Ink-outlined boots
   const stride = Math.sin(enemy.walkPhase) * 4;
   ctx.fillStyle = '#291206';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.ellipse(stride, -5.5, 4, 2.6, 0, 0, Math.PI * 2);
-  ctx.ellipse(-stride, 5.5, 4, 2.6, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Tunic / Armor
-  ctx.fillStyle = isFlashing
-    ? '#FCA5A5'
-    : enemy.tier === 3
-    ? '#1E293B'
-    : enemy.tier === 2
-    ? '#334155'
-    : '#475569';
-  ctx.strokeStyle = enemy.tier === 3 ? '#FBBF24' : enemy.tier === 2 ? '#94A3B8' : '#0F172A';
-  ctx.lineWidth = enemy.tier === 3 ? 2 : 1.2;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 8.5, 10, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(-stride, 5.5, 4, 2.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Pirate vest or Fort Captain navy/crimson coat
+  ctx.fillStyle = isFlashing
+    ? '#FCA5A5'
+    : isOfficer
+    ? '#1E293B'
+    : enemy.tier === 2
+    ? '#5C3A21'
+    : '#E7D5B8';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 8.6, 10.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Pirate sash / squad trim
+  ctx.strokeStyle = enemy.squadColor;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-4, -7);
+  ctx.lineTo(4, 7);
+  ctx.stroke();
+
+  // Gold epaulets for Tier 3 / Fort Captain
+  if (isOfficer) {
+    ctx.fillStyle = '#D4A449';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, -8.5, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 8.5, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
 
   // Tier 3 shield on left arm
   if (enemy.tier === 3 && enemy.combatStyle === 'MELEE') {
     ctx.fillStyle = enemy.squadColor;
-    ctx.strokeStyle = '#FBBF24';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(6, -8, 3, 6.8, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(6, -8.2, 3.2, 6.8, 0.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#D4A449';
+    ctx.beginPath();
+    ctx.arc(6, -8.2, 1.8, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Enemy weapon in hand
+  // Enemy weapon in hand (ink-outlined)
   if (enemy.combatStyle === 'MELEE') {
     ctx.save();
     ctx.rotate(swingProg > 0 ? Math.sin(swingProg * Math.PI) * 1.1 : -0.2);
-    ctx.strokeStyle = enemy.tier === 3 ? '#FDE68A' : '#E2E8F0';
-    ctx.lineWidth = enemy.tier === 3 ? 3.2 : 2.6;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.4;
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(6, 5);
     ctx.lineTo(enemy.tier === 3 ? 21 : 19, 2);
     ctx.stroke();
+    ctx.strokeStyle = enemy.tier === 3 ? '#FDE68A' : '#E2E8F0';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
     ctx.restore();
   } else {
-    ctx.strokeStyle = '#78350F';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.4;
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(4, 5);
     ctx.lineTo(enemy.tier >= 2 ? 20 : 18, 4);
     ctx.stroke();
+    ctx.strokeStyle = '#854D27';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
   }
 
-  // Head + Squad Bandana / Helm
-  ctx.fillStyle = isFlashing ? '#FECACA' : '#FDBA74';
+  // Head + Squad Bandana / Gold-trimmed Captain Tricorn
+  ctx.fillStyle = isFlashing ? '#FECACA' : '#E7A977';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.arc(1, 0, 6.8, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
-  ctx.fillStyle = enemy.squadColor;
-  ctx.beginPath();
-  ctx.arc(0, 0, 6.8, Math.PI * 0.45, Math.PI * 1.55);
-  ctx.fill();
-
-  // Leader or Tier 3 golden crest dot
-  if (enemy.role === 'LEADER' || enemy.tier === 3) {
-    ctx.fillStyle = '#FBBF24';
+  if (isOfficer) {
+    ctx.fillStyle = '#1E293B';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.arc(-1, 0, enemy.tier === 3 ? 3.2 : 2.6, 0, Math.PI * 2);
+    ctx.moveTo(8, 0);
+    ctx.lineTo(-6.2, -8.4);
+    ctx.lineTo(-4.5, 0);
+    ctx.lineTo(-6.2, 8.4);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#D4A449';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = enemy.squadColor;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 6.8, Math.PI * 0.35, Math.PI * 1.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Bandana tie tails
+    ctx.strokeStyle = enemy.squadColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -1.5);
+    ctx.lineTo(-9.5, -3.5);
+    ctx.moveTo(-6, 1.5);
+    ctx.lineTo(-9.5, 3.2);
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -1769,40 +2079,62 @@ function drawFortFlag(
     ctx.restore();
   }
 
-  // Stone bastion plinth shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+  // Stone bastion shadow
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
   ctx.beginPath();
-  ctx.arc(4, 5, 22, 0, Math.PI * 2);
+  ctx.roundRect(-21, -19, 46, 46, 4);
   ctx.fill();
 
-  // Octagonal / circular stone fort base
-  ctx.fillStyle = '#64748B';
-  ctx.strokeStyle = '#334155';
+  // Square Stone Fort Base with corner turrets (matches Stone Fort in vector_islands_sheet)
+  ctx.fillStyle = '#ACA390';
+  ctx.strokeStyle = '#0F172A';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.arc(0, 0, 21, 0, Math.PI * 2);
+  ctx.roundRect(-22, -22, 44, 44, 3);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#94A3B8';
+  ctx.fillStyle = '#CFC6B2';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(0, 0, 13, 0, Math.PI * 2);
+  ctx.roundRect(-13, -13, 26, 26, 2);
   ctx.fill();
+  ctx.stroke();
+
+  const fortCorners: Array<[number, number]> = [
+    [-20, -20],
+    [20, -20],
+    [-20, 20],
+    [20, 20],
+  ];
+  for (const [cx, cy] of fortCorners) {
+    ctx.fillStyle = '#C7BEAA';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - 5.5, cy - 5.5, 11, 11, 2);
+    ctx.fill();
+    ctx.stroke();
+  }
 
   // Flagpole mast
-  ctx.strokeStyle = '#451A03';
-  ctx.lineWidth = 3.6;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 4.6;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(0, -34);
+  ctx.stroke();
+  ctx.strokeStyle = '#5C3818';
+  ctx.lineWidth = 2.6;
   ctx.stroke();
 
   // Waving Faction Pennant
   const wave = Math.sin(timeSec * 5 + x * 0.05) * 3.5;
   ctx.fillStyle = display.color;
   ctx.strokeStyle = '#0F172A';
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(0, -34);
   ctx.quadraticCurveTo(14, -36 + wave, 28, -28 + wave * 0.7);
@@ -1814,10 +2146,13 @@ function drawFortFlag(
   ctx.stroke();
 
   // Gold finial on top of flagpole
-  ctx.fillStyle = '#FBBF24';
+  ctx.fillStyle = '#EAB94A';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(0, -35, 3.2, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
   if (hasIntactWall) {
     const bw = 46;
@@ -1862,6 +2197,9 @@ function drawAllySoldier(
     soldier.attackSwingTime > 0
       ? clamp((timeSec * 1000 - soldier.attackSwingTime) / 220, 0, 1)
       : 0;
+  const isHeavy = soldier.type === 'HEAVY_GUARD';
+  const isGrenadier = soldier.type === 'GRENADIER';
+  const isMusketeer = soldier.type === 'MUSKETEER';
 
   ctx.save();
   ctx.translate(soldier.x, soldier.y);
@@ -1870,9 +2208,9 @@ function drawAllySoldier(
     const auraColor =
       soldier.type === 'SWORDSMAN'
         ? '#38BDF8'
-        : soldier.type === 'HEAVY_GUARD'
+        : isHeavy
         ? '#FBBF24'
-        : soldier.type === 'GRENADIER'
+        : isGrenadier
         ? '#FB923C'
         : '#7DD3FC';
     ctx.strokeStyle = auraColor;
@@ -1896,120 +2234,214 @@ function drawAllySoldier(
   ctx.save();
   ctx.rotate(soldier.angle);
 
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+  // Drop shadow
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
   ctx.beginPath();
-  ctx.ellipse(2, 3, 10, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(2, 3, 10.5, 9.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Ink-outlined boots
   const stride = Math.sin(soldier.walkPhase) * 3.8;
-  ctx.fillStyle = '#3E2723';
+  ctx.fillStyle = '#3B2314';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.ellipse(stride, -5, 3.8, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-stride, 5, 3.8, 2.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(stride, -5.5, 3.8, 2.5, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  // Uniform coat in Player's Banner Color
-  const isHeavy = soldier.type === 'HEAVY_GUARD';
-  const isGrenadier = soldier.type === 'GRENADIER';
-  ctx.fillStyle = isFlashing ? '#FCA5A5' : bannerColor;
-  ctx.strokeStyle = isHeavy ? '#FBBF24' : isGrenadier ? '#FB923C' : '#0F172A';
-  ctx.lineWidth = isHeavy || isGrenadier ? 2.0 : 1.2;
+  ctx.stroke();
   ctx.beginPath();
-  ctx.ellipse(0, 0, isHeavy ? 9.5 : 8.4, isHeavy ? 11 : 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(-stride, 5.5, 3.8, 2.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
+  // Class-distinct tunic / armor matching vector_characters_sheet
+  const coatFill = isFlashing
+    ? '#FCA5A5'
+    : isHeavy
+    ? '#94A3B8'
+    : isMusketeer
+    ? '#1B6A47'
+    : isGrenadier
+    ? '#855129'
+    : '#EFE3C8';
+  ctx.fillStyle = coatFill;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, isHeavy ? 9.8 : 8.6, isHeavy ? 11.4 : 10.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Cross-belt / Banner color accent
+  ctx.strokeStyle = bannerColor;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-4, -7);
+  ctx.lineTo(4, 7);
+  ctx.stroke();
+
   if (isGrenadier) {
-    // Grenade satchel / ammo backpack
-    ctx.fillStyle = '#7C2D12';
-    ctx.strokeStyle = '#F59E0B';
-    ctx.lineWidth = 1.2;
+    // Grenade satchel backpack
+    ctx.fillStyle = '#6D3E1E';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.roundRect(-10, -6.5, 5.5, 13, 2);
+    ctx.roundRect(-10.5, -6.5, 5.5, 13, 2);
     ctx.fill();
     ctx.stroke();
   }
 
-  // Weapon
+  // Class Weapons & Shields
   if (soldier.type === 'SWORDSMAN') {
-    ctx.save();
-    ctx.rotate(swingProg > 0 ? Math.sin(swingProg * Math.PI) * 1.2 : -0.25);
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.lineWidth = 2.6;
+    // Round wooden buckler with brass boss
+    ctx.fillStyle = '#855129';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(6, 5);
-    ctx.lineTo(20, 2);
-    ctx.stroke();
-    ctx.restore();
-  } else if (soldier.type === 'HEAVY_GUARD') {
-    // Left arm shield
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#FBBF24';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(7, -8, 3.2, 7.5, 0.25, 0, Math.PI * 2);
+    ctx.ellipse(6.5, -8.5, 3.2, 6.2, 0.25, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#D4A449';
+    ctx.beginPath();
+    ctx.arc(6.5, -8.5, 1.6, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Heavy Battleaxe
+    // Ink-outlined cutlass
+    ctx.save();
+    ctx.rotate(swingProg > 0 ? Math.sin(swingProg * Math.PI) * 1.2 : -0.25);
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(6, 5.5);
+    ctx.lineTo(20, 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.restore();
+  } else if (isHeavy) {
+    // Steel kite shield with gold crest
+    ctx.fillStyle = '#CBD5E1';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(7, -8.5, 3.5, 7.8, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#D4A449';
+    ctx.beginPath();
+    ctx.arc(7, -8.5, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ink-outlined Heavy Battleaxe
     ctx.save();
     ctx.rotate(swingProg > 0 ? Math.sin(swingProg * Math.PI) * 1.35 : -0.35);
-    ctx.strokeStyle = '#78350F';
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.2;
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(5, 6);
     ctx.lineTo(21, 3);
     ctx.stroke();
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
     ctx.fillStyle = '#E2E8F0';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(19, 1, 5.2, -Math.PI * 0.45, Math.PI * 0.45);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
-  } else if (soldier.type === 'GRENADIER') {
-    // Brass hand-mortar / blunderbuss
-    ctx.strokeStyle = '#D97706';
-    ctx.lineWidth = 4.2;
+  } else if (isGrenadier) {
+    // Brass hand-mortar + lit iron bomb
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 5.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(4, 5);
     ctx.lineTo(18, 4);
     ctx.stroke();
-    ctx.fillStyle = '#FDE047';
+    ctx.strokeStyle = '#D4A449';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.fillStyle = '#1E293B';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(19, 4, 2.5, 0, Math.PI * 2);
+    ctx.arc(10, -7, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(12.2, -9.2, 1.9, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    ctx.strokeStyle = '#1E293B';
-    ctx.lineWidth = 3;
+    // Long oak & steel musket
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(4, 5);
-    ctx.lineTo(20, 4);
+    ctx.moveTo(3, 5);
+    ctx.lineTo(22, 3.5);
+    ctx.stroke();
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
   }
 
-  // Helmet / Tri-corner hat
-  ctx.fillStyle = isFlashing ? '#FECACA' : '#FDE68A';
+  // Head
+  ctx.fillStyle = isFlashing ? '#FECACA' : '#F3C692';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.arc(1, 0, isHeavy ? 7 : 6.4, 0, Math.PI * 2);
+  ctx.arc(1.2, 0, isHeavy ? 6.8 : 6.4, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
-  ctx.fillStyle = isHeavy
-    ? '#F59E0B'
-    : soldier.type === 'SWORDSMAN'
-    ? '#CBD5E1'
-    : isGrenadier
-    ? '#7F1D1D'
-    : '#1E293B';
-  ctx.beginPath();
-  ctx.arc(0, 0, isHeavy ? 7 : 6.4, Math.PI * 0.45, Math.PI * 1.55);
-  ctx.fill();
-
-  if (isGrenadier) {
-    // Crimson shako plume
+  // Top-down hat / helmet
+  if (isHeavy) {
+    ctx.fillStyle = '#94A3B8';
+    ctx.beginPath();
+    ctx.arc(0, 0, 7.2, Math.PI * 0.35, Math.PI * 1.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (isMusketeer) {
+    ctx.fillStyle = '#1B6A47';
+    ctx.beginPath();
+    ctx.arc(-0.5, 0, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#EFE3C8';
+    ctx.beginPath();
+    ctx.ellipse(-3, -4, 3.5, 1.5, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (isGrenadier) {
+    ctx.fillStyle = '#1B6A47';
+    ctx.beginPath();
+    ctx.arc(-0.5, 0, 6.6, Math.PI * 0.35, Math.PI * 1.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = '#FB923C';
     ctx.beginPath();
-    ctx.arc(-2, 0, 2.6, 0, Math.PI * 2);
+    ctx.arc(-2, 0, 2.4, 0, Math.PI * 2);
     ctx.fill();
+  } else {
+    // Tricorn hat
+    ctx.fillStyle = '#5C3A1E';
+    ctx.beginPath();
+    ctx.moveTo(6.5, 0);
+    ctx.lineTo(-5.5, -7);
+    ctx.lineTo(-4.2, 0);
+    ctx.lineTo(-5.5, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -2051,14 +2483,20 @@ function drawPalmTree(
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.strokeStyle = '#6B4423';
-  ctx.lineWidth = 7 * scale;
+  const leanX = Math.cos(rotation) * 10 * scale;
+  const leanY = Math.sin(rotation) * 10 * scale;
+
+  // Ink-outlined palm trunk
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 9.4 * scale;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  const leanX = Math.cos(rotation) * 10 * scale;
-  const leanY = Math.sin(rotation) * 10 * scale;
   ctx.quadraticCurveTo(leanX * 0.4, leanY * 0.4 - 4 * scale, leanX, leanY);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#7C4A22';
+  ctx.lineWidth = 6.2 * scale;
   ctx.stroke();
 
   ctx.translate(leanX, leanY);
@@ -2076,60 +2514,65 @@ function drawDugCrater(ctx: CanvasRenderingContext2D, crater: DigCrater) {
   const depth = crater.depth || 1;
   const r = crater.radius * (1 + (depth - 1) * 0.14);
 
-  ctx.fillStyle = depth >= 2 ? '#CFA45E' : '#DFBC7E';
-  ctx.beginPath();
-  ctx.ellipse(0, 0, r * 1.25, r * 1.05, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = depth === 1 ? '#9E7346' : '#855832';
-  ctx.beginPath();
-  ctx.ellipse(0, 0.8, r * 0.96, r * 0.78, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (depth >= 2) {
-    ctx.fillStyle = '#5A381D';
-    ctx.beginPath();
-    ctx.ellipse(-1, 2, r * 0.68, r * 0.54, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  if (depth >= 3) {
-    ctx.fillStyle = '#38210F';
-    ctx.beginPath();
-    ctx.ellipse(-1.5, 3, r * 0.44, r * 0.34, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.strokeStyle = 'rgba(255, 241, 210, 0.38)';
+  // Outer raised sand rim (matches Sand X-crater in vector_islands_sheet)
+  ctx.fillStyle = depth >= 2 ? '#DFB873' : '#EAC889';
+  ctx.strokeStyle = 'rgba(130, 88, 42, 0.55)';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.ellipse(0, 0, r * 0.96, r * 0.78, 0, Math.PI * 0.95, Math.PI * 1.85);
+  ctx.ellipse(0, 0, r * 1.24, r * 1.06, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
 
+  // Dug X-shaped trench
+  ctx.strokeStyle = depth >= 2 ? '#8B5E34' : '#A47546';
+  ctx.lineWidth = Math.max(5.5, r * 0.36);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.72, -r * 0.62);
+  ctx.lineTo(r * 0.72, r * 0.62);
+  ctx.moveTo(r * 0.72, -r * 0.62);
+  ctx.lineTo(-r * 0.72, r * 0.62);
+  ctx.stroke();
+
+  // Deep central pit shadow
+  ctx.fillStyle = depth >= 3 ? '#462913' : depth === 2 ? '#5D391D' : '#7C4F29';
+  ctx.beginPath();
+  ctx.ellipse(0, 1, r * 0.52, r * 0.44, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Scattered sand clods & pebbles
   ctx.fillStyle = depth >= 2 ? '#6E4726' : '#8F643B';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 0.8;
   const clodCount = 4 + depth * 2;
   for (let i = 0; i < clodCount; i++) {
     const a = (i / clodCount) * Math.PI * 2 + 0.4;
     const distR = r * (1.02 + (i % 2) * 0.16);
-    const sz = 2.4 + (i % 3) * 0.85;
+    const sz = 2.2 + (i % 3) * 0.8;
     ctx.beginPath();
     ctx.arc(Math.cos(a) * distR, Math.sin(a) * distR * 0.88, sz, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
 
+  // Ink-outlined Gold/Wood Treasure Chest if treasure was unearthed
   if (crater.foundTreasure) {
-    ctx.fillStyle = '#92400E';
-    ctx.strokeStyle = '#F59E0B';
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = '#9C622B';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.roundRect(-8, -6, 16, 12, 2.5);
+    ctx.roundRect(-9, -7, 18, 14, 2.5);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#FBBF24';
+    ctx.fillStyle = '#EAB94A';
+    ctx.fillRect(-9, -1.5, 18, 3);
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -2147,10 +2590,13 @@ function drawTraderDock(
   ctx.translate(dockX, dockY);
   ctx.rotate(angle);
 
-  ctx.fillStyle = 'rgba(7, 36, 48, 0.25)';
+  ctx.fillStyle = 'rgba(7, 36, 48, 0.28)';
   ctx.fillRect(-6, -15, 62, 34);
 
-  ctx.fillStyle = '#4A2C16';
+  // Dark ink-outlined timber mooring posts
+  ctx.fillStyle = '#5C3818';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.6;
   [
     [4, -14],
     [4, 14],
@@ -2162,18 +2608,20 @@ function drawTraderDock(
     ctx.beginPath();
     ctx.arc(px, py, 3.8, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   });
 
-  ctx.fillStyle = '#9C6635';
-  ctx.strokeStyle = '#5C3818';
-  ctx.lineWidth = 1.5;
+  // Planked wooden pier deck (matches wooden dock in vector_islands_sheet)
+  ctx.fillStyle = '#A86E39';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(-8, -14, 58, 28, 3);
   ctx.fill();
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(74, 44, 22, 0.45)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(42, 24, 10, 0.52)';
+  ctx.lineWidth = 1.1;
   for (let px = -2; px <= 44; px += 7) {
     ctx.beginPath();
     ctx.moveTo(px, -13);
@@ -2181,18 +2629,32 @@ function drawTraderDock(
     ctx.stroke();
   }
 
+  // Dockside wooden supply crate & barrel
+  ctx.fillStyle = '#855129';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.4;
+  ctx.fillRect(10, 4, 9, 8);
+  ctx.strokeRect(10, 4, 9, 8);
+
+  // Striped trader canopy
   ctx.fillStyle = '#D97706';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.roundRect(-24, -17, 20, 34, 4);
   ctx.fill();
-  ctx.fillStyle = '#FEF3C7';
-  ctx.fillRect(-20, -17, 6, 34);
+  ctx.stroke();
+  ctx.fillStyle = '#EFE3C8';
+  ctx.fillRect(-20, -16, 6, 32);
 
   const glow = 0.65 + Math.sin(timeSec * 3.5) * 0.2;
   ctx.fillStyle = `rgba(251, 191, 36, ${nearDock ? 0.95 : glow * 0.6})`;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(46, -11, nearDock ? 5.5 : 4, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
   ctx.restore();
 }
@@ -2216,14 +2678,24 @@ function drawSideCannons(
   offsets.forEach((ox) => {
     [-1, 1].forEach((side) => {
       const yBase = side * (halfBeam - 2);
-      const yTip = side * (halfBeam + 5.5);
+      const yTip = side * (halfBeam + 5.8);
 
       ctx.fillStyle = portColor;
-      ctx.fillRect(ox - 2.6, yBase - 2, 5.2, 4);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1;
+      ctx.fillRect(ox - 2.8, yBase - 2, 5.6, 4);
+      ctx.strokeRect(ox - 2.8, yBase - 2, 5.6, 4);
+
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ox, yBase);
+      ctx.lineTo(ox, yTip);
+      ctx.stroke();
 
       ctx.strokeStyle = barrelColor;
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = 'round';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(ox, yBase);
       ctx.lineTo(ox, yTip);
@@ -2242,10 +2714,10 @@ function drawMastAndSail(
   hasGoldTrim: boolean
 ) {
   if (isSailing) {
-    const billow = 6.5 + speedRatio * 7.5 + Math.sin(timeSec * 4 + mx * 0.2) * 1.4;
-    ctx.fillStyle = hasGoldTrim ? '#FFFBEB' : '#FFFDF7';
-    ctx.strokeStyle = hasGoldTrim ? '#F59E0B' : '#CBD5E1';
-    ctx.lineWidth = hasGoldTrim ? 1.7 : 1.4;
+    const billow = 7 + speedRatio * 7.5 + Math.sin(timeSec * 4 + mx * 0.2) * 1.3;
+    ctx.fillStyle = hasGoldTrim ? '#F6E7C1' : '#EFE3C8';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(mx, -sailHalfSpan);
     ctx.quadraticCurveTo(mx + billow, 0, mx, sailHalfSpan);
@@ -2253,27 +2725,46 @@ function drawMastAndSail(
     ctx.fill();
     ctx.stroke();
 
+    // Sail stitch seam
+    ctx.strokeStyle = hasGoldTrim ? '#D4A449' : 'rgba(122, 92, 54, 0.42)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(mx + billow * 0.35, -sailHalfSpan * 0.45);
+    ctx.quadraticCurveTo(mx + billow * 0.56, 0, mx + billow * 0.35, sailHalfSpan * 0.45);
+    ctx.stroke();
+
     // Yardarm wooden spar
-    ctx.strokeStyle = '#5C3818';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(mx, -sailHalfSpan - 1);
+    ctx.lineTo(mx, sailHalfSpan + 1);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#6D4220';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(mx, -sailHalfSpan - 1);
     ctx.lineTo(mx, sailHalfSpan + 1);
     ctx.stroke();
   } else {
-    ctx.fillStyle = '#F8FAFC';
-    ctx.strokeStyle = '#CBD5E1';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = '#EFE3C8';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.roundRect(mx - 2.2, -sailHalfSpan * 0.82, 4.4, sailHalfSpan * 1.64, 2);
+    ctx.roundRect(mx - 2.4, -sailHalfSpan * 0.84, 4.8, sailHalfSpan * 1.68, 2);
     ctx.fill();
     ctx.stroke();
   }
 
-  ctx.fillStyle = '#451A03';
+  // Mast cap / crow's nest
+  ctx.fillStyle = hasGoldTrim ? '#D4A449' : '#5C3818';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.arc(mx, 0, 2.9, 0, Math.PI * 2);
+  ctx.arc(mx, 0, 3.2, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 }
 
 function drawBoat(
@@ -2306,18 +2797,19 @@ function drawBoat(
   ctx.rotate(angle);
   ctx.scale(spec.scale, spec.scale);
 
-  // Water ripple outline around hull
-  ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 + speedRatio * 0.25})`;
-  ctx.lineWidth = 1.9;
+  // Clean vector seafoam wake arc around hull
+  ctx.strokeStyle = `rgba(241, 250, 255, ${0.34 + speedRatio * 0.32})`;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(31, 0);
-  ctx.quadraticCurveTo(10, -21, -24, -14);
-  ctx.lineTo(-24, 14);
-  ctx.quadraticCurveTo(10, 21, 31, 0);
+  ctx.quadraticCurveTo(11, -21, -24, -14);
+  ctx.moveTo(31, 0);
+  ctx.quadraticCurveTo(11, 21, -24, 14);
   ctx.stroke();
 
   // Hull shadow
-  ctx.fillStyle = 'rgba(5, 28, 40, 0.34)';
+  ctx.fillStyle = 'rgba(5, 28, 40, 0.36)';
   ctx.beginPath();
   ctx.moveTo(30, 4);
   ctx.quadraticCurveTo(8, -16, -22, -10);
@@ -2325,11 +2817,45 @@ function drawBoat(
   ctx.quadraticCurveTo(8, 22, 30, 4);
   ctx.fill();
 
-  // Bowsprit spar & triangular jib sail on Cutter+ classes
+  // Tier 1 Raft Sloop (matches 1. Raft Sloop in vector_ships_sheet)
+  if (boatLevel <= 1) {
+    const logXs = [-14, -9, -4, 1, 6, 11];
+    for (let i = 0; i < logXs.length; i++) {
+      ctx.fillStyle = hitFlash ? '#FCA5A5' : i % 2 === 0 ? '#A8713E' : '#956133';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(logXs[i], -12.5, 4.8, 25, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Cross lashed beams
+    ctx.fillStyle = '#734520';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(-15, -9, 32, 3.2);
+    ctx.strokeRect(-15, -9, 32, 3.2);
+    ctx.fillRect(-15, 5.8, 32, 3.2);
+    ctx.strokeRect(-15, 5.8, 32, 3.2);
+
+    drawSideCannons(ctx, cannonCountPerSide, 12.5, '#334155', '#5C3818');
+    drawMastAndSail(ctx, 1, 14.5, isSailing, speedRatio, timeSec, false);
+    ctx.restore();
+    return;
+  }
+
+  // Bowsprit spar & triangular jib sail on Brigantine+ classes
   if (spec.hasBowsprit) {
-    ctx.strokeStyle = spec.hasGoldTrim ? '#D97706' : '#6B4423';
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.2;
     ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(24, 0);
+    ctx.lineTo(39, 0);
+    ctx.stroke();
+
+    ctx.strokeStyle = spec.hasGoldTrim ? '#D4A449' : '#7C4A22';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(24, 0);
     ctx.lineTo(39, 0);
@@ -2337,22 +2863,25 @@ function drawBoat(
 
     if (isSailing) {
       const jibBillow = 3.5 + speedRatio * 3;
-      ctx.fillStyle = '#FFFDF7';
+      ctx.fillStyle = '#EFE3C8';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(37, 0);
       ctx.quadraticCurveTo(28, jibBillow, 21, 0);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     }
   }
 
   // Side cannon ports & barrels
   drawSideCannons(ctx, cannonCountPerSide, 14, '#334155', '#78350F');
 
-  // Outer hull
-  ctx.fillStyle = hitFlash ? '#FCA5A5' : spec.hasGoldTrim ? '#6B3E1B' : '#8B5A2B';
-  ctx.strokeStyle = spec.hasGoldTrim ? '#F59E0B' : '#4A2C11';
-  ctx.lineWidth = spec.hasGoldTrim ? 2.2 : 2;
+  // Outer hull with dark ink outline (and brass gunwale trim on Armored Flagship)
+  ctx.fillStyle = hitFlash ? '#FCA5A5' : spec.hasGoldTrim ? '#74421B' : '#855129';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(28, 0);
   ctx.quadraticCurveTo(8, -18, -22, -13);
@@ -2362,8 +2891,22 @@ function drawBoat(
   ctx.fill();
   ctx.stroke();
 
+  if (spec.hasGoldTrim) {
+    ctx.strokeStyle = '#EAB94A';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(26.5, 0);
+    ctx.quadraticCurveTo(7.5, -16.2, -20.5, -11.5);
+    ctx.lineTo(-20.5, 11.5);
+    ctx.quadraticCurveTo(7.5, 16.2, 26.5, 0);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
   // Inner deck planks
-  ctx.fillStyle = hitFlash ? '#FECACA' : '#C48A52';
+  ctx.fillStyle = hitFlash ? '#FECACA' : '#CA9056';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(22, 0);
   ctx.quadraticCurveTo(6, -13, -18, -9);
@@ -2371,40 +2914,68 @@ function drawBoat(
   ctx.quadraticCurveTo(6, 13, 22, 0);
   ctx.closePath();
   ctx.fill();
-
-  // Plank seams
-  ctx.strokeStyle = 'rgba(115, 69, 32, 0.35)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(-16, -4);
-  ctx.lineTo(15, -4);
-  ctx.moveTo(-16, 4);
-  ctx.lineTo(15, 4);
   ctx.stroke();
 
-  // Raised Quarterdeck / Stern Cabin on Sloop+ classes
+  // Plank seams & deck cargo grate hatch
+  ctx.strokeStyle = 'rgba(92, 54, 24, 0.42)';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-16, -4.5);
+  ctx.lineTo(15, -4.5);
+  ctx.moveTo(-16, 4.5);
+  ctx.lineTo(15, 4.5);
+  ctx.stroke();
+
+  ctx.fillStyle = '#5C3818';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-4, -3.5, 7, 7, 1);
+  ctx.fill();
+  ctx.stroke();
+
+  // Raised Quarterdeck / Stern Cabin
   if (spec.hasQuarterdeck) {
-    ctx.fillStyle = '#7C4821';
-    ctx.strokeStyle = spec.hasGoldTrim ? '#FBBF24' : '#4A2C11';
+    ctx.fillStyle = '#73421D';
+    ctx.strokeStyle = spec.hasGoldTrim ? '#EAB94A' : '#0F172A';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.roundRect(-20, -10.5, 11, 21, 2.5);
     ctx.fill();
     ctx.stroke();
 
-    // Stern brass/gold lanterns
+    // Stern brass lanterns
     ctx.fillStyle = '#FDE047';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.arc(-20.5, -7, 2.2, 0, Math.PI * 2);
-    ctx.arc(-20.5, 7, 2.2, 0, Math.PI * 2);
+    ctx.arc(-20.5, -7, 2.1, 0, Math.PI * 2);
     ctx.fill();
-  } else {
-    ctx.fillStyle = '#734520';
-    ctx.fillRect(-13, -9, 5, 18);
-    ctx.fillRect(4, -9, 5, 18);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-20.5, 7, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
 
-  // 1, 2, or 3 Masts & Sails depending on Ship Class!
+  // Emerald captain pennant streaming behind mast on Galleon+
+  if (spec.masts >= 2) {
+    const wave = Math.sin(timeSec * 6) * 2.2;
+    ctx.fillStyle = '#1B6A47';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-10, 0);
+    ctx.quadraticCurveTo(-18, -3 + wave, -27, -2 + wave);
+    ctx.lineTo(-24, 0.5 + wave);
+    ctx.lineTo(-27, 3 + wave);
+    ctx.quadraticCurveTo(-18, 2 + wave, -10, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 1, 2, or 3 Masts & Sails
   if (spec.masts === 1) {
     drawMastAndSail(ctx, 2, 16, isSailing, speedRatio, timeSec, spec.hasGoldTrim);
   } else if (spec.masts === 2) {
@@ -2429,7 +3000,7 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
   ctx.translate(enemy.x, enemy.y);
   if (enemy.isEventBoss) {
     const pulse = 1 + Math.sin(timeSec * 4.5) * 0.08;
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
+    ctx.strokeStyle = 'rgba(234, 185, 74, 0.82)';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.arc(0, 0, 44 * scale * 0.85 * pulse, 0, Math.PI * 2);
@@ -2448,9 +3019,10 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
 
   drawSideCannons(ctx, cannonCount, 15, '#1E293B', '#450A0A');
 
+  // Outer hull with dark ink outline
   ctx.fillStyle = isFlashing ? '#FCA5A5' : faction.hullColor;
-  ctx.strokeStyle = enemy.tier === 3 ? '#FBBF24' : '#1E293B';
-  ctx.lineWidth = enemy.tier === 3 ? 2.6 : 2.2;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(32, 0);
   ctx.quadraticCurveTo(9, -20, -25, -14);
@@ -2460,7 +3032,16 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = isFlashing ? '#FECACA' : '#6D3B1E';
+  if (enemy.tier === 3) {
+    ctx.strokeStyle = '#EAB94A';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
+  // Planked deck & center grate
+  ctx.fillStyle = isFlashing ? '#FECACA' : '#965F33';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(25, 0);
   ctx.quadraticCurveTo(7, -14, -20, -9.5);
@@ -2468,11 +3049,20 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
   ctx.quadraticCurveTo(7, 14, 25, 0);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#4A2B13';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-8, -3.5, 7, 7, 1);
+  ctx.fill();
+  ctx.stroke();
 
   const billow = 10 + Math.sin(timeSec * 4.2 + enemy.patrolAngle) * 1.8;
   ctx.fillStyle = faction.sailColor;
   ctx.strokeStyle = '#0F172A';
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.7;
   ctx.beginPath();
   ctx.moveTo(3, -19);
   ctx.quadraticCurveTo(3 + billow, 0, 3, 19);
@@ -2480,8 +3070,7 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
   ctx.fill();
   ctx.stroke();
 
-  if (enemy.tier === 3) {
-    // Fore-mast sail on Tier 3 Flagships
+  if (enemy.tier >= 2) {
     ctx.beginPath();
     ctx.moveTo(15, -13);
     ctx.quadraticCurveTo(15 + billow * 0.75, 0, 15, 13);
@@ -2489,6 +3078,13 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
     ctx.fill();
     ctx.stroke();
   }
+
+  // Mast cap
+  ctx.fillStyle = '#3B2312';
+  ctx.beginPath();
+  ctx.arc(3, 0, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 
   ctx.strokeStyle = enemy.isHealer ? '#34D399' : '#F8FAFC';
   ctx.lineWidth = enemy.isHealer ? 2.4 : 1.6;
@@ -2507,7 +3103,7 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
   const by = enemy.y - (enemy.tier === 3 ? 42 : 36);
   const hpPct = clamp(enemy.hp / enemy.maxHp, 0, 1);
 
-  ctx.fillStyle = 'rgba(7, 25, 36, 0.8)';
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
   ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
   ctx.fillStyle = faction.color;
   ctx.fillRect(bx, by, barW * hpPct, barH);
@@ -2527,7 +3123,7 @@ function drawAllyShip(
   ctx.rotate(ship.angle);
   ctx.scale(1.06, 1.06);
 
-  ctx.fillStyle = 'rgba(5, 20, 32, 0.3)';
+  ctx.fillStyle = 'rgba(5, 20, 32, 0.32)';
   ctx.beginPath();
   ctx.moveTo(30, 4);
   ctx.quadraticCurveTo(8, -16, -22, -10);
@@ -2537,8 +3133,8 @@ function drawAllyShip(
 
   drawSideCannons(ctx, 2, 14, '#334155', '#78350F');
 
-  ctx.fillStyle = isFlashing ? '#FCA5A5' : '#7C4821';
-  ctx.strokeStyle = bannerColor;
+  ctx.fillStyle = isFlashing ? '#FCA5A5' : '#7C4A22';
+  ctx.strokeStyle = '#0F172A';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(28, 0);
@@ -2549,7 +3145,9 @@ function drawAllyShip(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = isFlashing ? '#FECACA' : '#C48A52';
+  ctx.fillStyle = isFlashing ? '#FECACA' : '#CA9056';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(22, 0);
   ctx.quadraticCurveTo(6, -13, -18, -9);
@@ -2557,11 +3155,12 @@ function drawAllyShip(
   ctx.quadraticCurveTo(6, 13, 22, 0);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
 
   const billow = 9 + Math.sin(timeSec * 4 + ship.slotIndex) * 1.6;
-  ctx.fillStyle = '#FFFDF7';
-  ctx.strokeStyle = bannerColor;
-  ctx.lineWidth = 1.8;
+  ctx.fillStyle = sailColor || '#1B6A47';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.7;
   ctx.beginPath();
   ctx.moveTo(2, -16);
   ctx.quadraticCurveTo(2 + billow, 0, 2, 16);
@@ -2569,9 +3168,18 @@ function drawAllyShip(
   ctx.fill();
   ctx.stroke();
 
-  // Pennant stripe on sail
-  ctx.fillStyle = sailColor;
-  ctx.fillRect(2 + billow * 0.25, -4, 4, 8);
+  ctx.fillStyle = '#EFE3C8';
+  ctx.beginPath();
+  ctx.moveTo(13, -11);
+  ctx.quadraticCurveTo(13 + billow * 0.65, 0, 13, 11);
+  ctx.quadraticCurveTo(13 + billow * 0.25, 0, 13, -11);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = bannerColor;
+  ctx.beginPath();
+  ctx.arc(2, 0, 2.8, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.restore();
 
@@ -2580,7 +3188,7 @@ function drawAllyShip(
     const barH = 4;
     const bx = ship.x - barW / 2;
     const by = ship.y - 32;
-    ctx.fillStyle = 'rgba(7, 25, 36, 0.8)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
     ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
     ctx.fillStyle = bannerColor;
     ctx.fillRect(bx, by, barW * clamp(ship.hp / ship.maxHp, 0, 1), barH);
@@ -2596,7 +3204,8 @@ function drawPlayer(
   digAnimProgress: number,
   attackAnimProgress: number,
   equippedWeapon: WeaponId | null,
-  hitFlash: boolean
+  hitFlash: boolean,
+  coatColor = '#1E3A5F'
 ) {
   ctx.save();
   ctx.translate(x, y);
@@ -2607,27 +3216,49 @@ function drawPlayer(
     ctx.translate(lunge, 0);
   }
 
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
   ctx.beginPath();
-  ctx.ellipse(2, 3, 12, 11, 0, 0, Math.PI * 2);
+  ctx.ellipse(2, 3, 12.5, 11.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const stride = Math.sin(walkPhase) * 4.5;
-  ctx.fillStyle = '#451A03';
+  ctx.fillStyle = '#3B2314';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
   ctx.ellipse(stride, -6, 4.5, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
   ctx.ellipse(-stride, 6, 4.5, 3, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
-  ctx.fillStyle = '#92400E';
+  // Leather pack
+  ctx.fillStyle = '#7C4722';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.roundRect(-12, -7, 7, 14, 3);
   ctx.fill();
+  ctx.stroke();
 
-  ctx.fillStyle = hitFlash ? '#FCA5A5' : '#0F766E';
+  // Captain coat (deep navy-oak or remote banner color) matching vector_characters_sheet
+  ctx.fillStyle = hitFlash ? '#FCA5A5' : coatColor;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.9;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 9, 11, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 9.5, 11.5, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
+
+  // Brass shoulder epaulets
+  ctx.fillStyle = '#D4A449';
+  ctx.beginPath();
+  ctx.arc(0, -9, 2.5, 0, Math.PI * 2);
+  ctx.arc(0, 9, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
 
   // Equipped weapon rendering
   if (equippedWeapon && digAnimProgress === 0) {
@@ -2637,17 +3268,21 @@ function drawPlayer(
         attackAnimProgress > 0 ? -1.1 + attackAnimProgress * 2.2 : -0.35;
       ctx.save();
       ctx.rotate(swingAngle);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(6, 7);
+      ctx.lineTo(equippedWeapon === 'SHADOW_SCYTHE' ? 29 : 24, 3);
+      ctx.stroke();
+
       ctx.strokeStyle =
         equippedWeapon === 'SHADOW_SCYTHE'
           ? '#C084FC'
           : equippedWeapon === 'OBSIDIAN_BLADE'
           ? '#A855F7'
           : '#E2E8F0';
-      ctx.lineWidth = equippedWeapon === 'SHADOW_SCYTHE' ? 3.8 : 3.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(6, 7);
-      ctx.lineTo(equippedWeapon === 'SHADOW_SCYTHE' ? 29 : 24, 3);
+      ctx.lineWidth = equippedWeapon === 'SHADOW_SCYTHE' ? 3.4 : 2.8;
       ctx.stroke();
 
       if (equippedWeapon === 'SHADOW_SCYTHE') {
@@ -2657,7 +3292,7 @@ function drawPlayer(
         ctx.arc(26, 2, 8, -0.6, 1.3);
         ctx.stroke();
       } else {
-        ctx.strokeStyle = equippedWeapon === 'OBSIDIAN_BLADE' ? '#F472B6' : '#F59E0B';
+        ctx.strokeStyle = equippedWeapon === 'OBSIDIAN_BLADE' ? '#F472B6' : '#D4A449';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(8, 4);
@@ -2666,7 +3301,6 @@ function drawPlayer(
       }
       ctx.restore();
 
-      // Crescent slash trail during attack
       if (attackAnimProgress > 0 && attackAnimProgress < 0.85) {
         ctx.strokeStyle =
           equippedWeapon === 'SHADOW_SCYTHE'
@@ -2678,22 +3312,8 @@ function drawPlayer(
         ctx.stroke();
       }
     } else {
-      // Firearms / Trident / Repeater / Magma Cannon
-      ctx.strokeStyle =
-        equippedWeapon === 'DUAL_PISTOL'
-          ? '#FDE047'
-          : equippedWeapon === 'MAGMA_CANNON'
-          ? '#F97316'
-          : equippedWeapon === 'STORM_TRIDENT'
-          ? '#38BDF8'
-          : equippedWeapon === 'PHANTOM_REPEATER'
-          ? '#10B981'
-          : equippedWeapon === 'CRYSTAL_BLUNDERBUSS'
-          ? '#22D3EE'
-          : equippedWeapon === 'ANCIENT_HARPOON'
-          ? '#FB923C'
-          : '#334155';
-      ctx.lineWidth = equippedWeapon === 'MAGMA_CANNON' ? 5 : 3.2;
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = equippedWeapon === 'MAGMA_CANNON' ? 6.5 : 4.8;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(6, 6);
@@ -2707,6 +3327,24 @@ function drawPlayer(
         5
       );
       ctx.stroke();
+
+      ctx.strokeStyle =
+        equippedWeapon === 'DUAL_PISTOL'
+          ? '#FDE047'
+          : equippedWeapon === 'MAGMA_CANNON'
+          ? '#F97316'
+          : equippedWeapon === 'STORM_TRIDENT'
+          ? '#38BDF8'
+          : equippedWeapon === 'PHANTOM_REPEATER'
+          ? '#10B981'
+          : equippedWeapon === 'CRYSTAL_BLUNDERBUSS'
+          ? '#C084FC'
+          : equippedWeapon === 'ANCIENT_HARPOON'
+          ? '#94A3B8'
+          : '#854D27';
+      ctx.lineWidth = equippedWeapon === 'MAGMA_CANNON' ? 4.4 : 2.8;
+      ctx.stroke();
+
       if (equippedWeapon === 'DUAL_PISTOL') {
         ctx.beginPath();
         ctx.moveTo(6, -6);
@@ -2723,39 +3361,63 @@ function drawPlayer(
     ctx.save();
     ctx.rotate(angleSwing);
     ctx.translate(thrust * 7, 0);
-    ctx.strokeStyle = '#78350F';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 4.4;
     ctx.beginPath();
     ctx.moveTo(2, 6);
     ctx.lineTo(22, 1);
     ctx.stroke();
+    ctx.strokeStyle = '#854D27';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
 
     ctx.fillStyle = '#CBD5E1';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(21, -3);
+    ctx.moveTo(21, -3.5);
     ctx.lineTo(30, 1);
-    ctx.lineTo(21, 5);
+    ctx.lineTo(21, 5.5);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 
-  ctx.fillStyle = hitFlash ? '#FEE2E2' : '#FDE68A';
-  ctx.strokeStyle = '#B45309';
-  ctx.lineWidth = 1.6;
+  // Captain face
+  ctx.fillStyle = hitFlash ? '#FEE2E2' : '#F3C692';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(1, 0, 9.5, 0, Math.PI * 2);
+  ctx.arc(2.5, 0, 7.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#B45309';
+  // Captain Tricorn Hat (crisp dark ink outline + antique brass trim + cream plume)
+  ctx.fillStyle = '#4B2E19';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.arc(1, 0, 5.5, 0, Math.PI * 2);
+  ctx.moveTo(9.5, 0);
+  ctx.quadraticCurveTo(3, -8.5, -7.5, -9.5);
+  ctx.quadraticCurveTo(-5, 0, -7.5, 9.5);
+  ctx.quadraticCurveTo(3, 8.5, 9.5, 0);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#FEF3C7';
+  ctx.stroke();
+
+  ctx.strokeStyle = '#D4A449';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // Cream feather plume
+  ctx.fillStyle = '#EFE3C8';
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(1, 0, 4.2, 0, Math.PI * 2);
+  ctx.ellipse(-4, -5.5, 4.5, 1.8, -0.45, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 
   ctx.restore();
 }
@@ -2800,8 +3462,8 @@ export function renderGameFrame(
     const startY = Math.floor((viewTop - step) / step) * step;
     const endY = viewBottom + step;
 
-    ctx.strokeStyle = 'rgba(125, 211, 252, 0.12)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.16)';
+    ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
     for (let gx = startX; gx <= endX; gx += step) {
@@ -2809,8 +3471,8 @@ export function renderGameFrame(
         const offset = Math.sin((gx + gy) * 0.01 + timeSec * 1.3) * 10;
         const wx = gx + ((gy / step) % 2 === 0 ? 25 : -25);
         const wy = gy + offset;
-        ctx.moveTo(wx - 16, wy);
-        ctx.quadraticCurveTo(wx, wy - 5, wx + 16, wy);
+        ctx.moveTo(wx - 17, wy);
+        ctx.quadraticCurveTo(wx, wy - 5.5, wx + 17, wy);
       }
     }
     ctx.stroke();
@@ -2818,10 +3480,15 @@ export function renderGameFrame(
 
   for (const r of state.waterRipples) {
     if (r.x < viewLeft || r.x > viewRight || r.y < viewTop || r.y > viewBottom) continue;
-    ctx.strokeStyle = `rgba(224, 247, 250, ${clamp(r.alpha, 0, 1)})`;
-    ctx.lineWidth = 2.2;
+    const a = clamp(r.alpha, 0, 1);
+    ctx.strokeStyle = `rgba(241, 250, 255, ${a})`;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+    ctx.arc(r.x, r.y, r.radius, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.radius, Math.PI + 0.2, Math.PI * 2 - 0.2);
     ctx.stroke();
   }
 
@@ -3105,25 +3772,66 @@ export function renderGameFrame(
       ctx.beginPath();
       ctx.arc(5, -4, 3.2, 0, Math.PI * 2);
       ctx.fill();
-    } else {
+    } else if (loot.healHp) {
       const shimmer = 16 + Math.sin(timeSec * 4) * 2.5;
-      ctx.strokeStyle = loot.healHp ? 'rgba(52, 211, 153, 0.6)' : 'rgba(251, 191, 36, 0.55)';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, shimmer, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = loot.healHp ? '#065F46' : '#92400E';
-      ctx.strokeStyle = loot.healHp ? '#34D399' : '#FBBF24';
-      ctx.lineWidth = 2;
+      // Supply crate with diagonal plank brace
+      ctx.fillStyle = '#855129';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(-9, -7, 18, 14, 3);
+      ctx.roundRect(-9, -9, 18, 18, 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = loot.healHp ? '#A7F3D0' : '#FDE047';
+      ctx.strokeStyle = '#5C3818';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+      ctx.moveTo(-7, -7);
+      ctx.lineTo(7, 7);
+      ctx.stroke();
+
+      ctx.fillStyle = '#34D399';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      const shimmer = 16 + Math.sin(timeSec * 4) * 2.5;
+      ctx.strokeStyle = 'rgba(234, 185, 74, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, shimmer, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Wooden loot barrel with iron bands (matches vector_ships_sheet)
+      ctx.fillStyle = '#9A602E';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8.5, 10.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-7.2, -4.5);
+      ctx.lineTo(7.2, -4.5);
+      ctx.moveTo(-7.2, 4.5);
+      ctx.lineTo(7.2, 4.5);
+      ctx.stroke();
+
+      ctx.fillStyle = '#EAB94A';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -3463,7 +4171,7 @@ export function renderGameFrame(
         timeSec
       );
 
-      // Draw remote player on land or helmsman dot
+      // Draw remote player on land or helmsman tricorn cap
       if (!rp.isSailing) {
         drawPlayer(
           ctx,
@@ -3474,16 +4182,27 @@ export function renderGameFrame(
           rp.digAnimProgress,
           rp.attackAnimProgress,
           rp.equippedWeapon,
-          rp.hitFlash
+          rp.hitFlash,
+          rpColor
         );
       } else {
         ctx.save();
         ctx.translate(rp.boatX - Math.cos(rp.boatAngle) * 8, rp.boatY - Math.sin(rp.boatAngle) * 8);
+        ctx.rotate(rp.boatAngle);
         ctx.fillStyle = rpColor;
-        ctx.strokeStyle = '#FFFFFF';
+        ctx.strokeStyle = '#0F172A';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.arc(0, 0, 6.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#4B2E19';
+        ctx.beginPath();
+        ctx.moveTo(6.5, 0);
+        ctx.lineTo(-5.5, -6.5);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-5.5, 6.5);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
         ctx.restore();
@@ -3549,21 +4268,30 @@ export function renderGameFrame(
   } else {
     ctx.save();
     ctx.translate(boat.x - Math.cos(boat.angle) * 8, boat.y - Math.sin(boat.angle) * 8);
-    ctx.fillStyle = '#FDE68A';
-    ctx.strokeStyle = '#B45309';
-    ctx.lineWidth = 1.4;
+    ctx.rotate(boat.angle);
+    ctx.fillStyle = '#1E3A5F';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(0, 0, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#B45309';
+    ctx.fillStyle = '#4B2E19';
     ctx.beginPath();
-    ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+    ctx.moveTo(6.5, 0);
+    ctx.lineTo(-5.5, -6.8);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-5.5, 6.8);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#D4A449';
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.restore();
   }
 
-  // Active Pet Companion
+  // Active Pet Companion (ink-outlined vector style matching vector_characters_sheet)
   if (state.activePet) {
     const baseX = player.isSailing ? boat.x : player.x;
     const baseY = player.isSailing ? boat.y : player.y;
@@ -3576,41 +4304,65 @@ export function renderGameFrame(
       ctx.translate(px, py);
       ctx.rotate(orbitA + Math.PI * 0.5);
       const wing = Math.sin(timeSec * 14) * 5;
+      ctx.fillStyle = '#22C55E';
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-1, -3);
+      ctx.lineTo(-6, -10 - wing);
+      ctx.lineTo(3, -3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-1, 3);
+      ctx.lineTo(-6, 10 + wing);
+      ctx.lineTo(3, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#EF4444';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 6, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 6.5, 4, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#FDE047';
+      ctx.stroke();
+      ctx.fillStyle = '#FACC15';
       ctx.beginPath();
-      ctx.moveTo(-2, -3);
-      ctx.lineTo(-6, -9 - wing);
-      ctx.lineTo(2, -3);
-      ctx.moveTo(-2, 3);
-      ctx.lineTo(-6, 9 + wing);
-      ctx.lineTo(2, 3);
+      ctx.moveTo(6, -1.5);
+      ctx.lineTo(9.5, 0);
+      ctx.lineTo(6, 1.5);
+      ctx.closePath();
       ctx.fill();
     } else if (state.activePet === 'MONKEY') {
       const px = baseX - Math.cos(baseAngle) * 22 + Math.cos(timeSec * 3) * 3;
       const py = baseY - Math.sin(baseAngle) * 22 + Math.sin(timeSec * 3) * 3;
       ctx.translate(px, py);
-      ctx.fillStyle = '#B45309';
-      ctx.strokeStyle = '#FDE68A';
+      ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = 1.4;
+      ctx.fillStyle = '#9A602E';
       ctx.beginPath();
-      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#F3C692';
+      ctx.beginPath();
+      ctx.arc(2, 0, 3.4, 0, Math.PI * 2);
+      ctx.fill();
     } else if (state.activePet === 'TURTLE') {
       const px = baseX + Math.cos(baseAngle + 2.2) * 26;
       const py = baseY + Math.sin(baseAngle + 2.2) * 26;
       ctx.translate(px, py);
-      ctx.fillStyle = '#10B981';
-      ctx.strokeStyle = '#064E3B';
+      ctx.fillStyle = '#1B6A47';
+      ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 8, 6, baseAngle, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 8.2, 6.4, baseAngle, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#D4A449';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -3726,20 +4478,24 @@ export function renderGameFrame(
   // Cannonballs
   for (const cb of state.cannonballs) {
     if (cb.x < viewLeft || cb.x > viewRight || cb.y < viewTop || cb.y > viewBottom) continue;
-    ctx.fillStyle = 'rgba(7, 25, 36, 0.32)';
+    ctx.fillStyle = 'rgba(7, 25, 36, 0.36)';
     ctx.beginPath();
-    ctx.ellipse(cb.x, cb.y, 4.5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(cb.x, cb.y, 4.6, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const factionColor =
-      cb.owner === 'PLAYER' ? '#F59E0B' : ENEMY_FACTIONS[cb.owner]?.color ?? '#FCA5A5';
-    ctx.fillStyle = cb.owner === 'PLAYER' ? '#1E293B' : '#7F1D1D';
-    ctx.strokeStyle = factionColor;
+    const cy = cb.y - Math.max(0, cb.z);
+    ctx.fillStyle = cb.owner === 'PLAYER' ? '#2B3544' : '#4C1D1D';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(cb.x, cb.y - Math.max(0, cb.z), 4.8, 0, Math.PI * 2);
+    ctx.arc(cb.x, cy, 4.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    ctx.fillStyle = cb.owner === 'PLAYER' ? '#94A3B8' : '#F87171';
+    ctx.beginPath();
+    ctx.arc(cb.x - 1.5, cy - 1.5, 1.4, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Online Authoritative Projectiles

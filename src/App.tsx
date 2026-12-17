@@ -9266,7 +9266,7 @@ export default function App() {
                 } ${isEditingLayout ? 'pointer-events-none opacity-45' : ''}`}
               >
                 {hasPrimaryTelemetry && (
-                  <div className="rounded-xl tex-wood-bar border border-[#D4A449]/28 shadow-[0_10px_28px_rgba(2,8,14,0.5)] divide-y divide-[#D4A449]/16 max-w-full overflow-hidden shrink-0">
+                  <div className="rounded-xl tex-wood-bar border-2 border-[#C8963E]/60 shadow-[0_10px_28px_rgba(2,8,14,0.56),inset_0_1px_0_rgba(245,212,128,0.22)] divide-y divide-[#D4A449]/22 max-w-full overflow-hidden shrink-0">
                     {showRoomRow && onlineRoomInfo && (
                       <div
                         className={`${
@@ -9293,36 +9293,51 @@ export default function App() {
                           compactStack ? 'px-2.5 py-1.5 gap-2' : 'px-3 py-2 gap-2.5'
                         } flex items-center max-w-full`}
                       >
-                        <Heart
-                          className={`${
-                            compactStack ? 'w-3.5 h-3.5' : 'w-4 h-4'
-                          } ${hpPct > 35 ? 'text-rose-400' : 'text-red-500'} shrink-0`}
-                        />
-                        <div
-                          className={`${
-                            compactStack ? 'w-16' : 'w-28'
-                          } h-1.5 rounded-full bg-white/10 overflow-hidden shrink-0`}
-                        >
-                          <div
-                            className={`h-full transition-all duration-150 ${
-                              hpPct > 55
-                                ? 'bg-emerald-400'
-                                : hpPct > 28
-                                ? 'bg-[#EAB94A]'
-                                : 'bg-rose-500'
-                            }`}
-                            style={{ width: `${hpPct}%` }}
+                        <div className="w-6 h-6 rounded-full bg-[#1C140D] border border-[#D4A449]/75 flex items-center justify-center shrink-0 shadow-inner">
+                          <Heart
+                            className={`${
+                              compactStack ? 'w-3 h-3' : 'w-3.5 h-3.5'
+                            } ${hpPct > 35 ? 'text-rose-400 fill-rose-400/30' : 'text-red-500 fill-red-500/40'}`}
                           />
                         </div>
-                        <span
-                          className={`font-mono-num ${
-                            compactStack ? 'text-[11px]' : 'text-xs'
-                          } font-semibold text-[#F6EFE0] whitespace-nowrap`}
-                        >
-                          {activeHp}/{activeMaxHp}
-                        </span>
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-serif-body text-[10px] font-bold tracking-wide text-[#F5E7C8] leading-none">
+                              {hudState.isSailing
+                                ? settings.language === 'en'
+                                  ? 'Hull HP'
+                                  : 'Gemi Gövdesi'
+                                : settings.language === 'en'
+                                ? 'Captain'
+                                : 'Kaptan'}
+                            </span>
+                            <span
+                              className={`font-mono-num ${
+                                compactStack ? 'text-[10px]' : 'text-[11px]'
+                              } font-bold text-[#F5D480] whitespace-nowrap leading-none`}
+                            >
+                              {activeHp}/{activeMaxHp}
+                            </span>
+                          </div>
+                          <div
+                            className={`${
+                              compactStack ? 'w-20' : 'w-32'
+                            } h-2 rounded-full bg-[#140E09] border border-[#D4A449]/40 overflow-hidden shrink-0`}
+                          >
+                            <div
+                              className={`h-full transition-all duration-150 ${
+                                hpPct > 55
+                                  ? 'bg-gradient-to-r from-[#2D8B5B] to-[#4ADE80]'
+                                  : hpPct > 28
+                                  ? 'bg-gradient-to-r from-[#B8842E] to-[#F5D480]'
+                                  : 'bg-gradient-to-r from-[#991B1B] to-[#F87171]'
+                              }`}
+                              style={{ width: `${hpPct}%` }}
+                            />
+                          </div>
+                        </div>
                         {hudState.isSailing && !compactStack && (
-                          <span className="text-[11px] font-medium text-[#F5D480] border-l border-[#D4A449]/22 pl-2 whitespace-nowrap">
+                          <span className="text-[11px] font-serif-body font-semibold text-[#F5D480] border-l border-[#D4A449]/28 pl-2.5 whitespace-nowrap">
                             {hudState.shipClassName}
                           </span>
                         )}
@@ -9333,7 +9348,7 @@ export default function App() {
                       <div
                         className={`${
                           compactStack ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
-                        } font-semibold text-[#F6EFE0] truncate max-w-full`}
+                        } font-serif-body font-semibold text-[#F5E7C8] truncate max-w-full`}
                       >
                         {hudState.currentIslandName}
                       </div>
@@ -9345,10 +9360,10 @@ export default function App() {
                           compactStack ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
                         } font-semibold flex items-center gap-1.5 max-w-full whitespace-nowrap ${
                           hudState.zoneBanner.tone === 'CITY'
-                            ? 'text-sky-300 bg-sky-500/[0.06]'
+                            ? 'text-sky-300 bg-sky-500/[0.08]'
                             : hudState.zoneBanner.tone === 'ARENA'
-                            ? 'text-orange-300 bg-orange-500/[0.06]'
-                            : 'text-purple-300 bg-purple-500/[0.06]'
+                            ? 'text-orange-300 bg-orange-500/[0.08]'
+                            : 'text-purple-300 bg-purple-500/[0.08]'
                         }`}
                       >
                         {hudState.zoneBanner.tone === 'CITY' ? (

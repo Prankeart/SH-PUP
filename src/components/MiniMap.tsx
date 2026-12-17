@@ -180,7 +180,15 @@ export const MiniMap: React.FC<MiniMapProps> = ({
       const half = effectiveSize * 0.5;
 
       ctx.clearRect(0, 0, effectiveSize, effectiveSize);
-      ctx.fillStyle = live.activeCave ? '#070F1C' : '#051A25';
+      if (live.activeCave) {
+        ctx.fillStyle = '#0F1824';
+      } else {
+        const bgGrad = ctx.createRadialGradient(half, half, half * 0.15, half, half, half);
+        bgGrad.addColorStop(0, '#EFE0B9');
+        bgGrad.addColorStop(0.75, '#DFCA9B');
+        bgGrad.addColorStop(1, '#CBB17D');
+        ctx.fillStyle = bgGrad;
+      }
       ctx.fillRect(0, 0, effectiveSize, effectiveSize);
 
       if (live.activeCave) {
@@ -271,16 +279,30 @@ export const MiniMap: React.FC<MiniMapProps> = ({
       const worldRadius = 2650;
       const zoom = half / worldRadius;
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      // Cartographer compass dial rings and hairline crosshairs
+      ctx.strokeStyle = 'rgba(116, 86, 45, 0.24)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(half, half, half * 0.45, 0, Math.PI * 2);
-      ctx.arc(half, half, half * 0.85, 0, Math.PI * 2);
-      ctx.moveTo(half, 4);
-      ctx.lineTo(half, effectiveSize - 4);
-      ctx.moveTo(4, half);
-      ctx.lineTo(effectiveSize - 4, half);
+      ctx.arc(half, half, half * 0.48, 0, Math.PI * 2);
+      ctx.arc(half, half, half * 0.86, 0, Math.PI * 2);
+      ctx.moveTo(half, 6);
+      ctx.lineTo(half, effectiveSize - 6);
+      ctx.moveTo(6, half);
+      ctx.lineTo(effectiveSize - 6, half);
       ctx.stroke();
+
+      // Compass dial tick marks around inner rim
+      ctx.strokeStyle = 'rgba(104, 76, 38, 0.38)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        const rIn = i % 4 === 0 ? half - 9 : half - 6;
+        const rOut = half - 2;
+        ctx.beginPath();
+        ctx.moveTo(half + Math.cos(a) * rIn, half + Math.sin(a) * rIn);
+        ctx.lineTo(half + Math.cos(a) * rOut, half + Math.sin(a) * rOut);
+        ctx.stroke();
+      }
 
       const discoveredSet = new Set(discoveredIds);
       const nearbyIslands: Array<{ island: Island; discovered: boolean }> = [];
@@ -327,25 +349,27 @@ export const MiniMap: React.FC<MiniMapProps> = ({
         if (discovered) {
           ctx.fillStyle =
             island.specialZone === 'CITY'
-              ? 'rgba(56, 189, 248, 0.25)'
+              ? 'rgba(14, 116, 144, 0.22)'
               : island.specialZone === 'ARENA'
-              ? 'rgba(249, 115, 22, 0.25)'
+              ? 'rgba(194, 65, 12, 0.22)'
               : island.specialZone === 'SECRET'
-              ? 'rgba(232, 121, 249, 0.25)'
+              ? 'rgba(126, 34, 206, 0.22)'
               : isOwned
-              ? `${factionInfo.color}38`
-              : 'rgba(36, 180, 201, 0.24)';
+              ? `${factionInfo.color}36`
+              : 'rgba(116, 94, 58, 0.18)';
           ctx.beginPath();
           island.coastPoints.forEach((p, idx) => {
-            const sx = island.centerX + (p.x - island.centerX) * 1.2;
-            const sy = island.centerY + (p.y - island.centerY) * 1.2;
+            const sx = island.centerX + (p.x - island.centerX) * 1.18;
+            const sy = island.centerY + (p.y - island.centerY) * 1.18;
             if (idx === 0) ctx.moveTo(sx, sy);
             else ctx.lineTo(sx, sy);
           });
           ctx.closePath();
           ctx.fill();
 
-          ctx.fillStyle = '#E8C587';
+          ctx.fillStyle = '#C9A86A';
+          ctx.strokeStyle = '#5D4424';
+          ctx.lineWidth = 1.2 / zoom;
           ctx.beginPath();
           island.coastPoints.forEach((p, idx) => {
             if (idx === 0) ctx.moveTo(p.x, p.y);
@@ -353,13 +377,14 @@ export const MiniMap: React.FC<MiniMapProps> = ({
           });
           ctx.closePath();
           ctx.fill();
+          ctx.stroke();
 
           ctx.fillStyle =
             island.specialZone === 'ARENA'
-              ? '#78716C'
+              ? '#8C7A65'
               : island.specialZone === 'SECRET'
-              ? '#4C1D95'
-              : '#5CA44E';
+              ? '#6B3FA0'
+              : '#598D47';
           ctx.beginPath();
           island.grassPoints.forEach((p, idx) => {
             if (idx === 0) ctx.moveTo(p.x, p.y);
@@ -371,25 +396,25 @@ export const MiniMap: React.FC<MiniMapProps> = ({
           if (isOwned || island.specialZone) {
             ctx.strokeStyle =
               island.specialZone === 'CITY'
-                ? '#38BDF8'
+                ? '#0284C7'
                 : island.specialZone === 'ARENA'
-                ? '#F97316'
+                ? '#EA580C'
                 : island.specialZone === 'SECRET'
-                ? '#E879F9'
+                ? '#9333EA'
                 : factionInfo.color;
-            ctx.lineWidth = 1.6 / zoom;
+            ctx.lineWidth = 1.8 / zoom;
             ctx.stroke();
           }
 
           if (island.traderDock) {
-            ctx.fillStyle = '#F59E0B';
+            ctx.fillStyle = '#B45309';
             ctx.beginPath();
-            ctx.arc(island.traderDock.x, island.traderDock.y, 2.4 / zoom, 0, Math.PI * 2);
+            ctx.arc(island.traderDock.x, island.traderDock.y, 2.5 / zoom, 0, Math.PI * 2);
             ctx.fill();
           }
         } else {
-          ctx.fillStyle = 'rgba(15, 45, 62, 0.72)';
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.fillStyle = 'rgba(138, 111, 69, 0.34)';
+          ctx.strokeStyle = 'rgba(93, 68, 36, 0.38)';
           ctx.lineWidth = 1 / zoom;
           ctx.beginPath();
           ctx.arc(island.centerX, island.centerY, island.baseRadius * 0.85, 0, Math.PI * 2);
@@ -580,28 +605,37 @@ export const MiniMap: React.FC<MiniMapProps> = ({
         }}
         aria-label={isEn ? 'Open Fullscreen Map (M)' : 'Tam Ekran Haritayı Aç (M)'}
         title={isEn ? 'Open Fullscreen Map (M)' : 'Tam Ekran Haritayı Aç (M)'}
-        className={`group relative w-full h-full rounded-xl overflow-hidden bg-[#051A25]/95 shadow-[0_12px_28px_rgba(0,0,0,0.5)] transition-transform duration-100 touch-none focus-visible:outline-2 focus-visible:outline-[#EAB94A] ${
+        className={`group relative w-full h-full rounded-full overflow-hidden bg-[#DFCA9B] shadow-[0_12px_28px_rgba(0,0,0,0.58),inset_0_0_0_3px_#7A5820,inset_0_0_10px_rgba(62,40,12,0.35)] transition-transform duration-100 touch-none focus-visible:outline-2 focus-visible:outline-[#EAB94A] ${
           isEditingLayout
-            ? `cursor-move border-2 border-dashed ${
-                isSelected ? 'border-[#EAB94A]' : 'border-sky-300/75 hover:border-[#F5D480]'
+            ? `cursor-move border-[3px] border-dashed ${
+                isSelected ? 'border-[#EAB94A]' : 'border-sky-300/80 hover:border-[#F5D480]'
               }`
-            : 'border-2 border-[#D4A449]/35 hover:border-[#D4A449]/70 active:scale-95 cursor-pointer'
+            : 'border-[3px] border-[#D4A449] hover:border-[#F5D480] active:scale-95 cursor-pointer'
         }`}
       >
         <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
 
-        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold tracking-wider text-[#F5D480]/85 hud-text-shadow leading-none">
+        <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 font-display text-[9px] font-bold tracking-wider text-[#3B260F] leading-none">
           {isEn ? 'N' : 'K'}
+        </span>
+        <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 font-display text-[8px] font-bold text-[#5E411F]/80 leading-none">
+          S
+        </span>
+        <span className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 font-display text-[8px] font-bold text-[#5E411F]/80 leading-none">
+          {isEn ? 'W' : 'B'}
+        </span>
+        <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 font-display text-[8px] font-bold text-[#5E411F]/80 leading-none">
+          {isEn ? 'E' : 'D'}
         </span>
 
         {pinDistM !== null && (
-          <span className="pointer-events-none absolute bottom-1 left-1.5 font-mono-num text-[9px] font-bold text-rose-300 hud-text-shadow leading-none flex items-center gap-1">
+          <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#2B1D0F]/80 font-mono-num text-[8px] font-bold text-[#F5D480] leading-none flex items-center gap-1 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
             {pinDistM >= 1000 ? `${(pinDistM / 1000).toFixed(1)}km` : `${pinDistM}m`}
           </span>
         )}
 
-        <span className="pointer-events-none absolute bottom-1 right-1 w-4 h-4 rounded tex-wood-bar border border-[#D4A449]/30 text-[#EAE0CC] group-hover:text-[#F5D480] flex items-center justify-center transition-colors">
+        <span className="pointer-events-none absolute bottom-1.5 right-2 w-4 h-4 rounded-full tex-wood-bar border border-[#D4A449]/60 text-[#F5D480] flex items-center justify-center shadow">
           {isEditingLayout ? <Move className="w-2.5 h-2.5 text-[#F5D480]" /> : <Maximize2 className="w-2.5 h-2.5" />}
         </span>
       </button>

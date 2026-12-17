@@ -35,96 +35,105 @@ export const WeaponSilhouette: React.FC<{
   switch (weaponId) {
     case 'CUTLASS':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M8 14.5h7l2.5 3.5-2.5 2c-3-.4-5.2-1.8-7-3.5v-2zM17 11.5h4.5l1.5 5.5-4.5 1-1.5-6.5z" />
-          <path d="M21 11.5C34 11 47 7.5 58 3c-2.5 5.5-9.5 10.5-20 12.2L22.5 16l-1.5-4.5z" />
-          <rect x="6" y="12.5" width="4" height="3" rx="1" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M21 11C34 10.5 47 7 58 2.8C55.5 8.5 48.5 13.5 38 15L22.5 15.8Z" fill="#DCE4EC" stroke="#0F172A" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M24 12.2C36 11.4 47 8.4 55.5 4.8" stroke="#FFFFFF" strokeWidth="1" strokeLinecap="round" opacity="0.7" />
+          <path d="M16.5 10.5h5l1.5 6.5-4.5 1-2-7.5z" fill="#D4A449" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M8 14h8v3.2c-3-.2-5.5-1.2-8-3.2z" fill="#7C4A22" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="6" y="12.2" width="4" height="3.2" rx="1" fill="#EAB94A" stroke="#0F172A" strokeWidth="1.3" />
         </svg>
       );
     case 'OBSIDIAN_BLADE':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <rect x="5" y="10.5" width="9" height="3" rx="1" />
-          <path d="M14 5.5h3v13h-3z" />
-          <path d="M17 8.5l33-2 9 5.5-9 5.5-33-2v-7zm9 2.5l4 1-4 1v-2z" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M17 8.5l33-2.2 9 5.7-9 5.7-33-2.2v-7z" fill="#1E293B" stroke="#0F172A" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M21 10.5l27-1.2 6 2.7-6 2.7-27-1.2z" fill="#475569" opacity="0.7" />
+          <path d="M14 5.5h3.2v13H14z" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.4" />
+          <rect x="5" y="10.2" width="9" height="3.6" rx="1" fill="#4C1D95" stroke="#0F172A" strokeWidth="1.4" />
+          <circle cx="15.6" cy="12" r="1.4" fill="#A855F7" />
         </svg>
       );
     case 'SHADOW_SCYTHE':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M5 17.5L47 6l1 2.6L6 20.2z" />
-          <path d="M44 5.5c8.5-3 15.5.2 17 8.5-4.5-4-9.5-4.8-16.5-2.5L44 5.5z" />
-          <path d="M41 4.5l4.5-1.5 2 5.2-4.5 1.5z" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M5 17.5L47 6l1 2.8L6 20.2z" fill="#6D4424" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M44 5.5c8.5-3 15.5.2 17 8.5-4.5-4-9.5-4.8-16.5-2.5L44 5.5z" fill="#334155" stroke="#0F172A" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M49 5.5c3.2-.5 6.4.3 8.5 2.4" stroke="#C084FC" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M41 4.5l4.5-1.5 2 5.2-4.5 1.5z" fill="#A855F7" stroke="#0F172A" strokeWidth="1.3" />
         </svg>
       );
     case 'PISTOL':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M14 13.5l5 8.5h6l-3.5-8.5H49v-4H25l-2-2.5-5 1.5v5z" />
-          <rect x="28" y="6.5" width="23" height="3.2" rx="1" />
-          <path d="M22 13.5c0 2.5 2 3.8 4.2 3.8h2v-1.8h-2c-1.1 0-2-.7-2-2h-2.2z" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M13 13l5 9h6.2l-3.4-9H48v-3.8H24l-2.2-2.6-5.2 1.6V13z" fill="#854D27" stroke="#0F172A" strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="27" y="6.2" width="24" height="3.6" rx="1" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.4" />
+          <circle cx="17.5" cy="18.8" r="2.2" fill="#D4A449" stroke="#0F172A" strokeWidth="1.2" />
+          <path d="M22 13.2c0 2.4 1.8 3.8 4 3.8h2v-1.8h-2c-1 0-1.8-.6-1.8-2H22z" fill="#D4A449" stroke="#0F172A" strokeWidth="1.1" />
         </svg>
       );
     case 'DUAL_PISTOL':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <g opacity="0.58" transform="translate(6,-3)">
-            <path d="M15 11.5l3.5 6.5h4.5l-2.5-6.5H46v-3.2H22l-1.5-2-4 1.2v4z" />
-            <rect x="24" y="6" width="23" height="2.6" rx="0.8" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <g transform="translate(6,-3)">
+            <path d="M15 11.5l3.5 6.5h4.5l-2.5-6.5H46v-3.2H22l-1.5-2-4 1.2v4z" fill="#6D3E1E" stroke="#0F172A" strokeWidth="1.3" strokeLinejoin="round" />
+            <rect x="24" y="6" width="23" height="2.8" rx="0.8" fill="#64748B" stroke="#0F172A" strokeWidth="1.2" />
           </g>
-          <path d="M11 14l4.5 7.5h5.5l-3-7.5H47v-3.6H21l-1.8-2.2-4.5 1.4v4.4z" />
-          <rect x="23" y="7.5" width="25" height="3" rx="1" />
+          <path d="M11 14l4.5 7.5h5.5l-3-7.5H47v-3.6H21l-1.8-2.2-4.5 1.4v4.4z" fill="#8B5129" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="23" y="7.5" width="25" height="3.2" rx="1" fill="#CBD5E1" stroke="#0F172A" strokeWidth="1.3" />
+          <circle cx="15.5" cy="19.5" r="1.8" fill="#D4A449" stroke="#0F172A" strokeWidth="1.1" />
         </svg>
       );
     case 'MUSKET':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M3 13l9-1.5 6-2.5h24v3.8H21l-4 3-11 3.5-3-6.3z" />
-          <rect x="22" y="6.2" width="38" height="2.8" rx="0.8" />
-          <path d="M22 12.8c0 2 1.6 3.2 3.6 3.2h1.6v-1.5h-1.6c-1 0-1.8-.6-1.8-1.7H22z" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M3 13l9-1.5 6-2.5h24v4H21l-4 3-11 3.5-3-6.5z" fill="#854D27" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="22" y="6" width="38" height="3.2" rx="0.9" fill="#CBD5E1" stroke="#0F172A" strokeWidth="1.3" />
+          <rect x="33" y="6" width="3" height="6.8" fill="#D4A449" stroke="#0F172A" strokeWidth="1" />
+          <path d="M22 12.8c0 2 1.6 3.2 3.6 3.2h1.6v-1.5h-1.6c-1 0-1.8-.6-1.8-1.7H22z" fill="#D4A449" stroke="#0F172A" strokeWidth="1" />
         </svg>
       );
     case 'CRYSTAL_BLUNDERBUSS':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M4 14l9-1.8 6-3h20v4.4H22l-4 3-11 3.4L4 14z" />
-          <path d="M22 6.5h28l8-2.2v7.4l-8-2.2H22V6.5z" />
-          <polygon points="27,7 32,4.5 37,7 32,9.5" opacity="0.7" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M4 14l9-1.8 6-3h20v4.4H22l-4 3-11 3.4L4 14z" fill="#7C4724" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M22 6.5h28l8-2.2v7.6l-8-2.2H22V6.5z" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <polygon points="48,3.2 54,1.2 53,6.8" fill="#C084FC" stroke="#0F172A" strokeWidth="1.1" />
+          <polygon points="27,7 32,4.5 37,7 32,9.5" fill="#A855F7" stroke="#0F172A" strokeWidth="1" />
         </svg>
       );
     case 'ANCIENT_HARPOON':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M4 13.5l8-1.5 6-2.5h23v3.5H22l-4 2.5-11 3.2-3-5.2z" />
-          <rect x="20" y="6.8" width="28" height="2.6" rx="0.8" />
-          <path d="M48 8.1h9l-4-3.6 9 3.6-9 3.6 4-3.6z" />
-          <rect x="29" y="4.2" width="10" height="2" rx="0.8" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M4 13.5l8-1.5 6-2.5h23v3.5H22l-4 2.5-11 3.2-3-5.2z" fill="#7B4B27" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="20" y="6.8" width="28" height="2.8" rx="0.8" fill="#94A3B8" stroke="#0F172A" strokeWidth="1.3" />
+          <path d="M48 8.2h8l-4-3.8 10 3.8-10 3.8 4-3.8z" fill="#CBD5E1" stroke="#0F172A" strokeWidth="1.2" strokeLinejoin="round" />
+          <rect x="29" y="4.2" width="10" height="2.2" rx="0.8" fill="#D4A449" stroke="#0F172A" strokeWidth="1" />
         </svg>
       );
     case 'MAGMA_CANNON':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M9 14l4.5 7.5h5.8l-3-7.5h15v-3.5H14l-5 3.5z" />
-          <rect x="17" y="4.5" width="37" height="7.5" rx="2" />
-          <rect x="52" y="3.5" width="5" height="9.5" rx="1" />
-          <rect x="36" y="12" width="4" height="5" rx="1" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M9 14l4.5 7.5h5.8l-3-7.5h15v-3.5H14l-5 3.5z" fill="#5C2D18" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="17" y="4.5" width="37" height="7.5" rx="2" fill="#334155" stroke="#0F172A" strokeWidth="1.5" />
+          <rect x="52" y="3.5" width="5" height="9.5" rx="1" fill="#F97316" stroke="#0F172A" strokeWidth="1.3" />
+          <path d="M24 8.2h16" stroke="#FB923C" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
     case 'STORM_TRIDENT':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <rect x="3" y="10.8" width="42" height="2.4" rx="1" />
-          <path d="M43 6h12l-3-2.5 9 2.5-9 2.5 3-2.5H45v12h10l-3-2.5 9 2.5-9 2.5 3-2.5H43V6z" />
-          <path d="M45 10.8h12l-3-2.2 8 3.4-8 3.4 3-2.2H45v-2.4z" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <rect x="3" y="10.6" width="42" height="2.8" rx="1" fill="#8B5A2B" stroke="#0F172A" strokeWidth="1.3" />
+          <path d="M43 5.5h12l-3-2.4 9 2.4-9 2.4 3-2.4H45.5v13H55l-3-2.4 9 2.4-9 2.4 3-2.4H43V5.5z" fill="#38BDF8" stroke="#0F172A" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M45 10.6h12l-3-2.2 8 3.6-8 3.6 3-2.2H45v-2.8z" fill="#E0F2FE" stroke="#0F172A" strokeWidth="1.2" strokeLinejoin="round" />
         </svg>
       );
     case 'PHANTOM_REPEATER':
       return (
-        <svg viewBox="0 0 64 24" fill="currentColor" className={className} style={style} aria-hidden="true">
-          <path d="M5 13.5l9-1.5 6-2.5h28v3H22l-4 2.5-10 3-3-4.5z" />
-          <rect x="22" y="6.8" width="34" height="2.4" rx="0.8" />
-          <path d="M46 2c-5 2.5-7 5.5-7 8.5s2 6 7 8.5l2-1.5c-4-2-5.5-4.5-5.5-7s1.5-5 5.5-7L46 2z" />
-          <rect x="28" y="4.2" width="11" height="2" rx="0.8" />
+        <svg viewBox="0 0 64 24" className={className} style={style} aria-hidden="true">
+          <path d="M5 13.5l9-1.5 6-2.5h28v3H22l-4 2.5-10 3-3-4.5z" fill="#475569" stroke="#0F172A" strokeWidth="1.4" strokeLinejoin="round" />
+          <rect x="22" y="6.8" width="34" height="2.6" rx="0.8" fill="#67E8F9" stroke="#0F172A" strokeWidth="1.2" />
+          <path d="M46 2c-5 2.5-7 5.5-7 8.5s2 6 7 8.5l2-1.5c-4-2-5.5-4.5-5.5-7s1.5-5 5.5-7L46 2z" fill="#2DD4BF" stroke="#0F172A" strokeWidth="1.2" />
+          <rect x="28" y="4.2" width="11" height="2" rx="0.8" fill="#D4A449" stroke="#0F172A" strokeWidth="1" />
         </svg>
       );
     default:
@@ -322,12 +331,12 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
         role="region"
         aria-label={isEn ? 'Equipped Weapon & Ammo' : 'Aktif Silah ve Mermi'}
         style={wrapperStyle}
-        className={`relative pointer-events-auto touch-none select-none max-w-full rounded-xl border transition-colors duration-100 shadow-[0_10px_28px_rgba(0,0,0,0.45)] ${
+        className={`relative pointer-events-auto touch-none select-none max-w-full rounded-xl border-2 transition-colors duration-100 shadow-[0_10px_28px_rgba(0,0,0,0.52)] ${
           isEmpty
-            ? 'bg-[#241013]/95 border-red-400/55'
+            ? 'bg-[#241013]/95 border-red-400/65'
             : isReloading
-            ? 'bg-[#221B0D]/95 border-[#D4A449]/60'
-            : 'tex-card border-[#D4A449]/30'
+            ? 'bg-[#221B0D]/95 border-[#D4A449]/75'
+            : 'tex-card border-[#C8963E]/65'
         } ${editFrameClass}`}
       >
         <div className="rounded-xl overflow-hidden">
@@ -475,12 +484,12 @@ export const WeaponHudPanel: React.FC<WeaponHudPanelProps> = ({
       role="region"
       aria-label={isEn ? 'Equipped Weapon & Ammo' : 'Aktif Silah ve Mermi'}
       style={wrapperStyle}
-      className={`relative pointer-events-auto touch-none select-none rounded-xl border transition-colors shadow-[0_12px_30px_rgba(0,0,0,0.48)] ${
+      className={`relative pointer-events-auto touch-none select-none rounded-xl border-2 transition-colors shadow-[0_12px_30px_rgba(0,0,0,0.54)] ${
         isEmpty
-          ? 'bg-[#241013]/95 border-red-400/55'
+          ? 'bg-[#241013]/95 border-red-400/65'
           : isReloading
-          ? 'bg-[#221B0D]/95 border-[#D4A449]/60'
-          : 'tex-card border-[#D4A449]/30'
+          ? 'bg-[#221B0D]/95 border-[#D4A449]/75'
+          : 'tex-card border-[#C8963E]/65'
       } ${editFrameClass}`}
     >
       <div className="rounded-xl overflow-hidden">

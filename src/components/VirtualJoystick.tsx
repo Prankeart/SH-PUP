@@ -235,21 +235,21 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
         }}
         className={`${
           !isEditingLayout && mode === 'DYNAMIC' && dynamicOrigin ? 'absolute' : 'relative'
-        } rounded-full border transition-colors duration-150 flex items-center justify-center ${
+        } rounded-full border-2 transition-colors duration-150 flex items-center justify-center ${
           isActive
-            ? 'bg-[#18120D]/80 border-[#D4A449]/75 shadow-[0_8px_24px_rgba(0,0,0,0.45)]'
-            : 'bg-[#18120D]/55 border-[#D4A449]/30 shadow-[0_8px_24px_rgba(0,0,0,0.38)]'
+            ? 'bg-[#1D150D]/72 border-[#D4A449]/90 shadow-[0_8px_24px_rgba(0,0,0,0.55),inset_0_0_12px_rgba(212,164,73,0.18)]'
+            : 'bg-[#1D150D]/48 border-[#D4A449]/48 shadow-[0_8px_24px_rgba(0,0,0,0.42)]'
         }`}
       >
         <div
           className={`absolute ${
             compact ? 'inset-2.5' : 'inset-3'
-          } rounded-full border border-[#D4A449]/16 pointer-events-none`}
+          } rounded-full border border-[#D4A449]/25 pointer-events-none`}
         />
-        <span className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 w-[1.5px] h-1.5 rounded-full bg-[#F5D480]/35" />
-        <span className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 w-[1.5px] h-1.5 rounded-full bg-[#F5D480]/35" />
-        <span className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 h-[1.5px] w-1.5 rounded-full bg-[#F5D480]/35" />
-        <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 h-[1.5px] w-1.5 rounded-full bg-[#F5D480]/35" />
+        <span className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 border-x-[4px] border-x-transparent border-b-[5px] border-b-[#EAB94A]/55" />
+        <span className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#EAB94A]/55" />
+        <span className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 border-y-[4px] border-y-transparent border-r-[5px] border-r-[#EAB94A]/55" />
+        <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 border-y-[4px] border-y-transparent border-l-[5px] border-l-[#EAB94A]/55" />
 
         <div
           style={{
@@ -257,10 +257,10 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
             height: `${knobSize}px`,
             transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
           }}
-          className={`rounded-full border shadow-[0_4px_12px_rgba(0,0,0,0.5)] transition-colors duration-100 pointer-events-none flex items-center justify-center ${
+          className={`rounded-full border-2 shadow-[0_5px_14px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,248,220,0.55)] transition-colors duration-100 pointer-events-none flex items-center justify-center ${
             isActive
-              ? 'bg-[#EAB94A] border-[#FEF3C7]'
-              : 'bg-[#EAE0CC]/90 border-[#F6EFE0]/80'
+              ? 'bg-gradient-to-b from-[#F5D480] to-[#B8842E] border-[#FEF3C7]'
+              : 'bg-gradient-to-b from-[#D9B45A] to-[#986E28] border-[#F5D480]/80'
           }`}
         >
           {isEditingLayout && <Move className="w-4 h-4 text-[#1A1206]" />}
