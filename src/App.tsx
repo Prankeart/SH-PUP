@@ -122,6 +122,7 @@ import { generateCaveInterior, isPointInsideCaveWalkable, resolveCaveCollision }
 import { renderCaveFrame } from './engine/caveRenderer';
 import { SpatialGrid } from './engine/spatialGrid';
 import { PerformanceGovernor } from './engine/perfGovernor';
+import { stepEnemyShipAi } from './engine/navalAi';
 import { soundEngine } from './engine/audio';
 import { clamp, dist, lerp, lerpAngle } from './utils/prng';
 import {
@@ -463,7 +464,7 @@ export default function App() {
     cannonballs: [] as Cannonball[],
     floatingLoot: [] as FloatingLoot[],
     waterRipples: [] as WaterRipple[],
-    nextEnemySpawnTime: performance.now() + 7000,
+    nextEnemySpawnTime: performance.now() + 11000,
     nextCampaignTime: performance.now() + 26000,
     radarPulses: [] as RadarPulseEffect[],
     particles: [] as Particle[],
@@ -4451,14 +4452,15 @@ export default function App() {
             const ba = Math.random() * Math.PI * 2;
             const bx = activeCenterX + Math.cos(ba) * 680;
             const by = activeCenterY + Math.sin(ba) * 680;
-            if (!visibleIslands.some((isl) => isPointOnIsland(isl, bx, by, 50))) {
+            if (!visibleIslands.some((isl) => isPointOnIsland(isl, bx, by, 58))) {
               const spec = getEnemyShipSpec(3);
               const healerSpec = getEnemyShipSpec(2);
               const escortSpec = getEnemyShipSpec(1);
               const aimCenter = Math.atan2(activeCenterY - by, activeCenterX - bx);
+              const convoyLeaderId = `bounty_${Date.now()}`;
               sim.enemies.push(
                 {
-                  id: `bounty_${Date.now()}`,
+                  id: convoyLeaderId,
                   name: 'Kraliyet Hazine Kalyonu (Ödül)',
                   factionId: 'CORSAIR',
                   x: bx,
@@ -4469,11 +4471,13 @@ export default function App() {
                   maxHp: Math.round(spec.maxHp * 1.4),
                   lastFireTime: now,
                   hitFlashTime: -1000,
-                  patrolAngle: Math.random() * Math.PI * 2,
+                  patrolAngle: aimCenter,
                   broadsideSign: 1,
                   goldBounty: spec.bounty * 2,
                   tier: 3,
                   isEventBoss: true,
+                  aiState: 'PATROL',
+                  aiNextDecisionTime: now + 300,
                 },
                 {
                   id: `bounty_heal_${Date.now()}`,
@@ -4487,11 +4491,14 @@ export default function App() {
                   maxHp: healerSpec.maxHp,
                   lastFireTime: now,
                   hitFlashTime: -1000,
-                  patrolAngle: Math.random() * Math.PI * 2,
+                  patrolAngle: aimCenter,
                   broadsideSign: -1,
                   goldBounty: Math.round(healerSpec.bounty * 1.2),
                   tier: 2,
                   isHealer: true,
+                  squadLeaderId: convoyLeaderId,
+                  aiState: 'SUPPORT',
+                  aiNextDecisionTime: now + 250,
                 },
                 {
                   id: `bounty_esc_${Date.now()}`,
@@ -4505,10 +4512,13 @@ export default function App() {
                   maxHp: escortSpec.maxHp,
                   lastFireTime: now,
                   hitFlashTime: -1000,
-                  patrolAngle: Math.random() * Math.PI * 2,
+                  patrolAngle: aimCenter,
                   broadsideSign: 1,
                   goldBounty: escortSpec.bounty,
                   tier: 1,
+                  squadLeaderId: convoyLeaderId,
+                  aiState: 'PATROL',
+                  aiNextDecisionTime: now + 200,
                 }
               );
               soundEngine.playWarHorn();
@@ -4803,20 +4813,29 @@ export default function App() {
             now - sim.lastWakeTime > 58 - sim.boatSpeedRatio * 18
           ) {
             sim.lastWakeTime = now;
-            const sternDist = 20 * activeShipSpec.scale;
+            const boatLvl = currentSave.upgrades.boatLevel;
+            const wakeKind = boatLvl <= 1 ? 'RAFT' : boatLvl <= 3 ? 'SLOOP' : 'GALLEON';
+            const sternDist = (boatLvl <= 1 ? 14.5 : 22) * activeShipSpec.scale;
+            const sternSpread = boatLvl <= 1 ? 5 : boatLvl <= 3 ? 3 : 6;
             const sternX = sim.boatX - fX * sternDist;
             const sternY = sim.boatY - fY * sternDist;
-            const wakeSize = (5.5 + Math.random() * 4) * (0.8 + activeShipSpec.scale * 0.45);
+            const latJitter = (Math.random() - 0.5) * sternSpread * activeShipSpec.scale;
+            const wakeSize =
+              boatLvl <= 1
+                ? (6.5 + Math.random() * 2.5) * activeShipSpec.scale
+                : (5.2 + Math.random() * 3) * (0.75 + activeShipSpec.scale * 0.42);
             sim.particles.push({
-              x: sternX + (Math.random() - 0.5) * 10 * activeShipSpec.scale,
-              y: sternY + (Math.random() - 0.5) * 10 * activeShipSpec.scale,
+              x: sternX + rX * latJitter,
+              y: sternY + rY * latJitter,
               vx: -fX * 22,
               vy: -fY * 22,
               size: wakeSize,
               color: '#E0F7FA',
               alpha: 0.48,
-              life: 0.6,
-              maxLife: 0.6,
+              life: 0.56,
+              maxLife: 0.56,
+              angle: sim.boatAngle,
+              wakeKind,
               type: 'WAKE',
             });
 
@@ -6268,24 +6287,64 @@ export default function App() {
         }
       }
 
-      // Periodic Nation Warship Spawner (Offline only — Online removes bot warships)
+      // Periodic Nation Warship Spawner (Balanced ocean density & territory-aware patrol groups)
       if (isPlaying && !onlineActiveRef.current) {
-        sim.enemies = sim.enemies.filter(
-          (e) => dist(e.x, e.y, activeCenterX, activeCenterY) < 2500
-        );
+        const progressScore =
+          currentSave.enemiesSunkCount + currentSave.kingdom.conqueredIslandIds.length * 2;
+        const hasBountyConvoy = activeWorldEventRef.current?.type === 'BOUNTY_CONVOY';
+        const maxOceanShips =
+          (progressScore >= 5 || currentSave.kingdom.atWarWith.length >= 2
+            ? 6
+            : progressScore >= 1
+            ? 5
+            : 4) + (hasBountyConvoy ? 2 : 0);
 
-        if (sim.enemies.length < 15 && now >= sim.nextEnemySpawnTime) {
-          sim.nextEnemySpawnTime = now + (sim.isSailing ? 6500 : 11500) + Math.random() * 5000;
+        sim.enemies = sim.enemies.filter((e) => {
+          const d = dist(e.x, e.y, activeCenterX, activeCenterY);
+          if (e.isEventBoss) return d < 2400;
+          if (sim.enemies.length > maxOceanShips && now - e.hitFlashTime > 9000) {
+            return d < 1550;
+          }
+          return d < 2100;
+        });
+
+        let localEnemyCount = 0;
+        for (let ei = 0; ei < sim.enemies.length; ei++) {
+          if (dist(sim.enemies[ei].x, sim.enemies[ei].y, activeCenterX, activeCenterY) < 1050) {
+            localEnemyCount++;
+          }
+        }
+
+        const localCap = currentSave.kingdom.atWarWith.length >= 2 ? 3 : 2;
+        if (
+          sim.enemies.length < maxOceanShips &&
+          localEnemyCount < localCap &&
+          now >= sim.nextEnemySpawnTime
+        ) {
+          sim.nextEnemySpawnTime =
+            now + (sim.isSailing ? 17000 : 25000) + Math.random() * 9000;
           const spawnAngle = Math.random() * Math.PI * 2;
-          const spawnDist = 780 + Math.random() * 340;
+          const spawnDist = 920 + Math.random() * 340;
           const sx = activeCenterX + Math.cos(spawnAngle) * spawnDist;
           const sy = activeCenterY + Math.sin(spawnAngle) * spawnDist;
 
           const spawnIslands = worldManagerRef.current.getVisibleIslands(sx, sy, 1);
-          const inWater = !spawnIslands.some((isl) => isPointOnIsland(isl, sx, sy, 52));
-          const outsideSafeZone = Math.hypot(sx, sy) > 640;
+          const inWater = !spawnIslands.some((isl) => isPointOnIsland(isl, sx, sy, 68));
+          const outsideSafeZone = Math.hypot(sx, sy) > 960;
+          const awayFromPlayerIslands = !spawnIslands.some((isl) => {
+            const eff = getEffectiveIslandFaction(
+              isl.factionId,
+              isl.id,
+              isl.isStarter,
+              currentSave.kingdom
+            );
+            return eff === 'PLAYER' && dist(sx, sy, isl.centerX, isl.centerY) < isl.maxRadius + 380;
+          });
+          const clearOfOtherShips =
+            !sim.enemies.some((e) => dist(sx, sy, e.x, e.y) < 420) &&
+            !sim.allyShips.some((a) => dist(sx, sy, a.x, a.y) < 360);
 
-          if (inWater && outsideSafeZone) {
+          if (inWater && outsideSafeZone && awayFromPlayerIslands && clearOfOtherShips) {
             let factionId: EnemyFactionId =
               ENEMY_FACTION_LIST[Math.floor(Math.random() * ENEMY_FACTION_LIST.length)].id;
             let bestDist = Infinity;
@@ -6305,50 +6364,58 @@ export default function App() {
               }
             }
 
-            // Ensure variety when ships already exist so rival fleets clash on the ocean
-            if (sim.enemies.length >= 1 && Math.random() < 0.5) {
+            if (sim.enemies.length >= 1 && Math.random() < 0.45) {
               const existing = sim.enemies[0].factionId;
               const others = ENEMY_FACTION_LIST.filter((f) => f.id !== existing);
               factionId = others[Math.floor(Math.random() * others.length)].id;
             }
 
-            const progressScore =
-              currentSave.enemiesSunkCount + currentSave.kingdom.conqueredIslandIds.length * 2;
-            const remainingCap = Math.max(1, 15 - sim.enemies.length);
-            const fleetCount = Math.min(
-              remainingCap,
-              Math.random() < 0.32 ? 4 : Math.random() < 0.65 ? 3 : 2
-            );
+            const remainingCap = Math.max(1, maxOceanShips - sim.enemies.length);
+            const rawSquadSize =
+              progressScore >= 6 && Math.random() < 0.1
+                ? 3
+                : Math.random() < 0.34
+                ? 2
+                : 1;
+            const fleetCount = Math.min(remainingCap, rawSquadSize);
+            const stamp = Date.now();
+            const leaderId = `enemy_${stamp}_0_${Math.random()}`;
+            const initialHeading = Math.atan2(activeCenterY - sy, activeCenterX - sx) + (Math.random() - 0.5) * 1.1;
+
             for (let fc = 0; fc < fleetCount; fc++) {
               const tierRoll = Math.random();
               const tier: 1 | 2 | 3 =
-                progressScore >= 3 && tierRoll > 0.55
+                fc === 0 && progressScore >= 4 && tierRoll > 0.62
                   ? 3
-                  : progressScore >= 1 && tierRoll > 0.28
+                  : progressScore >= 1 && tierRoll > 0.34
                   ? 2
                   : 1;
               const shipSpec = getEnemyShipSpec(tier);
               const shipTitle = ENEMY_NAMES[Math.floor(Math.random() * ENEMY_NAMES.length)];
-              const offAngle = fc * 1.45;
-              const offX = Math.cos(offAngle) * (fc * 72);
-              const offY = Math.sin(offAngle) * (fc * 72);
+              const offAngle = initialHeading + Math.PI * 0.72 + fc * 1.1;
+              const offX = fc === 0 ? 0 : Math.cos(offAngle) * (fc * 95);
+              const offY = fc === 0 ? 0 : Math.sin(offAngle) * (fc * 95);
+              const isHealer = fc > 0 && tier >= 2 && Math.random() < 0.35;
               sim.enemies.push({
-                id: `enemy_${Date.now()}_${fc}_${Math.random()}`,
+                id: fc === 0 ? leaderId : `enemy_${stamp}_${fc}_${Math.random()}`,
                 name: `${ENEMY_FACTIONS[factionId].shortName} · ${shipSpec.label} (${shipTitle})`,
                 factionId,
                 x: sx + offX,
                 y: sy + offY,
-                angle: Math.random() * Math.PI * 2,
+                angle: initialHeading,
                 speed: shipSpec.speed,
                 hp: shipSpec.maxHp,
                 maxHp: shipSpec.maxHp,
                 lastFireTime: now,
                 hitFlashTime: -1000,
-                patrolAngle: Math.random() * Math.PI * 2,
-                broadsideSign: Math.random() > 0.5 ? 1 : -1,
+                patrolAngle: initialHeading,
+                broadsideSign: fc % 2 === 0 ? 1 : -1,
                 goldBounty: shipSpec.bounty,
                 tier,
-                isHealer: fc > 0 && tier >= 2 && Math.random() < 0.25,
+                isHealer,
+                squadLeaderId: fc > 0 ? leaderId : null,
+                aiState: isHealer ? 'SUPPORT' : 'PATROL',
+                aiNextDecisionTime: now + 200 + fc * 120,
               });
             }
           }
@@ -6563,15 +6630,17 @@ export default function App() {
             Math.random() < dt * 9 * budget.wakeSpawnScale
           ) {
             sim.particles.push({
-              x: allyShip.x - Math.cos(allyShip.angle) * 20,
-              y: allyShip.y - Math.sin(allyShip.angle) * 20,
+              x: allyShip.x - Math.cos(allyShip.angle) * 23,
+              y: allyShip.y - Math.sin(allyShip.angle) * 23,
               vx: 0,
               vy: 0,
-              size: 5.5,
+              size: 6.2,
               color: '#E0F7FA',
               alpha: 0.4,
               life: 0.45,
               maxLife: 0.45,
+              angle: allyShip.angle,
+              wakeKind: 'SLOOP',
               type: 'WAKE',
             });
           }
@@ -6618,172 +6687,67 @@ export default function App() {
         }
       }
 
-      // Enemy Ship Broadside AI (SpatialGrid accelerated targeting + fast island bounds)
-      if (isPlaying) {
+      // Tactical Naval Brain AI (State machine, threat assessment, predictive aiming, avoidance & flanking)
+      if (isPlaying && sim.enemies.length > 0) {
+        const navalCtx = {
+          now,
+          dt,
+          isSailing: sim.isSailing,
+          boatX: sim.boatX,
+          boatY: sim.boatY,
+          boatVx: sim.boatVx,
+          boatVy: sim.boatVy,
+          boatHp: sim.boatHp,
+          boatMaxHp: maxBoatHp,
+          visibleIslands,
+          kingdom: currentSave.kingdom,
+          hazards: sim.hazards,
+          cannonballs: sim.cannonballs,
+          enemyShipGrid,
+          allyShipGrid,
+          enemyShipQueryBuf,
+          allyShipQueryBuf,
+        };
+
         for (let ei = 0; ei < sim.enemies.length; ei++) {
           const enemy = sim.enemies[ei];
           if (enemy.hp <= 0) continue;
-          if (
-            enemy.tier === 3 &&
-            enemy.hp < enemy.maxHp * 0.85 &&
-            now - enemy.hitFlashTime > 6500
-          ) {
-            enemy.hp = Math.min(enemy.maxHp, enemy.hp + 7 * dt);
-          }
-          if (enemy.isHealer) {
-            enemyShipGrid.queryRadius(enemy.x, enemy.y, 260, enemyShipQueryBuf);
-            for (let hi = 0; hi < enemyShipQueryBuf.length; hi++) {
-              const allyE = enemyShipQueryBuf[hi];
-              if (allyE.hp > 0 && allyE.hp < allyE.maxHp && allyE.factionId === enemy.factionId) {
-                allyE.hp = Math.min(allyE.maxHp, allyE.hp + 10 * dt);
-              }
-            }
-          }
+
           const shipSpec = getEnemyShipSpec(enemy.tier);
-          const atWarWithPlayer =
-            currentSave.kingdom.atWarWith.includes(enemy.factionId) ||
-            enemy.factionId === 'CORSAIR';
-
-          let targetX = sim.boatX;
-          let targetY = sim.boatY;
-          let targetDist = Infinity;
-
-          if (sim.isSailing && atWarWithPlayer) {
-            const dBoat = dist(enemy.x, enemy.y, sim.boatX, sim.boatY);
-            if (dBoat < 640) {
-              targetDist = dBoat;
-              targetX = sim.boatX;
-              targetY = sim.boatY;
-            }
-            if (sim.allyShips.length > 0) {
-              const nearestAlly = allyShipGrid.queryNearest(
-                enemy.x,
-                enemy.y,
-                640,
-                (a) => a.hp > 0
-              );
-              if (nearestAlly.item) {
-                const dAlly = Math.sqrt(nearestAlly.distSq);
-                if (dAlly < targetDist) {
-                  targetDist = dAlly;
-                  targetX = nearestAlly.item.x;
-                  targetY = nearestAlly.item.y;
-                }
-              }
-            }
-          }
-
-          const nearestRivalShip = enemyShipGrid.queryNearest(
-            enemy.x,
-            enemy.y,
-            700,
-            (other) => other !== enemy && other.hp > 0 && other.factionId !== enemy.factionId
-          );
-          if (nearestRivalShip.item) {
-            const dOther = Math.sqrt(nearestRivalShip.distSq);
-            if (dOther < targetDist) {
-              targetDist = dOther;
-              targetX = nearestRivalShip.item.x;
-              targetY = nearestRivalShip.item.y;
-            }
-          }
-
-          let desiredAngle = enemy.patrolAngle;
-          const isLowHpShip =
-            enemy.tier <= 2 && !enemy.isEventBoss && enemy.hp < enemy.maxHp * 0.32;
-          if (isLowHpShip) {
-            const nearbyHealer = enemyShipGrid.queryNearest(
-              enemy.x,
-              enemy.y,
-              520,
-              (other) =>
-                other !== enemy &&
-                other.hp > 0 &&
-                Boolean(other.isHealer) &&
-                other.factionId === enemy.factionId
-            );
-            if (nearbyHealer.item) {
-              desiredAngle = Math.atan2(
-                nearbyHealer.item.y - enemy.y,
-                nearbyHealer.item.x - enemy.x
-              );
-            } else if (targetDist < 420) {
-              const angleToTarget = Math.atan2(targetY - enemy.y, targetX - enemy.x);
-              desiredAngle = angleToTarget + Math.PI + enemy.broadsideSign * 0.38;
-            } else {
-              enemy.patrolAngle += dt * 0.25 * enemy.broadsideSign;
-            }
-          } else if (targetDist < 680) {
-            const angleToTarget = Math.atan2(targetY - enemy.y, targetX - enemy.x);
-            const radialPush = targetDist > 260 ? -0.45 : targetDist < 170 ? 0.5 : 0;
-            desiredAngle = angleToTarget + enemy.broadsideSign * (Math.PI / 2 + radialPush);
-          } else {
-            enemy.patrolAngle += dt * 0.25 * enemy.broadsideSign;
-          }
-
-          enemy.angle = lerpAngle(enemy.angle, desiredAngle, Math.min(1, dt * 2.4));
-          let nx = enemy.x + Math.cos(enemy.angle) * enemy.speed * dt;
-          let ny = enemy.y + Math.sin(enemy.angle) * enemy.speed * dt;
-
-          const extraR = 34 * shipSpec.scale;
-          for (let ii = 0; ii < visibleIslands.length; ii++) {
-            const isl = visibleIslands[ii];
-            const dx = nx - isl.centerX;
-            const dy = ny - isl.centerY;
-            const boundR = isl.maxRadius + extraR + 4;
-            if (dx * dx + dy * dy >= boundR * boundR) continue;
-            const d = Math.hypot(dx, dy);
-            const minR = getIslandRadiusAtAngle(isl, Math.atan2(dy, dx)) + extraR;
-            if (d < minR) {
-              const pushA = Math.atan2(dy, dx);
-              nx = isl.centerX + Math.cos(pushA) * minR;
-              ny = isl.centerY + Math.sin(pushA) * minR;
-              enemy.patrolAngle += Math.PI * 0.5;
-            }
-          }
-          enemy.x = nx;
-          enemy.y = ny;
+          const aiOut = stepEnemyShipAi(enemy, navalCtx);
 
           if (
             sim.particles.length < budget.maxParticles &&
             Math.random() < dt * 10 * budget.wakeSpawnScale
           ) {
             sim.particles.push({
-              x: enemy.x - Math.cos(enemy.angle) * 24 * shipSpec.scale,
-              y: enemy.y - Math.sin(enemy.angle) * 24 * shipSpec.scale,
+              x: enemy.x - Math.cos(enemy.angle) * 25 * shipSpec.scale,
+              y: enemy.y - Math.sin(enemy.angle) * 25 * shipSpec.scale,
               vx: 0,
               vy: 0,
-              size: 6 * shipSpec.scale,
+              size: 6.2 * shipSpec.scale,
               color: '#E0F7FA',
               alpha: 0.42,
-              life: 0.45,
-              maxLife: 0.45,
+              life: 0.48,
+              maxLife: 0.48,
+              angle: enemy.angle,
+              wakeKind: enemy.tier === 1 ? 'SLOOP' : 'GALLEON',
               type: 'WAKE',
             });
           }
 
-          if (targetDist < 420 && now - enemy.lastFireTime > shipSpec.fireCd) {
-            const forwardX = Math.cos(enemy.angle);
-            const forwardY = Math.sin(enemy.angle);
-            const toTargetX = (targetX - enemy.x) / Math.max(1, targetDist);
-            const toTargetY = (targetY - enemy.y) / Math.max(1, targetDist);
-            const forwardDot = forwardX * toTargetX + forwardY * toTargetY;
-
-            if (Math.abs(forwardDot) < 0.58) {
-              enemy.lastFireTime = now;
-              const rightCross = forwardX * toTargetY - forwardY * toTargetX;
-              const firingSide: 1 | -1 = rightCross >= 0 ? 1 : -1;
-              fireBroadside(
-                enemy.factionId,
-                enemy.x,
-                enemy.y,
-                enemy.angle,
-                shipSpec.cannons,
-                shipSpec.damage,
-                [firingSide],
-                shipSpec.scale
-              );
-            }
+          if (aiOut.shouldFire) {
+            enemy.lastFireTime = now;
+            fireBroadside(
+              enemy.factionId,
+              enemy.x,
+              enemy.y,
+              enemy.angle,
+              shipSpec.cannons,
+              shipSpec.damage,
+              [aiOut.firingSide],
+              shipSpec.scale
+            );
           }
         }
       }
@@ -6838,6 +6802,20 @@ export default function App() {
                 ensureWarWithFaction(enemy.factionId);
                 enemy.hp -= cb.damage;
                 enemy.hitFlashTime = now;
+                enemy.aggroUntil = now + 24000;
+                enemy.aiNextDecisionTime = 0;
+                for (let si = 0; si < sim.enemies.length; si++) {
+                  const squadMate = sim.enemies[si];
+                  if (
+                    squadMate !== enemy &&
+                    squadMate.hp > 0 &&
+                    squadMate.factionId === enemy.factionId &&
+                    dist(enemy.x, enemy.y, squadMate.x, squadMate.y) < 520
+                  ) {
+                    squadMate.aggroUntil = Math.max(squadMate.aggroUntil ?? 0, now + 20000);
+                    squadMate.aiNextDecisionTime = 0;
+                  }
+                }
                 const healRatio = getRepairShellHealRatio(currentSave.upgrades.repairShellsLevel ?? 1);
                 if (healRatio > 0 && sim.boatHp < maxBoatHp) {
                   sim.boatHp = Math.min(maxBoatHp, sim.boatHp + Math.max(1, Math.round(cb.damage * healRatio)));
@@ -6915,6 +6893,7 @@ export default function App() {
               if (dx * dx + dy * dy <= hitR * hitR) {
                 otherShip.hp -= cb.damage;
                 otherShip.hitFlashTime = now;
+                otherShip.aiNextDecisionTime = 0;
                 soundEngine.playCannonHit();
                 spawnParticles(cb.x, cb.y, 6, '#92400E', 'SPLINTER', 110, 3.3, true);
                 if (otherShip.hp <= 0) {
@@ -7362,29 +7341,33 @@ export default function App() {
               '#FCA5A5'
             );
             // Dispatch an immediate raiding flagship near player's waters if space in ocean
-            if (sim.enemies.length < 7) {
+            if (sim.enemies.length < 5) {
               const ra = Math.random() * Math.PI * 2;
-              const rx = activeCenterX + Math.cos(ra) * 760;
-              const ry = activeCenterY + Math.sin(ra) * 760;
-              if (!visibleIslands.some((isl) => isPointOnIsland(isl, rx, ry, 45))) {
+              const rx = activeCenterX + Math.cos(ra) * 860;
+              const ry = activeCenterY + Math.sin(ra) * 860;
+              if (!visibleIslands.some((isl) => isPointOnIsland(isl, rx, ry, 55))) {
                 const raidTier: 1 | 2 | 3 = k.conqueredIslandIds.length >= 2 ? 3 : 2;
                 const raidSpec = getEnemyShipSpec(raidTier);
+                const raidAngle = Math.atan2(activeCenterY - ry, activeCenterX - rx);
                 sim.enemies.push({
                   id: `raid_${Date.now()}_${Math.random()}`,
                   name: `${aggressor.shortName} Akın Gemisi`,
                   factionId: aggressor.id,
                   x: rx,
                   y: ry,
-                  angle: Math.atan2(activeCenterY - ry, activeCenterX - rx),
+                  angle: raidAngle,
                   speed: raidSpec.speed,
                   hp: raidSpec.maxHp,
                   maxHp: raidSpec.maxHp,
                   lastFireTime: now,
                   hitFlashTime: -1000,
-                  patrolAngle: Math.random() * Math.PI * 2,
+                  patrolAngle: raidAngle,
                   broadsideSign: Math.random() > 0.5 ? 1 : -1,
                   goldBounty: raidSpec.bounty,
                   tier: raidTier,
+                  aggroUntil: now + 35000,
+                  aiState: 'INTERCEPT',
+                  aiNextDecisionTime: now + 200,
                 });
               }
             }

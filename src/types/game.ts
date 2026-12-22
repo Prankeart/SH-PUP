@@ -602,6 +602,8 @@ export interface Particle {
   alpha: number;
   life: number;
   maxLife: number;
+  angle?: number;
+  wakeKind?: 'RAFT' | 'SLOOP' | 'GALLEON';
   type: 'SAND' | 'WATER' | 'GOLD' | 'WAKE' | 'SMOKE' | 'SPLINTER' | 'MUZZLE' | 'SPARK';
 }
 
@@ -613,12 +615,22 @@ export interface WaterRipple {
   alpha: number;
 }
 
+export type EnemyShipAiState =
+  | 'PATROL'
+  | 'INTERCEPT'
+  | 'BROADSIDE'
+  | 'FLANK'
+  | 'SUPPORT'
+  | 'RETREAT';
+
 export interface EnemyShip {
   id: string;
   name: string;
   factionId: EnemyFactionId;
   x: number;
   y: number;
+  vx?: number;
+  vy?: number;
   angle: number;
   speed: number;
   hp: number;
@@ -632,6 +644,18 @@ export interface EnemyShip {
   isEventBoss?: boolean;
   isHealer?: boolean;
   lastSelfRepairTime?: number;
+  aiState?: EnemyShipAiState;
+  aiNextDecisionTime?: number;
+  aiTargetId?: string | null;
+  aiWaypoint?: Vec2 | null;
+  aiStuckTimer?: number;
+  aiLastProgressPos?: Vec2;
+  squadLeaderId?: string | null;
+  aggroUntil?: number;
+  dodgeSign?: 1 | -1;
+  dodgeUntil?: number;
+  desiredSpeedMult?: number;
+  lastTargetPos?: Vec2;
 }
 
 export interface Cannonball {

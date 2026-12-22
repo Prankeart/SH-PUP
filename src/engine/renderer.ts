@@ -2767,6 +2767,21 @@ function drawMastAndSail(
   ctx.stroke();
 }
 
+function getLocalShadowOffset(
+  angle: number,
+  scale: number,
+  worldDx = 4.2,
+  worldDy = 5.4
+): { lx: number; ly: number } {
+  const cosA = Math.cos(angle);
+  const sinA = Math.sin(angle);
+  const invScale = 1 / Math.max(0.5, scale);
+  return {
+    lx: (worldDx * cosA + worldDy * sinA) * invScale,
+    ly: (-worldDx * sinA + worldDy * cosA) * invScale,
+  };
+}
+
 function drawBoat(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -2797,28 +2812,55 @@ function drawBoat(
   ctx.rotate(angle);
   ctx.scale(spec.scale, spec.scale);
 
-  // Clean vector seafoam wake arc around hull
-  ctx.strokeStyle = `rgba(241, 250, 255, ${0.34 + speedRatio * 0.32})`;
-  ctx.lineWidth = 2;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(31, 0);
-  ctx.quadraticCurveTo(11, -21, -24, -14);
-  ctx.moveTo(31, 0);
-  ctx.quadraticCurveTo(11, 21, -24, 14);
-  ctx.stroke();
+  const activeMove = isSailing ? clamp(speedRatio, 0, 1) : 0;
 
-  // Hull shadow
-  ctx.fillStyle = 'rgba(5, 28, 40, 0.36)';
-  ctx.beginPath();
-  ctx.moveTo(30, 4);
-  ctx.quadraticCurveTo(8, -16, -22, -10);
-  ctx.lineTo(-22, 18);
-  ctx.quadraticCurveTo(8, 22, 30, 4);
-  ctx.fill();
-
-  // Tier 1 Raft Sloop (matches 1. Raft Sloop in vector_ships_sheet)
+  // Tier 1 Raft Sloop: rectangular lashed-log hull, flat-front wake, and exact raft shadow
   if (boatLevel <= 1) {
+    // Soft waterline or active raft bow/side/stern wake matching rectangular raft shape
+    if (activeMove < 0.04) {
+      const idleAlpha = 0.16 + Math.sin(timeSec * 2.4) * 0.04;
+      ctx.strokeStyle = `rgba(241, 250, 255, ${idleAlpha})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-15.5, -13.4, 32.8, 26.8, 3.6);
+      ctx.stroke();
+    } else {
+      const pushLen = 6 + activeMove * 11;
+      // Blunt front push-wave foam right along the front log face
+      ctx.strokeStyle = `rgba(241, 250, 255, ${0.42 + activeMove * 0.34})`;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(16.6, -11.5);
+      ctx.quadraticCurveTo(18.2 + activeMove * 2.2, 0, 16.6, 11.5);
+      // Parallel side foam skimming outside log rails
+      ctx.moveTo(15.5, -13.2);
+      ctx.lineTo(-15.5 - pushLen * 0.45, -13.6 - activeMove * 1.4);
+      ctx.moveTo(15.5, 13.2);
+      ctx.lineTo(-15.5 - pushLen * 0.45, 13.6 + activeMove * 1.4);
+      ctx.stroke();
+
+      // Twin rear-corner wake ribbons streaming off the flat raft stern
+      ctx.strokeStyle = `rgba(224, 247, 250, ${0.26 + activeMove * 0.28})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-14.6, -9.8);
+      ctx.lineTo(-14.6 - pushLen, -12.6 - activeMove * 2.4);
+      ctx.moveTo(-14.6, 9.8);
+      ctx.lineTo(-14.6 - pushLen, 12.6 + activeMove * 2.4);
+      ctx.stroke();
+    }
+
+    // Exact rectangular raft silhouette shadow in world light direction
+    const { lx, ly } = getLocalShadowOffset(angle, spec.scale, 3.2, 4.2);
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.fillStyle = 'rgba(5, 24, 36, 0.34)';
+    ctx.beginPath();
+    ctx.roundRect(-14.5, -12.5, 31.2, 25, 3);
+    ctx.fill();
+    ctx.restore();
+
     const logXs = [-14, -9, -4, 1, 6, 11];
     for (let i = 0; i < logXs.length; i++) {
       ctx.fillStyle = hitFlash ? '#FCA5A5' : i % 2 === 0 ? '#A8713E' : '#956133';
@@ -2842,6 +2884,97 @@ function drawBoat(
     drawMastAndSail(ctx, 1, 14.5, isSailing, speedRatio, timeSec, false);
     ctx.restore();
     return;
+  }
+
+  // Class-tailored bow & hull wake for pointed ship hulls (Lv 2..8)
+  if (activeMove < 0.04) {
+    const idleAlpha = 0.16 + Math.sin(timeSec * 2.4) * 0.04;
+    ctx.strokeStyle = `rgba(241, 250, 255, ${idleAlpha})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(29, 0);
+    ctx.quadraticCurveTo(8.5, -19, -23, -13.8);
+    ctx.lineTo(-23, 13.8);
+    ctx.quadraticCurveTo(8.5, 19, 29, 0);
+    ctx.stroke();
+  } else {
+    const sternLen = (boatLevel >= 6 ? 19 : boatLevel >= 4 ? 14 : 10) * activeMove;
+    const sternSpread = boatLevel >= 6 ? 8.5 : boatLevel >= 4 ? 6.2 : 3.8;
+
+    // Primary prow foam hugging exact 28 -> -22 hull contour
+    ctx.strokeStyle = `rgba(241, 250, 255, ${0.38 + activeMove * 0.36})`;
+    ctx.lineWidth = boatLevel >= 6 ? 2.4 : 2.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(29.2, 0);
+    ctx.quadraticCurveTo(9, -19.2, -21.5, -14.2);
+    ctx.moveTo(29.2, 0);
+    ctx.quadraticCurveTo(9, 19.2, -21.5, 14.2);
+    ctx.stroke();
+
+    // Secondary outer displacement wave on Brigantine+ (Lv 4+)
+    if (boatLevel >= 4) {
+      ctx.strokeStyle = `rgba(224, 247, 250, ${0.22 + activeMove * 0.22})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(29.8, 0);
+      ctx.quadraticCurveTo(5, -22.2 - activeMove * 2.2, -20.5, -18 - activeMove * 2.5);
+      ctx.moveTo(29.8, 0);
+      ctx.quadraticCurveTo(5, 22.2 + activeMove * 2.2, -20.5, 18 + activeMove * 2.5);
+      ctx.stroke();
+    }
+
+    // Third wide ocean swell on Galleons & Armada (Lv 6+)
+    if (boatLevel >= 6) {
+      ctx.strokeStyle = `rgba(224, 247, 250, ${0.14 + activeMove * 0.16})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(25, -4);
+      ctx.quadraticCurveTo(0, -25.5 - activeMove * 3, -24, -22.5 - activeMove * 3.5);
+      ctx.moveTo(25, 4);
+      ctx.quadraticCurveTo(0, 25.5 + activeMove * 3, -24, 22.5 + activeMove * 3.5);
+      ctx.stroke();
+    }
+
+    // Twin diverging stern foam ribbons
+    ctx.strokeStyle = `rgba(224, 247, 250, ${0.28 + activeMove * 0.28})`;
+    ctx.lineWidth = boatLevel >= 6 ? 1.9 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-22, -sternSpread);
+    ctx.lineTo(-22 - sternLen, -sternSpread - 3.5 - activeMove * 4);
+    ctx.moveTo(-22, sternSpread);
+    ctx.lineTo(-22 - sternLen, sternSpread + 3.5 + activeMove * 4);
+    ctx.stroke();
+  }
+
+  // Exact pointed hull + bowsprit shadow projected in world light direction
+  {
+    const { lx, ly } = getLocalShadowOffset(
+      angle,
+      spec.scale,
+      3.8 + spec.scale * 1.2,
+      4.8 + spec.scale * 1.5
+    );
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.fillStyle = 'rgba(5, 24, 36, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(28, 0);
+    ctx.quadraticCurveTo(8, -18, -22, -13);
+    ctx.lineTo(-22, 13);
+    ctx.quadraticCurveTo(8, 18, 28, 0);
+    ctx.closePath();
+    ctx.fill();
+    if (spec.hasBowsprit) {
+      ctx.strokeStyle = 'rgba(5, 24, 36, 0.28)';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(24, 0);
+      ctx.lineTo(39, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   // Bowsprit spar & triangular jib sail on Brigantine+ classes
@@ -3009,13 +3142,61 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
   ctx.rotate(enemy.angle);
   ctx.scale(scale, scale);
 
-  ctx.fillStyle = 'rgba(5, 20, 32, 0.36)';
+  const enemySpeedRatio = clamp(
+    Math.hypot(enemy.vx ?? Math.cos(enemy.angle) * enemy.speed * 0.7, enemy.vy ?? Math.sin(enemy.angle) * enemy.speed * 0.7) /
+      Math.max(1, enemy.speed),
+    0.2,
+    1.05
+  );
+
+  // Tier-tailored bow & stern wake matching enemy 32 -> -25 hull
+  ctx.strokeStyle = `rgba(241, 250, 255, ${0.34 + enemySpeedRatio * 0.34})`;
+  ctx.lineWidth = enemy.tier === 3 ? 2.3 : 1.9;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(34, 5);
-  ctx.quadraticCurveTo(10, -18, -26, -12);
-  ctx.lineTo(-26, 20);
-  ctx.quadraticCurveTo(10, 24, 34, 5);
-  ctx.fill();
+  ctx.moveTo(33.2, 0);
+  ctx.quadraticCurveTo(10, -21.2, -24.5, -15.2);
+  ctx.moveTo(33.2, 0);
+  ctx.quadraticCurveTo(10, 21.2, -24.5, 15.2);
+  ctx.stroke();
+
+  if (enemy.tier >= 2) {
+    ctx.strokeStyle = `rgba(224, 247, 250, ${0.2 + enemySpeedRatio * 0.22})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(33.5, 0);
+    ctx.quadraticCurveTo(6, -24.5, -23, -19.5);
+    ctx.moveTo(33.5, 0);
+    ctx.quadraticCurveTo(6, 24.5, -23, 19.5);
+    ctx.stroke();
+  }
+
+  const eSternLen = (enemy.tier === 3 ? 16 : enemy.tier === 2 ? 12 : 9) * enemySpeedRatio;
+  const eSternSpread = enemy.tier === 3 ? 8.5 : 5.5;
+  ctx.strokeStyle = `rgba(224, 247, 250, ${0.24 + enemySpeedRatio * 0.25})`;
+  ctx.lineWidth = enemy.tier === 3 ? 1.8 : 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-25, -eSternSpread);
+  ctx.lineTo(-25 - eSternLen, -eSternSpread - 4.5);
+  ctx.moveTo(-25, eSternSpread);
+  ctx.lineTo(-25 - eSternLen, eSternSpread + 4.5);
+  ctx.stroke();
+
+  // Exact enemy hull silhouette shadow in world light direction
+  {
+    const { lx, ly } = getLocalShadowOffset(enemy.angle, scale, 4.4 * scale, 5.4 * scale);
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.fillStyle = 'rgba(5, 20, 32, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(32, 0);
+    ctx.quadraticCurveTo(9, -20, -25, -14);
+    ctx.lineTo(-25, 14);
+    ctx.quadraticCurveTo(9, 20, 32, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 
   drawSideCannons(ctx, cannonCount, 15, '#1E293B', '#450A0A');
 
@@ -3095,7 +3276,32 @@ function drawEnemyShip(ctx: CanvasRenderingContext2D, enemy: EnemyShip, timeSec:
   ctx.lineTo(8 + billow * 0.35, 0);
   ctx.stroke();
 
+  if (enemy.aiState === 'RETREAT') {
+    ctx.fillStyle = '#F8FAFC';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(3, 0);
+    ctx.lineTo(-9, -4);
+    ctx.lineTo(-6, 0);
+    ctx.lineTo(-9, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
   ctx.restore();
+
+  if (enemy.isHealer && enemy.aiState === 'SUPPORT') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.arc(enemy.x, enemy.y, 40 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   const barW = enemy.tier === 3 ? 60 : 48;
   const barH = 5;
@@ -3123,13 +3329,36 @@ function drawAllyShip(
   ctx.rotate(ship.angle);
   ctx.scale(1.06, 1.06);
 
-  ctx.fillStyle = 'rgba(5, 20, 32, 0.32)';
+  // Sleek escort brigantine wake matching 28 -> -22 hull
+  ctx.strokeStyle = 'rgba(241, 250, 255, 0.5)';
+  ctx.lineWidth = 1.9;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(30, 4);
-  ctx.quadraticCurveTo(8, -16, -22, -10);
-  ctx.lineTo(-22, 18);
-  ctx.quadraticCurveTo(8, 22, 30, 4);
-  ctx.fill();
+  ctx.moveTo(29.2, 0);
+  ctx.quadraticCurveTo(8.5, -19.2, -21.5, -14.2);
+  ctx.moveTo(29.2, 0);
+  ctx.quadraticCurveTo(8.5, 19.2, -21.5, 14.2);
+  ctx.moveTo(-22, -4.5);
+  ctx.lineTo(-32, -8.5);
+  ctx.moveTo(-22, 4.5);
+  ctx.lineTo(-32, 8.5);
+  ctx.stroke();
+
+  // Exact ally hull silhouette shadow in world light direction
+  {
+    const { lx, ly } = getLocalShadowOffset(ship.angle, 1.06, 4.2, 5.2);
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.fillStyle = 'rgba(5, 20, 32, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(28, 0);
+    ctx.quadraticCurveTo(8, -18, -22, -13);
+    ctx.lineTo(-22, 13);
+    ctx.quadraticCurveTo(8, 18, 28, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 
   drawSideCannons(ctx, 2, 14, '#334155', '#78350F');
 
@@ -3564,11 +3793,45 @@ export function renderGameFrame(
   for (const p of state.particles) {
     if (p.type !== 'WAKE') continue;
     if (p.x < viewLeft || p.x > viewRight || p.y < viewTop || p.y > viewBottom) continue;
-    ctx.fillStyle = p.color;
     ctx.globalAlpha = clamp(p.alpha, 0, 1);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
+    if (p.angle !== undefined && p.wakeKind) {
+      const ageRatio = 1 - clamp(p.life / Math.max(0.01, p.maxLife), 0, 1);
+      const span = p.size * (1.15 + ageRatio * 0.65);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.strokeStyle = p.color;
+      ctx.lineCap = 'round';
+      if (p.wakeKind === 'RAFT') {
+        ctx.lineWidth = Math.max(1.4, p.size * 0.32);
+        ctx.beginPath();
+        ctx.moveTo(0, -span * 1.15);
+        ctx.quadraticCurveTo(-p.size * 0.45, 0, 0, span * 1.15);
+        ctx.stroke();
+      } else if (p.wakeKind === 'SLOOP') {
+        ctx.lineWidth = Math.max(1.4, p.size * 0.3);
+        ctx.beginPath();
+        ctx.moveTo(p.size * 0.4, 0);
+        ctx.lineTo(-p.size * 0.75, -span * 0.92);
+        ctx.moveTo(p.size * 0.4, 0);
+        ctx.lineTo(-p.size * 0.75, span * 0.92);
+        ctx.stroke();
+      } else {
+        ctx.lineWidth = Math.max(1.7, p.size * 0.32);
+        ctx.beginPath();
+        ctx.moveTo(p.size * 0.5, 0);
+        ctx.quadraticCurveTo(-p.size * 0.25, -span * 0.72, -p.size * 0.95, -span * 1.1);
+        ctx.moveTo(p.size * 0.5, 0);
+        ctx.quadraticCurveTo(-p.size * 0.25, span * 0.72, -p.size * 0.95, span * 1.1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.globalAlpha = 1;
 
